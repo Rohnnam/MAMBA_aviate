@@ -49,11 +49,15 @@ def _git(args, cwd):
     return done.stdout.strip() if done.returncode == 0 else None
 
 
-def _commit_text(repo_root):
+def _commit_text(repo_root, exclude=None):
+    """exclude: a path in the repository (the runs root) that does not count as a change."""
     head = _git(["rev-parse", "HEAD"], repo_root)
     if head is None:
         return "commit: none\ndirty: unknown\n"
-    status = _git(["status", "--porcelain"], repo_root)
+    args = ["status", "--porcelain"]
+    if exclude:
+        args += ["--", ".", f":(exclude){exclude}"]
+    status = _git(args, repo_root)
     dirty = "unknown" if status is None else str(bool(status)).lower()
     return f"commit: {head}\ndirty: {dirty}\n"
 
@@ -125,7 +129,11 @@ class RunLog:
         self.dir.mkdir(parents=True, exist_ok=False)  # FileExistsError when the run id is used
         plain_config = json.loads(json.dumps(config, default=_json_default))
         (self.dir / "config.yaml").write_text(yaml.safe_dump(plain_config, sort_keys=False))
-        (self.dir / "commit.txt").write_text(_commit_text(self.repo_root))
+        try:  # run directories do not make the repository "dirty"
+            exclude = root.resolve().relative_to(self.repo_root.resolve()).as_posix()
+        except ValueError:
+            exclude = None
+        (self.dir / "commit.txt").write_text(_commit_text(self.repo_root, None if exclude in ("", ".") else exclude))
         (self.dir / "env.txt").write_text(_env_text(self.repo_root))
 
     def write_metrics(self, metrics):

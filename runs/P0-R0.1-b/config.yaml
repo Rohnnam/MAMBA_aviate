@@ -1,0 +1,13 @@
+seed: 0
+steps: 100
+backend: mamba_ssm
+device: cuda
+batch: 8
+length: 256
+d_in: 16
+d_model: 64
+n_blocks: 2
+lr: 0.001
+optimizer: AdamW
+schedule: cosine
+precision: bf16 autocast

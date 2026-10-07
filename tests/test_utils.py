@@ -73,4 +73,11 @@ def test_runlog_records_the_commit_in_a_git_repo(tmp_path):
     log = RunLog("t4", {}, root=tmp_path / "runs", repo_root=tmp_path)
     lines = (log.dir / "commit.txt").read_text().splitlines()
     assert lines[0].startswith("commit: ") and len(lines[0]) == len("commit: ") + 40
-    assert lines[1] == "dirty: false" or lines[1] == "dirty: true"
+    # Run directories (even earlier ones) are not changes. A clean repository reads dirty: false.
+    assert lines[1] == "dirty: false"
+    log2 = RunLog("t5", {}, root=tmp_path / "runs", repo_root=tmp_path)
+    assert (log2.dir / "commit.txt").read_text().splitlines()[1] == "dirty: false"
+    # A change outside the runs root makes the repository dirty.
+    (tmp_path / "x.txt").write_text("change")
+    log3 = RunLog("t6", {}, root=tmp_path / "runs", repo_root=tmp_path)
+    assert (log3.dir / "commit.txt").read_text().splitlines()[1] == "dirty: true"
