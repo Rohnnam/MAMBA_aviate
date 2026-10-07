@@ -1,0 +1,125 @@
+# configs/plan_constants.yaml
+# Source: PLAN.md Section 4 (task P0.8). Lock-P0 locks this file.
+# Names are the PLAN names. Do not change a value after lock-P0 (PLAN R9).
+# PyYAML note: a float with an exponent needs a dot and a sign (1.0e-3), or it loads as a string.
+
+general:
+  SEED_DEV: 0
+  SEEDS_FINAL: [0, 1, 2]
+  N_DEV_FOLDS: 4
+  HOLDOUT:
+    splitter: StratifiedGroupKFold
+    n_splits: 5
+    fold: 0
+    seed: 0
+  FIX_ATTEMPTS_MAX: 3
+  GPU_BUDGET_HOURS: 150
+
+training:
+  OPTIMIZER: AdamW
+  WEIGHT_DECAY: 0.01
+  WARMUP_FRACTION: 0.05
+  SCHEDULE: cosine
+  GRAD_CLIP: 1.0
+  TRAIN_PRECISION: bf16 autocast
+  CHECK_PRECISION: fp32
+  MAX_EPOCHS: 30
+  EARLY_STOP_PATIENCE: 5
+  BATCH_SIZE_CANDIDATES: [32, 16, 8, 4]
+  LOSS_WEIGHT_BINARY: 1.0
+  LOSS_WEIGHT_ISSUE: 1.0
+  NGAFID_DOWNSAMPLE_FALLBACK: 2   # block mean
+  NCMAPSS_DOWNSAMPLE: 10          # block mean
+
+architecture:
+  D_STATE: 16
+  EXPAND: 2
+  D_CONV: 4
+  A0:
+    stacks: 1
+    blocks: 4
+    ssm: mamba1
+    d_model: 64
+    lr: 1.0e-3
+    inputs: all channels and masks
+    swa: false
+    phase_delta: false
+  L_C: 2                          # context blocks
+  L_H: 4                          # health blocks
+  SWA_POSITION: [2, 4]            # after health blocks 2 and 4
+  SWA_HEADS: 4
+  LR_GRID: [3.0e-4, 1.0e-3]
+  D_MODEL_GRID: [64, 128]
+  SWA_W_GRID: [64, 128, 256, 512]
+  SWA_W_START: 128
+  SSM_VARIANTS: [mamba1, mamba2]
+  TIE_MARGIN_AUROC: 0.005
+  INCLUDE_MIN_DELTA_AUROC: 0.005
+  INCLUDE_MIN_FOLDS: 3            # of 4 folds
+  TOL_REL_EQUIV: 1.0e-3           # fp32. relative error = max|a - b| / (max|b| + 1e-8)
+
+phase_segmenter:                  # PLAN 4.4. P2 can change these (maximum 2 review rounds).
+  FIELD_WINDOW_S: 60
+  IAS_TAXI_MAX_KT: 40
+  H_TAXI_MAX_FT: 100
+  H_TAKEOFF_MAX_FT: 300
+  H_CRUISE_MIN_FT: 1000
+  VSPD_LEVEL_FPM: 300
+  CONFIRM_S: 10
+  PHASE_REVIEW_FLIGHTS: 20
+  PHASE_REVIEW_PASS_MIN: 18
+  PHASE_REVIEW_ROUNDS_MAX: 2
+
+probe_bench:                      # PLAN 4.5
+  THETA_VAR_MIN: 1.0e-8
+  THETA_VAR_RATIO_MIN: 0.05
+  SUBSET_ORDER: [DS02, DS03, DS01, DS04, DS05, DS06, DS07, DS08]
+  W_SUMMARIES: [alt_mean, alt_max, mach_mean, tra_mean, t2_mean, t2_max]
+  SPLINE_KNOTS: 5
+  RIDGE_ALPHAS:                   # logspace(-3, 3, 13)
+    kind: logspace
+    start: -3
+    stop: 3
+    num: 13
+  N_PERM: 200
+  P_SIG: 0.05
+  SYNTH_R2_TARGET: 0.3
+  CLAIM1_MARGIN: 0.05
+  CAUSAL_ALPHAS: [-2, -1, -0.5, 0, 0.5, 1, 2]   # sigma units
+  GRL_LAMBDAS: [0.01, 0.1, 0.3, 1, 3]
+  F4_LAMBDA: 10
+  REGIME_KMEANS: 6
+
+ngafid_audit:                     # PLAN 4.6
+  OVERLAP_K: 3
+  N_PERM_AUDIT: 200
+  OP_SUMMARIES: [alt_mean, ias_mean, oat_mean, duration, vspd_std]
+  DTW_POINTS: 256
+  MATCH_KEEP_QUANTILE: 0.5
+  IG_STEPS: 32
+  IG_STEPS_FALLBACK: 64
+  IG_COMPLETENESS_TOL: 0.05
+  MIN_CLASS_FLIGHTS: 50
+  ATTR_BAND: 0.05
+  REMOVAL_DROP_MIN: 0.05
+  Z_GRID: [1.64, 1.96, 2.58]
+  REFF_GRID: [5, 10, 20]
+  LOUD_GRID: [1.0, 1.3, 1.6]
+  DELTA_GRID: [0.02, 0.05, 0.10]
+  TAU_GRID: [0.4, 0.5, 0.6, 0.7]
+  DEFAULT_THRESHOLDS:             # use in FB8.1 only
+    Z_STAR: 1.96
+    REFF_STAR: 10
+    LOUD_STAR: 1.3
+    DELTA_STAR: 0.05
+    TAU_STAR: 0.5
+  F5_OAT_SIGMAS: [0.5, 1.0, 2.0]
+  F7_CHANNELS: ["E1 CHT1", "E1 OilT", "volt1"]   # use the verified names from P1
+  F7_SIGMA: 1.0
+
+service:                          # PLAN 4.7
+  CONFORMAL_ALPHA: 0.1
+  EMBED_FIFO: 50
+  WS_SCORE_INTERVAL_S: 10
+  CLAIM3_RECALL_MIN: 0.75
+  CLAIM3_FALSE_ALARM_MAX: 0.25

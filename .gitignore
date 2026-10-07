@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Large data lives outside the repository. These four paths are symlinks
+# created by scripts/p0_setup.sh into /opt/fleetstate-data.
+data/raw/ngafid
+data/raw/ncmapss
+data/cache/ngafid
+data/cache/ncmapss
