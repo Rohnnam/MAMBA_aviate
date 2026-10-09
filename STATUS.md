@@ -19,7 +19,7 @@ Time box (days): 4    Days used: 3
 | P1.11 | DONE | 152efad | DEV folds 0 to 3 = predefined folds 1 to 4. |
 | P1.12 | DONE | 152efad | RANDOM folds. StratifiedKFold, 4 folds, seed 0. |
 | P1.13 | DONE | 152efad | `data/splits/ngafid_splits.json`. |
-| P1.14 | TODO | | |
+| P1.14 | DONE | eb33e40 | `audit/residualize.py`. OLS on spline of c, Fc, W. Fit needs the dev-unit set. |
 | P1.15 | TODO | | Needs P1.3 and P1.14. |
 | P1.16 | TODO | | |
 | P1.17 | TODO | | |
@@ -34,7 +34,7 @@ Time box (days): 4    Days used: 3
 | G1.3 | GATE | PASS (`tests/test_p1_splits.py`, real files) | 0 | |
 | G1.4 | GATE | PASS (`tests/test_p1_channels.py`, real parquet columns) | 0 | |
 | G1.5 | GATE | not run | 0 | |
-| G1.6 | GATE | not run | 0 | |
+| G1.6 | GATE | PASS (`tests/test_residualize.py`, synthetic) | 0 | |
 | R1.1 | RECORD | 19 classes, 11446 flights (`docs/results/R1.md`) | | |
 | R1.2 | RECORD | written (`docs/results/R1.md`) | | |
 
@@ -45,4 +45,4 @@ Time box (days): 4    Days used: 3
 - none
 
 ## Backlog lines added this session
-- 0
+- 1
