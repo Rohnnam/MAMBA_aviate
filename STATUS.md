@@ -23,16 +23,16 @@ Time box (days): 4    Days used: 3
 | P1.15 | TODO | | Needs P1.3 and P1.14. |
 | P1.16 | TODO | | |
 | P1.17 | TODO | | |
-| P1.18 | TODO | | |
-| P1.19 | TODO | | |
+| P1.18 | DONE | b188b71 | `configs/channels_ngafid.yaml`. 23 channels, 3 groups. Units are assumed: no source states them. |
+| P1.19 | IN_PROGRESS | f279433 | NGAFID card done (`docs/data_card_ngafid.md`). The N-CMAPSS card needs P1.15 to P1.17. |
 
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
 |---|---|---|---|---|
 | G1.1 | GATE | not run | 0 | |
-| G1.2 | GATE | not run | 0 | |
+| G1.2 | GATE | PASS (`tests/test_p1_card.py`, real files) | 0 | |
 | G1.3 | GATE | PASS (`tests/test_p1_splits.py`, real files) | 0 | |
-| G1.4 | GATE | not run | 0 | |
+| G1.4 | GATE | PASS (`tests/test_p1_channels.py`, real parquet columns) | 0 | |
 | G1.5 | GATE | not run | 0 | |
 | G1.6 | GATE | not run | 0 | |
 | R1.1 | RECORD | 19 classes, 11446 flights (`docs/results/R1.md`) | | |
