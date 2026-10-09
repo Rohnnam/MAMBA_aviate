@@ -1,0 +1,1484 @@
+{
+  "task": "P1.5",
+  "source": "NGAFID, Zenodo DOI 10.5281/zenodo.6624956, files all_flight.tar.gz and 2days.tar.gz",
+  "root": "data/raw/ngafid/all_flights",
+  "env": {
+    "python": "3.11.17",
+    "pandas": "3.0.6",
+    "pyarrow": "25.0.1",
+    "numpy": "2.4.6"
+  },
+  "header": {
+    "path": "data/raw/ngafid/all_flights/flight_header.csv",
+    "n_rows": 28935,
+    "id_column": "Master Index",
+    "n_duplicate_ids": 0,
+    "columns": [
+      {
+        "name": "Master Index",
+        "dtype": "int64",
+        "n_unique": 28935,
+        "n_null": 0,
+        "stats": {
+          "n": 28935,
+          "mean": 16864.783722,
+          "std": 9415.324936,
+          "min": 1.0,
+          "max": 32820.0,
+          "quantiles": {
+            "0.0": 1.0,
+            "0.01": 380.34,
+            "0.05": 1863.7,
+            "0.25": 8779.5,
+            "0.5": 16895.0,
+            "0.75": 25260.5,
+            "0.95": 31308.3,
+            "0.99": 32508.66,
+            "1.0": 32820.0
+          }
+        }
+      },
+      {
+        "name": "before_after",
+        "dtype": "str",
+        "n_unique": 3,
+        "n_null": 0
+      },
+      {
+        "name": "date_diff",
+        "dtype": "int64",
+        "n_unique": 84,
+        "n_null": 0,
+        "stats": {
+          "n": 28935,
+          "mean": -0.02592,
+          "std": 3.721469,
+          "min": -108.0,
+          "max": 70.0,
+          "quantiles": {
+            "0.0": -108.0,
+            "0.01": -7.0,
+            "0.05": -4.0,
+            "0.25": -1.0,
+            "0.5": 0.0,
+            "0.75": 1.0,
+            "0.95": 4.0,
+            "0.99": 8.0,
+            "1.0": 70.0
+          }
+        }
+      },
+      {
+        "name": "flight_length",
+        "dtype": "float64",
+        "n_unique": 5519,
+        "n_null": 0,
+        "stats": {
+          "n": 28935,
+          "mean": 3879.015725,
+          "std": 3065.589572,
+          "min": 12.0,
+          "max": 30059.0,
+          "quantiles": {
+            "0.0": 12.0,
+            "0.01": 14.0,
+            "0.05": 29.0,
+            "0.25": 419.0,
+            "0.5": 4402.0,
+            "0.75": 5771.0,
+            "0.95": 9212.3,
+            "0.99": 12107.66,
+            "1.0": 30059.0
+          }
+        }
+      },
+      {
+        "name": "label",
+        "dtype": "str",
+        "n_unique": 36,
+        "n_null": 0
+      },
+      {
+        "name": "hierarchy",
+        "dtype": "str",
+        "n_unique": 4,
+        "n_null": 18354
+      },
+      {
+        "name": "number_flights_before",
+        "dtype": "int64",
+        "n_unique": 6,
+        "n_null": 0,
+        "stats": {
+          "n": 28935,
+          "mean": 0.121445,
+          "std": 1.63405,
+          "min": -1.0,
+          "max": 4.0,
+          "quantiles": {
+            "0.0": -1.0,
+            "0.01": -1.0,
+            "0.05": -1.0,
+            "0.25": -1.0,
+            "0.5": -1.0,
+            "0.75": 1.0,
+            "0.95": 4.0,
+            "0.99": 4.0,
+            "1.0": 4.0
+          }
+        }
+      }
+    ],
+    "value_counts": {
+      "before_after": {
+        "after": 10291,
+        "before": 12140,
+        "same": 6504
+      },
+      "date_diff": {
+        "-108": 3,
+        "-107": 2,
+        "-70": 1,
+        "-69": 1,
+        "-68": 1,
+        "-64": 1,
+        "-63": 1,
+        "-59": 1,
+        "-57": 1,
+        "-45": 1,
+        "-40": 5,
+        "-33": 3,
+        "-32": 2,
+        "-31": 3,
+        "-30": 2,
+        "-29": 5,
+        "-28": 4,
+        "-26": 1,
+        "-25": 1,
+        "-24": 3,
+        "-23": 3,
+        "-22": 3,
+        "-21": 5,
+        "-20": 1,
+        "-19": 4,
+        "-18": 5,
+        "-17": 4,
+        "-16": 12,
+        "-15": 7,
+        "-14": 5,
+        "-13": 12,
+        "-12": 21,
+        "-11": 24,
+        "-10": 19,
+        "-9": 29,
+        "-8": 59,
+        "-7": 92,
+        "-6": 191,
+        "-5": 418,
+        "-4": 746,
+        "-3": 1355,
+        "-2": 2707,
+        "-1": 4400,
+        "0": 8480,
+        "1": 5606,
+        "2": 2039,
+        "3": 1054,
+        "4": 609,
+        "5": 359,
+        "6": 164,
+        "7": 107,
+        "8": 73,
+        "9": 40,
+        "10": 49,
+        "11": 25,
+        "12": 20,
+        "13": 27,
+        "14": 3,
+        "15": 5,
+        "16": 9,
+        "17": 8,
+        "18": 10,
+        "19": 12,
+        "20": 5,
+        "21": 8,
+        "22": 8,
+        "23": 3,
+        "24": 2,
+        "25": 2,
+        "26": 4,
+        "27": 4,
+        "33": 5,
+        "34": 2,
+        "35": 4,
+        "36": 4,
+        "37": 3,
+        "39": 3,
+        "41": 3,
+        "58": 1,
+        "59": 2,
+        "61": 1,
+        "63": 1,
+        "67": 6,
+        "70": 1
+      },
+      "label": {
+        "aircraft start/external issue": 252,
+        "baffle bracket loose/damage": 82,
+        "baffle crack/damage/loose/miss": 1294,
+        "baffle mount loose/damage": 112,
+        "baffle plug need repair/replace": 1142,
+        "baffle rivet loose/miss/damage": 224,
+        "baffle screw miss/loose": 894,
+        "baffle seal loose/damage": 859,
+        "baffle spring damage": 188,
+        "baffle tie/tie rod loose or damage": 656,
+        "cowling miss/loose/damage": 211,
+        "cylinder compression issue": 617,
+        "cylinder crack/fail/need part repair": 465,
+        "cylinder exhaust valve/stuck valve issue": 92,
+        "cylinder head/exhaust gas temperature issue": 153,
+        "cylinder/exhaust push rod/tube damage": 251,
+        "drain line/tube damage": 228,
+        "engine crankcase/crankshaft/firewall near repair": 189,
+        "engine failure/fire/time out": 643,
+        "engine idle/rpm issue": 378,
+        "engine need repair/reinstall/clean": 371,
+        "engine run rough": 670,
+        "engine seal/tube/bolt loose or damage": 345,
+        "engine/propeller overspeed or damage": 363,
+        "induction damage/hardware fail": 133,
+        "intake gasket leak/damage": 10140,
+        "intake tube/bolt/seal/boot loose or damage": 1372,
+        "magneto failure": 141,
+        "mixture fail/need adjust": 40,
+        "oil cooler need maintenance": 312,
+        "oil dipstick/tube need repair": 51,
+        "oil leak/pressure issue": 130,
+        "oil return line issue": 100,
+        "pilot/in-flight noticed issue": 579,
+        "rocker cover leak/loose/damage": 5219,
+        "spark plug need repair/replace": 39
+      },
+      "hierarchy": {
+        "baffle": 5451,
+        "cylinder": 1578,
+        "engine": 2959,
+        "oil": 593,
+        "nan": 18354
+      },
+      "number_flights_before": {
+        "-1": 16795,
+        "0": 4009,
+        "1": 2038,
+        "2": 2035,
+        "3": 2031,
+        "4": 2027
+      }
+    },
+    "value_counts_skipped_columns": [
+      "flight_length"
+    ],
+    "crosstabs": {
+      "label_by_before_after": {
+        "aircraft start/external issue": {
+          "after": 88,
+          "before": 90,
+          "same": 74
+        },
+        "baffle bracket loose/damage": {
+          "after": 30,
+          "before": 35,
+          "same": 17
+        },
+        "baffle crack/damage/loose/miss": {
+          "after": 487,
+          "before": 545,
+          "same": 262
+        },
+        "baffle mount loose/damage": {
+          "after": 40,
+          "before": 42,
+          "same": 30
+        },
+        "baffle plug need repair/replace": {
+          "after": 417,
+          "before": 465,
+          "same": 260
+        },
+        "baffle rivet loose/miss/damage": {
+          "after": 85,
+          "before": 92,
+          "same": 47
+        },
+        "baffle screw miss/loose": {
+          "after": 325,
+          "before": 348,
+          "same": 221
+        },
+        "baffle seal loose/damage": {
+          "after": 307,
+          "before": 336,
+          "same": 216
+        },
+        "baffle spring damage": {
+          "after": 74,
+          "before": 79,
+          "same": 35
+        },
+        "baffle tie/tie rod loose or damage": {
+          "after": 215,
+          "before": 303,
+          "same": 138
+        },
+        "cowling miss/loose/damage": {
+          "after": 77,
+          "before": 89,
+          "same": 45
+        },
+        "cylinder compression issue": {
+          "after": 215,
+          "before": 302,
+          "same": 100
+        },
+        "cylinder crack/fail/need part repair": {
+          "after": 163,
+          "before": 196,
+          "same": 106
+        },
+        "cylinder exhaust valve/stuck valve issue": {
+          "after": 30,
+          "before": 48,
+          "same": 14
+        },
+        "cylinder head/exhaust gas temperature issue": {
+          "after": 50,
+          "before": 71,
+          "same": 32
+        },
+        "cylinder/exhaust push rod/tube damage": {
+          "after": 95,
+          "before": 106,
+          "same": 50
+        },
+        "drain line/tube damage": {
+          "after": 65,
+          "before": 127,
+          "same": 36
+        },
+        "engine crankcase/crankshaft/firewall near repair": {
+          "after": 58,
+          "before": 99,
+          "same": 32
+        },
+        "engine failure/fire/time out": {
+          "after": 221,
+          "before": 236,
+          "same": 186
+        },
+        "engine idle/rpm issue": {
+          "after": 127,
+          "before": 150,
+          "same": 101
+        },
+        "engine need repair/reinstall/clean": {
+          "after": 145,
+          "before": 148,
+          "same": 78
+        },
+        "engine run rough": {
+          "after": 212,
+          "before": 311,
+          "same": 147
+        },
+        "engine seal/tube/bolt loose or damage": {
+          "after": 136,
+          "before": 144,
+          "same": 65
+        },
+        "engine/propeller overspeed or damage": {
+          "after": 133,
+          "before": 137,
+          "same": 93
+        },
+        "induction damage/hardware fail": {
+          "after": 50,
+          "before": 51,
+          "same": 32
+        },
+        "intake gasket leak/damage": {
+          "after": 3622,
+          "before": 4244,
+          "same": 2274
+        },
+        "intake tube/bolt/seal/boot loose or damage": {
+          "after": 491,
+          "before": 556,
+          "same": 325
+        },
+        "magneto failure": {
+          "after": 45,
+          "before": 51,
+          "same": 45
+        },
+        "mixture fail/need adjust": {
+          "after": 15,
+          "before": 17,
+          "same": 8
+        },
+        "oil cooler need maintenance": {
+          "after": 110,
+          "before": 123,
+          "same": 79
+        },
+        "oil dipstick/tube need repair": {
+          "after": 20,
+          "before": 20,
+          "same": 11
+        },
+        "oil leak/pressure issue": {
+          "after": 55,
+          "before": 53,
+          "same": 22
+        },
+        "oil return line issue": {
+          "after": 40,
+          "before": 37,
+          "same": 23
+        },
+        "pilot/in-flight noticed issue": {
+          "after": 138,
+          "before": 317,
+          "same": 124
+        },
+        "rocker cover leak/loose/damage": {
+          "after": 1895,
+          "before": 2157,
+          "same": 1167
+        },
+        "spark plug need repair/replace": {
+          "after": 15,
+          "before": 15,
+          "same": 9
+        }
+      }
+    },
+    "flight_length_header": {
+      "n": 28935,
+      "mean": 3879.015725,
+      "std": 3065.589572,
+      "min": 12.0,
+      "max": 30059.0,
+      "quantiles": {
+        "0.0": 12.0,
+        "0.01": 14.0,
+        "0.05": 29.0,
+        "0.25": 419.0,
+        "0.5": 4402.0,
+        "0.75": 5771.0,
+        "0.95": 9212.3,
+        "0.99": 12107.66,
+        "1.0": 30059.0
+      }
+    }
+  },
+  "parquet": {
+    "n_parts": 401,
+    "total_bytes": 5961110387,
+    "n_rows": 112239320,
+    "schema_consistent": true,
+    "schema_variants_other_than_main": [],
+    "id_column": "Master Index",
+    "schema_metadata_keys": [
+      "pandas"
+    ],
+    "pandas_index_columns": [
+      "Master Index"
+    ],
+    "units_in_metadata": {},
+    "units_note": "no units found in the parquet field metadata",
+    "columns": [
+      {
+        "name": "volt1",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 17084,
+        "nan_rate": 0.000152
+      },
+      {
+        "name": "volt2",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 5497765,
+        "nan_rate": 0.048983
+      },
+      {
+        "name": "amp1",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 27432,
+        "nan_rate": 0.000244
+      },
+      {
+        "name": "amp2",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 5507225,
+        "nan_rate": 0.049067
+      },
+      {
+        "name": "FQtyL",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 19369,
+        "nan_rate": 0.000173
+      },
+      {
+        "name": "FQtyR",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 17233,
+        "nan_rate": 0.000154
+      },
+      {
+        "name": "E1 FFlow",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 19338,
+        "nan_rate": 0.000172
+      },
+      {
+        "name": "E1 OilT",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 20446,
+        "nan_rate": 0.000182
+      },
+      {
+        "name": "E1 OilP",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 22997,
+        "nan_rate": 0.000205
+      },
+      {
+        "name": "E1 RPM",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 21104,
+        "nan_rate": 0.000188
+      },
+      {
+        "name": "E1 CHT1",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 593590,
+        "nan_rate": 0.005289
+      },
+      {
+        "name": "E1 CHT2",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 5527945,
+        "nan_rate": 0.049251
+      },
+      {
+        "name": "E1 CHT3",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 5517505,
+        "nan_rate": 0.049158
+      },
+      {
+        "name": "E1 CHT4",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 5514479,
+        "nan_rate": 0.049131
+      },
+      {
+        "name": "E1 EGT1",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 51360,
+        "nan_rate": 0.000458
+      },
+      {
+        "name": "E1 EGT2",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 67321,
+        "nan_rate": 0.0006
+      },
+      {
+        "name": "E1 EGT3",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 52409,
+        "nan_rate": 0.000467
+      },
+      {
+        "name": "E1 EGT4",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 34197,
+        "nan_rate": 0.000305
+      },
+      {
+        "name": "OAT",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 63993,
+        "nan_rate": 0.00057
+      },
+      {
+        "name": "IAS",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 53170,
+        "nan_rate": 0.000474
+      },
+      {
+        "name": "VSpd",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 56889,
+        "nan_rate": 0.000507
+      },
+      {
+        "name": "NormAc",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 452406,
+        "nan_rate": 0.004031
+      },
+      {
+        "name": "AltMSL",
+        "arrow_type": "double",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 501969,
+        "nan_rate": 0.004472
+      },
+      {
+        "name": "timestep",
+        "arrow_type": "int64",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 0,
+        "nan_rate": 0.0
+      },
+      {
+        "name": "cluster",
+        "arrow_type": "string",
+        "is_id": false,
+        "n_rows": 112239320,
+        "n_nan_or_null": 0,
+        "nan_rate": 0.0,
+        "unique_values": [
+          "c_1",
+          "c_10",
+          "c_11",
+          "c_12",
+          "c_13",
+          "c_14",
+          "c_15",
+          "c_16",
+          "c_17",
+          "c_18",
+          "c_20",
+          "c_21",
+          "c_22",
+          "c_23",
+          "c_24",
+          "c_25",
+          "c_26",
+          "c_27",
+          "c_28",
+          "c_29",
+          "c_3",
+          "c_30",
+          "c_31",
+          "c_32",
+          "c_33",
+          "c_34",
+          "c_35",
+          "c_36",
+          "c_37",
+          "c_39",
+          "c_4",
+          "c_5",
+          "c_6",
+          "c_7",
+          "c_8",
+          "c_9"
+        ],
+        "n_unique_values": 36,
+        "max_distinct_values_within_one_flight": 1
+      },
+      {
+        "name": "Master Index",
+        "arrow_type": "int64",
+        "is_id": true,
+        "n_rows": 112239320,
+        "n_nan_or_null": 0,
+        "nan_rate": 0.0
+      }
+    ],
+    "flights": {
+      "id_column": "Master Index",
+      "n_flights": 28935,
+      "n_flights_split_across_parts": 0,
+      "n_null_ids": 0,
+      "rows_per_flight": {
+        "n": 28935,
+        "mean": 3879.015725,
+        "std": 3065.589572,
+        "min": 12.0,
+        "max": 30059.0,
+        "quantiles": {
+          "0.0": 12.0,
+          "0.01": 14.0,
+          "0.05": 29.0,
+          "0.25": 419.0,
+          "0.5": 4402.0,
+          "0.75": 5771.0,
+          "0.95": 9212.3,
+          "0.99": 12107.66,
+          "1.0": 30059.0
+        }
+      }
+    }
+  },
+  "cross_checks": {
+    "n_header_ids": 28935,
+    "n_parquet_ids": 28935,
+    "n_in_both": 28935,
+    "n_header_only": 0,
+    "n_parquet_only": 0,
+    "parquet_rows_minus_header_flight_length": {
+      "n_compared": 28935,
+      "n_equal": 28935,
+      "n_different": 0,
+      "stats": {
+        "n": 28935,
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "quantiles": {
+          "0.0": 0.0,
+          "0.01": 0.0,
+          "0.05": 0.0,
+          "0.25": 0.0,
+          "0.5": 0.0,
+          "0.75": 0.0,
+          "0.95": 0.0,
+          "0.99": 0.0,
+          "1.0": 0.0
+        }
+      }
+    }
+  },
+  "two_days": {
+    "dir": "data/raw/ngafid/2days",
+    "files_bytes": {
+      "flight_data.pkl": 2905792336,
+      "flight_header.csv": 701271,
+      "stats.csv": 496
+    },
+    "header": {
+      "path": "data/raw/ngafid/2days/flight_header.csv",
+      "n_rows": 11446,
+      "id_column": "Master Index",
+      "n_duplicate_ids": 0,
+      "columns": [
+        {
+          "name": "Master Index",
+          "dtype": "int64",
+          "n_unique": 11446,
+          "n_null": 0,
+          "stats": {
+            "n": 11446,
+            "mean": 16182.594618,
+            "std": 9301.696392,
+            "min": 1.0,
+            "max": 32820.0,
+            "quantiles": {
+              "0.0": 1.0,
+              "0.01": 393.45,
+              "0.05": 1767.5,
+              "0.25": 8262.25,
+              "0.5": 15813.0,
+              "0.75": 23991.75,
+              "0.95": 31524.75,
+              "0.99": 32556.55,
+              "1.0": 32820.0
+            }
+          }
+        },
+        {
+          "name": "before_after",
+          "dtype": "int64",
+          "n_unique": 2,
+          "n_null": 0,
+          "stats": {
+            "n": 11446,
+            "mean": 0.489429,
+            "std": 0.49991,
+            "min": 0.0,
+            "max": 1.0,
+            "quantiles": {
+              "0.0": 0.0,
+              "0.01": 0.0,
+              "0.05": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 1.0,
+              "0.95": 1.0,
+              "0.99": 1.0,
+              "1.0": 1.0
+            }
+          }
+        },
+        {
+          "name": "date_diff",
+          "dtype": "int64",
+          "n_unique": 4,
+          "n_null": 0,
+          "stats": {
+            "n": 11446,
+            "mean": -0.030316,
+            "std": 1.404433,
+            "min": -2.0,
+            "max": 2.0,
+            "quantiles": {
+              "0.0": -2.0,
+              "0.01": -2.0,
+              "0.05": -2.0,
+              "0.25": -1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.95": 2.0,
+              "0.99": 2.0,
+              "1.0": 2.0
+            }
+          }
+        },
+        {
+          "name": "flight_length",
+          "dtype": "float64",
+          "n_unique": 4140,
+          "n_null": 0,
+          "stats": {
+            "n": 11446,
+            "mean": 5517.537742,
+            "std": 2211.164144,
+            "min": 605.0,
+            "max": 20679.0,
+            "quantiles": {
+              "0.0": 605.0,
+              "0.01": 1134.45,
+              "0.05": 2255.0,
+              "0.25": 4288.25,
+              "0.5": 5282.5,
+              "0.75": 6253.0,
+              "0.95": 9942.75,
+              "0.99": 12512.25,
+              "1.0": 20679.0
+            }
+          }
+        },
+        {
+          "name": "label",
+          "dtype": "str",
+          "n_unique": 19,
+          "n_null": 0
+        },
+        {
+          "name": "hierarchy",
+          "dtype": "str",
+          "n_unique": 4,
+          "n_null": 7336
+        },
+        {
+          "name": "fold",
+          "dtype": "int64",
+          "n_unique": 5,
+          "n_null": 0,
+          "stats": {
+            "n": 11446,
+            "mean": 1.999825,
+            "std": 1.414337,
+            "min": 0.0,
+            "max": 4.0,
+            "quantiles": {
+              "0.0": 0.0,
+              "0.01": 0.0,
+              "0.05": 0.0,
+              "0.25": 1.0,
+              "0.5": 2.0,
+              "0.75": 3.0,
+              "0.95": 4.0,
+              "0.99": 4.0,
+              "1.0": 4.0
+            }
+          }
+        },
+        {
+          "name": "class",
+          "dtype": "int64",
+          "n_unique": 19,
+          "n_null": 0,
+          "stats": {
+            "n": 11446,
+            "mean": 11.172549,
+            "std": 4.059133,
+            "min": 1.0,
+            "max": 19.0,
+            "quantiles": {
+              "0.0": 1.0,
+              "0.01": 1.0,
+              "0.05": 3.0,
+              "0.25": 10.0,
+              "0.5": 10.0,
+              "0.75": 14.0,
+              "0.95": 18.0,
+              "0.99": 19.0,
+              "1.0": 19.0
+            }
+          }
+        },
+        {
+          "name": "target_class",
+          "dtype": "int64",
+          "n_unique": 20,
+          "n_null": 0,
+          "stats": {
+            "n": 11446,
+            "mean": 5.41971,
+            "std": 6.256339,
+            "min": 0.0,
+            "max": 19.0,
+            "quantiles": {
+              "0.0": 0.0,
+              "0.01": 0.0,
+              "0.05": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 10.0,
+              "0.95": 16.0,
+              "0.99": 19.0,
+              "1.0": 19.0
+            }
+          }
+        },
+        {
+          "name": "hclass",
+          "dtype": "int64",
+          "n_unique": 5,
+          "n_null": 0,
+          "stats": {
+            "n": 11446,
+            "mean": 0.340905,
+            "std": 0.827856,
+            "min": 0.0,
+            "max": 4.0,
+            "quantiles": {
+              "0.0": 0.0,
+              "0.01": 0.0,
+              "0.05": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.95": 3.0,
+              "0.99": 3.0,
+              "1.0": 4.0
+            }
+          }
+        },
+        {
+          "name": "number_flights_before",
+          "dtype": "int64",
+          "n_unique": 6,
+          "n_null": 0,
+          "stats": {
+            "n": 11446,
+            "mean": 0.357417,
+            "std": 1.696315,
+            "min": -1.0,
+            "max": 4.0,
+            "quantiles": {
+              "0.0": -1.0,
+              "0.01": -1.0,
+              "0.05": -1.0,
+              "0.25": -1.0,
+              "0.5": -1.0,
+              "0.75": 2.0,
+              "0.95": 4.0,
+              "0.99": 4.0,
+              "1.0": 4.0
+            }
+          }
+        }
+      ],
+      "value_counts": {
+        "before_after": {
+          "0": 5844,
+          "1": 5602
+        },
+        "date_diff": {
+          "-2": 2151,
+          "-1": 3451,
+          "1": 4282,
+          "2": 1562
+        },
+        "label": {
+          "baffle crack/damage/loose/miss": 600,
+          "baffle plug need repair/replace": 512,
+          "baffle rivet loose/miss/damage": 113,
+          "baffle screw miss/loose": 403,
+          "baffle seal loose/damage": 383,
+          "baffle tie/tie rod loose or damage": 275,
+          "cylinder compression issue": 265,
+          "cylinder crack/fail/need part repair": 203,
+          "engine failure/fire/time out": 299,
+          "engine idle/rpm issue": 162,
+          "engine need repair/reinstall/clean": 153,
+          "engine run rough": 273,
+          "engine seal/tube/bolt loose or damage": 154,
+          "engine/propeller overspeed or damage": 176,
+          "intake gasket leak/damage": 4310,
+          "intake tube/bolt/seal/boot loose or damage": 597,
+          "oil cooler need maintenance": 139,
+          "pilot/in-flight noticed issue": 169,
+          "rocker cover leak/loose/damage": 2260
+        },
+        "hierarchy": {
+          "baffle": 2286,
+          "cylinder": 468,
+          "engine": 1217,
+          "oil": 139,
+          "nan": 7336
+        },
+        "fold": {
+          "0": 2290,
+          "1": 2289,
+          "2": 2289,
+          "3": 2289,
+          "4": 2289
+        },
+        "class": {
+          "1": 275,
+          "2": 265,
+          "3": 203,
+          "4": 299,
+          "5": 162,
+          "6": 153,
+          "7": 273,
+          "8": 154,
+          "9": 176,
+          "10": 4310,
+          "11": 597,
+          "12": 139,
+          "13": 169,
+          "14": 2260,
+          "15": 600,
+          "16": 512,
+          "17": 113,
+          "18": 403,
+          "19": 383
+        },
+        "target_class": {
+          "0": 5844,
+          "1": 144,
+          "2": 143,
+          "3": 108,
+          "4": 161,
+          "5": 93,
+          "6": 80,
+          "7": 141,
+          "8": 76,
+          "9": 94,
+          "10": 2098,
+          "11": 269,
+          "12": 75,
+          "13": 75,
+          "14": 1024,
+          "15": 304,
+          "16": 254,
+          "17": 55,
+          "18": 211,
+          "19": 197
+        },
+        "hclass": {
+          "0": 9310,
+          "1": 1165,
+          "2": 251,
+          "3": 645,
+          "4": 75
+        },
+        "number_flights_before": {
+          "-1": 5845,
+          "0": 1386,
+          "1": 1221,
+          "2": 1126,
+          "3": 1009,
+          "4": 859
+        }
+      },
+      "value_counts_skipped_columns": [
+        "flight_length"
+      ],
+      "crosstabs": {
+        "label_by_before_after": {
+          "baffle crack/damage/loose/miss": {
+            "0": 296,
+            "1": 304
+          },
+          "baffle plug need repair/replace": {
+            "0": 258,
+            "1": 254
+          },
+          "baffle rivet loose/miss/damage": {
+            "0": 58,
+            "1": 55
+          },
+          "baffle screw miss/loose": {
+            "0": 192,
+            "1": 211
+          },
+          "baffle seal loose/damage": {
+            "0": 186,
+            "1": 197
+          },
+          "baffle tie/tie rod loose or damage": {
+            "0": 131,
+            "1": 144
+          },
+          "cylinder compression issue": {
+            "0": 122,
+            "1": 143
+          },
+          "cylinder crack/fail/need part repair": {
+            "0": 95,
+            "1": 108
+          },
+          "engine failure/fire/time out": {
+            "0": 138,
+            "1": 161
+          },
+          "engine idle/rpm issue": {
+            "0": 69,
+            "1": 93
+          },
+          "engine need repair/reinstall/clean": {
+            "0": 73,
+            "1": 80
+          },
+          "engine run rough": {
+            "0": 132,
+            "1": 141
+          },
+          "engine seal/tube/bolt loose or damage": {
+            "0": 78,
+            "1": 76
+          },
+          "engine/propeller overspeed or damage": {
+            "0": 82,
+            "1": 94
+          },
+          "intake gasket leak/damage": {
+            "0": 2212,
+            "1": 2098
+          },
+          "intake tube/bolt/seal/boot loose or damage": {
+            "0": 328,
+            "1": 269
+          },
+          "oil cooler need maintenance": {
+            "0": 64,
+            "1": 75
+          },
+          "pilot/in-flight noticed issue": {
+            "0": 94,
+            "1": 75
+          },
+          "rocker cover leak/loose/damage": {
+            "0": 1236,
+            "1": 1024
+          }
+        },
+        "fold_by_before_after": {
+          "0": {
+            "0": 1167,
+            "1": 1123
+          },
+          "1": {
+            "0": 1123,
+            "1": 1166
+          },
+          "2": {
+            "0": 1162,
+            "1": 1127
+          },
+          "3": {
+            "0": 1192,
+            "1": 1097
+          },
+          "4": {
+            "0": 1200,
+            "1": 1089
+          }
+        },
+        "target_class_by_fold": {
+          "0": {
+            "0": 1167,
+            "1": 1123,
+            "2": 1162,
+            "3": 1192,
+            "4": 1200
+          },
+          "1": {
+            "0": 24,
+            "1": 28,
+            "2": 32,
+            "3": 30,
+            "4": 30
+          },
+          "2": {
+            "0": 28,
+            "1": 25,
+            "2": 30,
+            "3": 27,
+            "4": 33
+          },
+          "3": {
+            "0": 20,
+            "1": 22,
+            "2": 25,
+            "3": 23,
+            "4": 18
+          },
+          "4": {
+            "0": 35,
+            "1": 28,
+            "2": 41,
+            "3": 29,
+            "4": 28
+          },
+          "5": {
+            "0": 18,
+            "1": 20,
+            "2": 16,
+            "3": 19,
+            "4": 20
+          },
+          "6": {
+            "0": 18,
+            "1": 21,
+            "2": 14,
+            "3": 13,
+            "4": 14
+          },
+          "7": {
+            "0": 25,
+            "1": 29,
+            "2": 33,
+            "3": 29,
+            "4": 25
+          },
+          "8": {
+            "0": 14,
+            "1": 16,
+            "2": 19,
+            "3": 12,
+            "4": 15
+          },
+          "9": {
+            "0": 19,
+            "1": 20,
+            "2": 18,
+            "3": 20,
+            "4": 17
+          },
+          "10": {
+            "0": 414,
+            "1": 445,
+            "2": 420,
+            "3": 415,
+            "4": 404
+          },
+          "11": {
+            "0": 57,
+            "1": 54,
+            "2": 59,
+            "3": 48,
+            "4": 51
+          },
+          "12": {
+            "0": 14,
+            "1": 18,
+            "2": 14,
+            "3": 15,
+            "4": 14
+          },
+          "13": {
+            "0": 13,
+            "1": 23,
+            "2": 12,
+            "3": 12,
+            "4": 15
+          },
+          "14": {
+            "0": 206,
+            "1": 207,
+            "2": 196,
+            "3": 212,
+            "4": 203
+          },
+          "15": {
+            "0": 67,
+            "1": 61,
+            "2": 59,
+            "3": 56,
+            "4": 61
+          },
+          "16": {
+            "0": 58,
+            "1": 49,
+            "2": 50,
+            "3": 44,
+            "4": 53
+          },
+          "17": {
+            "0": 11,
+            "1": 13,
+            "2": 10,
+            "3": 14,
+            "4": 7
+          },
+          "18": {
+            "0": 42,
+            "1": 45,
+            "2": 41,
+            "3": 36,
+            "4": 47
+          },
+          "19": {
+            "0": 40,
+            "1": 42,
+            "2": 38,
+            "3": 43,
+            "4": 34
+          }
+        }
+      },
+      "flight_length_header": {
+        "n": 11446,
+        "mean": 5517.537742,
+        "std": 2211.164144,
+        "min": 605.0,
+        "max": 20679.0,
+        "quantiles": {
+          "0.0": 605.0,
+          "0.01": 1134.45,
+          "0.05": 2255.0,
+          "0.25": 4288.25,
+          "0.5": 5282.5,
+          "0.75": 6253.0,
+          "0.95": 9942.75,
+          "0.99": 12512.25,
+          "1.0": 20679.0
+        }
+      }
+    },
+    "stats_csv": {
+      "n_rows": 2,
+      "columns": [
+        "Unnamed: 0",
+        "volt1",
+        "volt2",
+        "amp1",
+        "amp2",
+        "FQtyL",
+        "FQtyR",
+        "E1 FFlow",
+        "E1 OilT",
+        "E1 OilP",
+        "E1 RPM",
+        "E1 CHT1",
+        "E1 CHT2",
+        "E1 CHT3",
+        "E1 CHT4",
+        "E1 EGT1",
+        "E1 EGT2",
+        "E1 EGT3",
+        "E1 EGT4",
+        "OAT",
+        "IAS",
+        "VSpd",
+        "NormAc",
+        "AltMSL",
+        "timestep",
+        "cluster"
+      ],
+      "first_column": [
+        "0",
+        "1"
+      ]
+    },
+    "relation_to_all_flights": {
+      "n_2days_flights": 11446,
+      "n_in_parquet_flights": 11446,
+      "n_in_all_flights_header": 11446,
+      "label_equal_in_both_headers": {
+        "n_equal": 11446,
+        "n_different": 0
+      },
+      "flight_length_equal_in_both_headers": {
+        "n_equal": 11446,
+        "n_different": 0
+      },
+      "date_diff_equal_in_both_headers": {
+        "n_equal": 11446,
+        "n_different": 0
+      },
+      "hierarchy_equal_in_both_headers": {
+        "n_equal": 11446,
+        "n_different": 0
+      },
+      "before_after_2days_by_all_flights": {
+        "0": {
+          "after": 5844,
+          "before": 0
+        },
+        "1": {
+          "after": 0,
+          "before": 5602
+        }
+      }
+    }
+  }
+}
