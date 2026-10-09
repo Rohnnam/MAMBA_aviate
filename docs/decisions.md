@@ -13,3 +13,25 @@ Rule: none. This is a disk limit on the development machine, not a PLAN rule.
 Inputs: The repository partition has about 17 GB free. NGAFID is about 4.3 GB raw, plus caches. The root partition has about 88 GB free.
 Result: `data/raw/ngafid`, `data/raw/ncmapss`, `data/cache/ngafid`, and `data/cache/ncmapss` are symbolic links into `/opt/fleetstate-data`. All PLAN paths stay the same. Git does not track the four links (see `.gitignore`). The files `data/raw/*.sha256` stay in the repository.
 Script: `scripts/p0_setup.sh`.
+
+## DEC-03
+Phase/task: P1.1, P1.2
+Rule: P1.1. Download the NGAFID full dataset from Zenodo DOI 10.5281/zenodo.6624956. FB1.1 was not needed.
+Inputs: The Zenodo record has two archives. `all_flight.tar.gz` is 4,288,990,644 bytes. Its Zenodo md5 is 8d7501a4ea02eb113172938abdc76cf1. Its sha256 is d3066667d710c94e3c62d53c485bcd2be03243f046107720500b84ff8a5193d3. `2days.tar.gz` is 1,133,631,195 bytes. Its Zenodo md5 is 83d70602c5cda57bba3512035c8abab0. Its sha256 is 68ac10009dcfb90a44ce9b3869eff341b99ea0d0df29dc4e0d913839617c0bb8. Both md5 values match the Zenodo values.
+Result: The archives unpack to `data/raw/ngafid/all_flights/` and `data/raw/ngafid/2days/`. `data/raw/ngafid.sha256` lists 407 files: 401 parquet parts and 6 other files. The archives stay in `/opt/fleetstate-data/incoming/`. They are deleted only after a separate decision by the user.
+Script: Shell commands (curl with resume, tar). They are not in the repository. The checksum command runs in the repository root: `OUT="$PWD/data/raw/ngafid.sha256"; ( cd data/raw/ngafid && find . -type f -print0 | xargs -0 -P4 -n1 sha256sum | LC_ALL=C sort -k2 > "$OUT" )`.
+
+## DEC-04
+Phase/task: P1.7, P1.8
+Rule: P1.7. Use the subset code in the official NGAFIDDATASET repository (`hyang0129/NGAFIDDATASET`, last commit 2022-06-09, short hash `fa72386`). P1.8 applies only if that code does not identify the subset.
+Inputs: The official loader defines two data sets, `all_flights` and `2days`. Its notebooks show 11,446 flights for `2days` and use 5 folds. `2days/flight_header.csv` has 11,446 flights and 19 classes (`class` 1 to 19). It has 5,602 before-flights and 5,844 after-flights. The `all_flights` header has 28,935 flights and 36 labels. Each `2days` flight is in `all_flights`. The fields `label`, `flight_length`, `date_diff`, and `hierarchy` are equal in both headers. The paper values (PLAN R1.1) are 19 classes and 11,446 flights.
+Result: The benchmark subset is the `2days` set. P1.8 is not applied. For information: the P1.8 rule on the `all_flights` header would give 28 classes and 21,931 flights.
+Script: `scripts/inspect_ngafid.py`. It writes `docs/inspect_ngafid.json` (commit: see `git log -- scripts/inspect_ngafid.py`).
+
+## DEC-05
+Phase/task: P1.9, P1.10, P1.11, P1.12, P1.13
+Rule: Table P1-A. Check the rows in order. Row 3 applies.
+Inputs: The columns of `2days/flight_header.csv` are: Master Index, before_after, date_diff, flight_length, label, hierarchy, fold, class, target_class, hclass, number_flights_before. Row 1: no aircraft identifier column. Row 2: no maintenance-event identifier column. Row 3: the column `fold` has the values 0 to 4. The flight counts are 2290, 2289, 2289, 2289, and 2289.
+Result: group key: predefined. HOLDOUT = predefined fold 0 (2,290 flights). DEV folds 0 to 3 = predefined folds 1 to 4 (2,289 flights each). Row 3 supplies the folds, so the splitters of P1.10 and P1.11 are not used. The RANDOM folds (P1.12) are StratifiedKFold over the 9,156 DEV flights: 4 folds, shuffle, seed 0, labels = `target_class` (0 = after maintenance). The splits are in `data/splits/ngafid_splits.json`.
+Notes: (1) "The header" in Table P1-A is the header of the file that P1.7 selected (`2days`). The `all_flights` header has no fold column. (2) PLAN 4.1 and P1.10 name StratifiedGroupKFold for HOLDOUT. Row 3 sets HOLDOUT = fold 0 for this case. Claude reads row 3 as the PLAN's own rule, not as a conflict (PLAN 0.1). (3) The header has no aircraft or event identifier. Claude cannot check that the predefined folds keep one aircraft or one maintenance event in one fold. The leakage gap in P3 measures the effect. (4) The parquet column `cluster` has 36 values and is constant within each flight. The data files do not state its meaning. It is not a channel and is not used (P1.18).
+Script: `scripts/make_splits_ngafid.py` (commit: see `git log -- scripts/make_splits_ngafid.py`).
