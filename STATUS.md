@@ -11,7 +11,7 @@ Time box (days): 4    Days used: 4
 | P1.3 | DONE | 5be2451 | N-CMAPSS zip from the NASA PCoE repository, 15,760,443,389 bytes. DEC-06. |
 | P1.4 | DONE | 5be2451 | `data/raw/ncmapss.sha256`, 12 files, read from the zip as a stream (`scripts/ncmapss_checksums.py`). G1.1 re-runs it with `verify`. |
 | P1.5 | DONE | 51cfcd9 | `scripts/inspect_ngafid.py` and `docs/inspect_ngafid.json`. |
-| P1.6 | TODO | | Needs the N-CMAPSS files. DS02 and the two documents are unpacked. The other subsets unpack one at a time (disk). |
+| P1.6 | DONE | 3a40693 | `scripts/inspect_ncmapss.py` and `docs/inspect_ncmapss.json`: 10 HDF5 files, unit IDs, Fc, cycles, theta variance over dev cycles. Reads no test theta, W, X, or Y (R15). DS08d cannot be opened by HDF5 (truncated). See DEC-07. |
 | P1.7 | DONE | 152efad | DEC-04. Subset = `2days`. |
 | P1.8 | DONE | 152efad | Not applied. P1.7 identified the subset. DEC-04. |
 | P1.9 | DONE | 152efad | DEC-05. Table P1-A row 3. Group key: predefined. |

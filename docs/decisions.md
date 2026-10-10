@@ -43,3 +43,11 @@ Inputs: The repository item is "17. Turbofan Engine Degradation Simulation Data 
 Result: `data/raw/ncmapss.sha256` lists the 12 files of `data_set.zip`. The paths are relative to `data/raw/ncmapss/`. The script reads each file from the zip as a stream and checks its CRC-32 on the way. The files unpack to `data/raw/ncmapss/data_set/`, one subset at a time, because 29.2 GB do not fit on the root partition beside the archives. The archive and `incoming/ncmapss_unpack/` stay in `/opt/fleetstate-data/incoming/`. They are deleted only after a separate decision by the user. DS02, the notebook, and the PDF were unpacked first.
 Notes: (1) The release has DS08a, DS08c, and DS08d. It has no DS08b. SUBSET_ORDER names "DS08" only. This matters only if Table P1-B reaches that entry. (2) DEC-06 records 25 GB free on the root partition after the unpack. DEC-02 recorded about 88 GB at P0.
 Script: `scripts/ncmapss_checksums.py` (commit: 5be2451).
+
+## DEC-07
+Phase/task: P1.6
+Rule: none. P1.6 asks for the variable names, unit IDs, and theta variance of each subset. HDF5 cannot open data_set/N-CMAPSS_DS08d-010.h5.
+Inputs: `data_set/N-CMAPSS_DS08d-010.h5` has 2885034848 bytes. This is also its size in `data_set.zip`. Its SHA-256 equals the value in `data/raw/ncmapss.sha256`, which Python took from the zip while it checked the CRC-32. The HDF5 superblock stores an end-of-file address of 2885034880. This is 32 bytes more than the file has. HDF5 reports "truncated file" and does not open it. With 32 zero bytes added in memory, h5py opens the file (padded_open: failed: RuntimeError: Object visitation failed (free block size is zero?)). The layout could not be read (failed: RuntimeError: Object visitation failed (free block size is zero?)). The last 32 bytes of the file are `0000000000000000000000000000000000000000000000000000000000000000`.
+Result: `docs/inspect_ncmapss.json` has an error entry for this subset. It has no variable names, unit IDs, or theta variance. Claude does not pad or repair the file on disk. The subset is not used unless Table P1-B reaches the DS08 entry of SUBSET_ORDER. Then Claude asks the user.
+Notes: Two online searches found no report of this problem. That does not show that it is unknown. The cause is not known.
+Script: `scripts/inspect_ncmapss.py` (commit: 3a40693).
