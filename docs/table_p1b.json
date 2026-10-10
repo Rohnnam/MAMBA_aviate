@@ -1,0 +1,160 @@
+{
+ "schema": "table_p1b/1",
+ "task": "P1.15",
+ "constants": {
+  "THETA_VAR_MIN": 1e-08,
+  "THETA_VAR_RATIO_MIN": 0.05,
+  "SUBSET_ORDER": [
+   "DS02",
+   "DS03",
+   "DS01",
+   "DS04",
+   "DS05",
+   "DS06",
+   "DS07",
+   "DS08"
+  ],
+  "W_SUMMARIES": [
+   "alt_mean",
+   "alt_max",
+   "mach_mean",
+   "tra_mean",
+   "t2_mean",
+   "t2_max"
+  ],
+  "SPLINE_KNOTS": 5
+ },
+ "method": "One row per (unit, cycle) of the dev units. theta = mean of the rows of the cycle. c = cycle number. Fc = flight class. W = W_SUMMARIES of the cycle (mean or maximum of the rows). The residualizer (audit/residualize.py) is fitted on all dev cycles of the subset and theta_tilde is its residual on the same cycles. ratio = Var(theta_tilde) / Var(theta), population variance. Only the varying components (variance over dev cycles > THETA_VAR_MIN) get a ratio.",
+ "residualizer": {
+  "file": "audit/residualize.py",
+  "sha256": "6c35574df1236b4f6be8830a15c447ab4fd47b37179ee97c13acb511b89dc9cd"
+ },
+ "source": {
+  "inspect_json": "inspect_ncmapss.json",
+  "inspect_json_sha256": "9b73d67654194acaa797c6b37fa1986d2691ac701ff208011b7661481d56fcbb",
+  "checksum_list": "ncmapss.sha256",
+  "checksum_list_sha256": "923cc94141b53edd385c1bd229bac1a4889edc05b307bc450457861bd6f4bc02"
+ },
+ "subsets": [
+  {
+   "subset": "DS02",
+   "file": "data_set/N-CMAPSS_DS02-006.h5",
+   "sha256": "47971a68b239ecb756833218a95d68ded6eb7e63ee84e86671c8b188de1ca765",
+   "bytes": 2450472504,
+   "dev_units": [
+    2,
+    5,
+    10,
+    16,
+    18,
+    20
+   ],
+   "dev_fc_values": [
+    3
+   ],
+   "n_dev_cycles": 446,
+   "n_fit_rows": 446,
+   "n_design_columns": 11,
+   "components": [
+    {
+     "name": "fan_eff_mod",
+     "variance_theta": 0.0,
+     "varying": false,
+     "variance_theta_tilde": null,
+     "ratio": null,
+     "agrees": null
+    },
+    {
+     "name": "fan_flow_mod",
+     "variance_theta": 0.0,
+     "varying": false,
+     "variance_theta_tilde": null,
+     "ratio": null,
+     "agrees": null
+    },
+    {
+     "name": "LPC_eff_mod",
+     "variance_theta": 0.0,
+     "varying": false,
+     "variance_theta_tilde": null,
+     "ratio": null,
+     "agrees": null
+    },
+    {
+     "name": "LPC_flow_mod",
+     "variance_theta": 0.0,
+     "varying": false,
+     "variance_theta_tilde": null,
+     "ratio": null,
+     "agrees": null
+    },
+    {
+     "name": "HPC_eff_mod",
+     "variance_theta": 0.0,
+     "varying": false,
+     "variance_theta_tilde": null,
+     "ratio": null,
+     "agrees": null
+    },
+    {
+     "name": "HPC_flow_mod",
+     "variance_theta": 0.0,
+     "varying": false,
+     "variance_theta_tilde": null,
+     "ratio": null,
+     "agrees": null
+    },
+    {
+     "name": "HPT_eff_mod",
+     "variance_theta": 1.4274210230979226e-05,
+     "varying": true,
+     "variance_theta_tilde": 1.0835726243155849e-06,
+     "ratio": 0.07591121377517011,
+     "agrees": true
+    },
+    {
+     "name": "HPT_flow_mod",
+     "variance_theta": 0.0,
+     "varying": false,
+     "variance_theta_tilde": null,
+     "ratio": null,
+     "agrees": null
+    },
+    {
+     "name": "LPT_eff_mod",
+     "variance_theta": 1.190912315864699e-05,
+     "varying": true,
+     "variance_theta_tilde": 9.413811086482535e-06,
+     "ratio": 0.7904705460743632,
+     "agrees": true
+    },
+    {
+     "name": "LPT_flow_mod",
+     "variance_theta": 7.126267740738746e-06,
+     "varying": true,
+     "variance_theta_tilde": 5.693179218959475e-06,
+     "ratio": 0.7989005502015118,
+     "agrees": true
+    }
+   ],
+   "varying_components": [
+    "HPT_eff_mod",
+    "LPT_eff_mod",
+    "LPT_flow_mod"
+   ],
+   "agrees": true
+  }
+ ],
+ "selected": "DS02",
+ "rule": "step 3",
+ "note": "",
+ "not_evaluated": [
+  "DS03",
+  "DS01",
+  "DS04",
+  "DS05",
+  "DS06",
+  "DS07",
+  "DS08"
+ ]
+}
