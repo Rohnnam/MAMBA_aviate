@@ -67,3 +67,11 @@ Inputs: `ncmapss_turbofan2.zip` had 15760443389 bytes. It held `data_set.zip` as
 Result: `ncmapss_turbofan2.zip` is deleted. `ncmapss_turbofan2.zip.sha256` (the checksum of the deleted file), `ncmapss_unpack/data_set.zip`, and `data/raw/` stay. To get the download zip again, download it from the URL in DEC-06 (15.76 GB).
 Notes: The unpacked `data_set.zip` is still needed to unpack other subsets and for the N-CMAPSS part of G1.1.
 Script: none (a block that Claude gave to the user).
+
+## DEC-10
+Phase/task: P1.16
+Rule: P1.16 (VAL units: 2 dev units, seed 0; 1 unit if fewer than 6 dev units)
+Inputs: Primary subset DS02 (DEC for P1.15). Dev units [2, 5, 10, 16, 18, 20]. The subset has 6 dev units, so the rule gives 2 VAL units. Method: sort the dev units. Draw one number for each unit with numpy.random.default_rng(0).random(6). VAL = the 2 smallest. numpy 2.4.6.
+Result: VAL units [10, 16]. TRAIN units [2, 5, 18, 20]. EVAL units [11, 14, 15] (the official test units). Written to `data/splits/ncmapss_splits.json` (P1.17).
+Notes: The Fc values are TRAIN [3], VAL [3], EVAL [1, 2, 3]. The VAL choice does not use the EVAL units.
+Script: `scripts/make_splits_ncmapss.py` (commit: 59b3697).

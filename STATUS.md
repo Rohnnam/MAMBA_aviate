@@ -21,8 +21,8 @@ Time box (days): 4    Days used: 4
 | P1.13 | DONE | 152efad | `data/splits/ngafid_splits.json`. |
 | P1.14 | DONE | eb33e40 | `audit/residualize.py`. OLS on spline of c, Fc, W. Fit needs the dev-unit set. |
 | P1.15 | DONE | cdd7ba1 | Primary N-CMAPSS subset: DS02 (Table P1-B step 3). `scripts/table_p1b.py`, `docs/table_p1b.json`. DEC-08. |
-| P1.16 | TODO | | |
-| P1.17 | TODO | | |
+| P1.16 | DONE | 59b3697 | VAL units [10, 16] of DS02 (seed 0, 2 of 6 dev units). DEC-10. |
+| P1.17 | DONE | 59b3697 | `data/splits/ncmapss_splits.json`: TRAIN [2, 5, 18, 20], VAL [10, 16], EVAL [11, 14, 15]. |
 | P1.18 | DONE | b188b71 | `configs/channels_ngafid.yaml`. 23 channels, 3 groups. Units cited from the G1000 log format (GPSBabel), NGAFID states none. Updated in bc8421a. |
 | P1.19 | IN_PROGRESS | f279433 | NGAFID card done (`docs/data_card_ngafid.md`). The N-CMAPSS card needs P1.15 to P1.17. |
 
