@@ -1,0 +1,3927 @@
+{
+ "schema": "inspect_ncmapss/1",
+ "task": "P1.6",
+ "constants": {
+  "THETA_VAR_MIN": 1e-08,
+  "SUBSET_ORDER": [
+   "DS02",
+   "DS03",
+   "DS01",
+   "DS04",
+   "DS05",
+   "DS06",
+   "DS07",
+   "DS08"
+  ]
+ },
+ "source": {
+  "checksum_list": "data/raw/ncmapss.sha256",
+  "checksum_list_sha256": "923cc94141b53edd385c1bd229bac1a4889edc05b307bc450457861bd6f4bc02"
+ },
+ "subsets": [
+  {
+   "subset": "DS02",
+   "file": "data_set/N-CMAPSS_DS02-006.h5",
+   "sha256": "47971a68b239ecb756833218a95d68ded6eb7e63ee84e86671c8b188de1ca765",
+   "bytes": 2450472504,
+   "arrays": {
+    "A_dev": {
+     "shape": [
+      5263447,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_test": {
+     "shape": [
+      1253743,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S5"
+    },
+    "T_dev": {
+     "shape": [
+      5263447,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_test": {
+     "shape": [
+      1253743,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_var": {
+     "shape": [
+      10
+     ],
+     "dtype": "|S12"
+    },
+    "W_dev": {
+     "shape": [
+      5263447,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_test": {
+     "shape": [
+      1253743,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S4"
+    },
+    "X_s_dev": {
+     "shape": [
+      5263447,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_test": {
+     "shape": [
+      1253743,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S4"
+    },
+    "X_v_dev": {
+     "shape": [
+      5263447,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_test": {
+     "shape": [
+      1253743,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S5"
+    },
+    "Y_dev": {
+     "shape": [
+      5263447,
+      1
+     ],
+     "dtype": "int64"
+    },
+    "Y_test": {
+     "shape": [
+      1253743,
+      1
+     ],
+     "dtype": "int64"
+    }
+   },
+   "var_names": {
+    "W": [
+     "alt",
+     "Mach",
+     "TRA",
+     "T2"
+    ],
+    "X_s": [
+     "T24",
+     "T30",
+     "T48",
+     "T50",
+     "P15",
+     "P2",
+     "P21",
+     "P24",
+     "Ps30",
+     "P40",
+     "P50",
+     "Nf",
+     "Nc",
+     "Wf"
+    ],
+    "X_v": [
+     "T40",
+     "P30",
+     "P45",
+     "W21",
+     "W22",
+     "W25",
+     "W31",
+     "W32",
+     "W48",
+     "W50",
+     "SmFan",
+     "SmLPC",
+     "SmHPC",
+     "phi"
+    ],
+    "T": [
+     "fan_eff_mod",
+     "fan_flow_mod",
+     "LPC_eff_mod",
+     "LPC_flow_mod",
+     "HPC_eff_mod",
+     "HPC_flow_mod",
+     "HPT_eff_mod",
+     "HPT_flow_mod",
+     "LPT_eff_mod",
+     "LPT_flow_mod"
+    ],
+    "A": [
+     "unit",
+     "cycle",
+     "Fc",
+     "hs"
+    ]
+   },
+   "dev_units": [
+    2,
+    5,
+    10,
+    16,
+    18,
+    20
+   ],
+   "test_units": [
+    11,
+    14,
+    15
+   ],
+   "units": [
+    {
+     "unit": 2,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 75,
+     "n_rows": 853142,
+     "cycle_min": 1,
+     "cycle_max": 75,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 5,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 89,
+     "n_rows": 1033420,
+     "cycle_min": 1,
+     "cycle_max": 89,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 10,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 82,
+     "n_rows": 952711,
+     "cycle_min": 1,
+     "cycle_max": 82,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 16,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 63,
+     "n_rows": 765295,
+     "cycle_min": 1,
+     "cycle_max": 63,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 18,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 71,
+     "n_rows": 890719,
+     "cycle_min": 1,
+     "cycle_max": 71,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 20,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 66,
+     "n_rows": 768160,
+     "cycle_min": 1,
+     "cycle_max": 66,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 11,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 59,
+     "n_rows": 663495,
+     "cycle_min": 1,
+     "cycle_max": 59,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 14,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 76,
+     "n_rows": 156778,
+     "cycle_min": 1,
+     "cycle_max": 76,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 15,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 67,
+     "n_rows": 433470,
+     "cycle_min": 1,
+     "cycle_max": 67,
+     "cycles_are_1_to_n": true
+    }
+   ],
+   "n_dev_cycles": 446,
+   "theta_over_dev_cycles": {
+    "definition": "population variance (ddof 0) over dev (unit, cycle) pairs of the per-cycle mean of each T column",
+    "theta_var_min": 1e-08,
+    "components": [
+     {
+      "name": "fan_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "fan_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPT_eff_mod",
+      "variance": 1.4274210230979232e-05,
+      "mean": -0.003515995743993397,
+      "min": -0.01866833383630921,
+      "max": 2.1442343504889954e-05,
+      "max_abs_deviation_from_cycle_mean": 5.339478859056612e-15,
+      "varying": true
+     },
+     {
+      "name": "HPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_eff_mod",
+      "variance": 1.1909123158646995e-05,
+      "mean": -0.001602228993866699,
+      "min": -0.023183724929601517,
+      "max": 7.45590093325157e-05,
+      "max_abs_deviation_from_cycle_mean": 4.687222832089333e-15,
+      "varying": true
+     },
+     {
+      "name": "LPT_flow_mod",
+      "variance": 7.1262677407387535e-06,
+      "mean": -0.0014297411942486187,
+      "min": -0.017671780497896743,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 4.65599780952175e-15,
+      "varying": true
+     }
+    ]
+   },
+   "varying_components": [
+    "HPT_eff_mod",
+    "LPT_eff_mod",
+    "LPT_flow_mod"
+   ]
+  },
+  {
+   "subset": "DS03",
+   "file": "data_set/N-CMAPSS_DS03-012.h5",
+   "sha256": "f67cc4bd0cf927f09eb8e0198bd62c777e1c6213177cfc46d81cc43bba52c333",
+   "bytes": 3693395776,
+   "arrays": {
+    "A_dev": {
+     "shape": [
+      5571277,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_test": {
+     "shape": [
+      4251560,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S5"
+    },
+    "T_dev": {
+     "shape": [
+      5571277,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_test": {
+     "shape": [
+      4251560,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_var": {
+     "shape": [
+      10
+     ],
+     "dtype": "|S12"
+    },
+    "W_dev": {
+     "shape": [
+      5571277,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_test": {
+     "shape": [
+      4251560,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S4"
+    },
+    "X_s_dev": {
+     "shape": [
+      5571277,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_test": {
+     "shape": [
+      4251560,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S4"
+    },
+    "X_v_dev": {
+     "shape": [
+      5571277,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_test": {
+     "shape": [
+      4251560,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S5"
+    },
+    "Y_dev": {
+     "shape": [
+      5571277,
+      1
+     ],
+     "dtype": "int64"
+    },
+    "Y_test": {
+     "shape": [
+      4251560,
+      1
+     ],
+     "dtype": "int64"
+    }
+   },
+   "var_names": {
+    "W": [
+     "alt",
+     "Mach",
+     "TRA",
+     "T2"
+    ],
+    "X_s": [
+     "T24",
+     "T30",
+     "T48",
+     "T50",
+     "P15",
+     "P2",
+     "P21",
+     "P24",
+     "Ps30",
+     "P40",
+     "P50",
+     "Nf",
+     "Nc",
+     "Wf"
+    ],
+    "X_v": [
+     "T40",
+     "P30",
+     "P45",
+     "W21",
+     "W22",
+     "W25",
+     "W31",
+     "W32",
+     "W48",
+     "W50",
+     "SmFan",
+     "SmLPC",
+     "SmHPC",
+     "phi"
+    ],
+    "T": [
+     "fan_eff_mod",
+     "fan_flow_mod",
+     "LPC_eff_mod",
+     "LPC_flow_mod",
+     "HPC_eff_mod",
+     "HPC_flow_mod",
+     "HPT_eff_mod",
+     "HPT_flow_mod",
+     "LPT_eff_mod",
+     "LPT_flow_mod"
+    ],
+    "A": [
+     "unit",
+     "cycle",
+     "Fc",
+     "hs"
+    ]
+   },
+   "dev_units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "test_units": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "units": [
+    {
+     "unit": 1,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 72,
+     "n_rows": 308489,
+     "cycle_min": 1,
+     "cycle_max": 72,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 2,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 73,
+     "n_rows": 647164,
+     "cycle_min": 1,
+     "cycle_max": 73,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 3,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 67,
+     "n_rows": 589837,
+     "cycle_min": 1,
+     "cycle_max": 67,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 4,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 60,
+     "n_rows": 539087,
+     "cycle_min": 1,
+     "cycle_max": 60,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 5,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 93,
+     "n_rows": 401143,
+     "cycle_min": 1,
+     "cycle_max": 93,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 6,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 63,
+     "n_rows": 946509,
+     "cycle_min": 1,
+     "cycle_max": 63,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 7,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 80,
+     "n_rows": 699860,
+     "cycle_min": 1,
+     "cycle_max": 80,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 8,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 71,
+     "n_rows": 1075006,
+     "cycle_min": 1,
+     "cycle_max": 71,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 9,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 84,
+     "n_rows": 364182,
+     "cycle_min": 1,
+     "cycle_max": 84,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 10,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 66,
+     "n_rows": 951109,
+     "cycle_min": 1,
+     "cycle_max": 66,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 11,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 59,
+     "n_rows": 824492,
+     "cycle_min": 1,
+     "cycle_max": 59,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 12,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 93,
+     "n_rows": 405409,
+     "cycle_min": 1,
+     "cycle_max": 93,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 13,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 77,
+     "n_rows": 1106892,
+     "cycle_min": 1,
+     "cycle_max": 77,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 14,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 76,
+     "n_rows": 345484,
+     "cycle_min": 1,
+     "cycle_max": 76,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 15,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 67,
+     "n_rows": 618174,
+     "cycle_min": 1,
+     "cycle_max": 67,
+     "cycles_are_1_to_n": true
+    }
+   ],
+   "n_dev_cycles": 663,
+   "theta_over_dev_cycles": {
+    "definition": "population variance (ddof 0) over dev (unit, cycle) pairs of the per-cycle mean of each T column",
+    "theta_var_min": 1e-08,
+    "components": [
+     {
+      "name": "fan_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "fan_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPT_eff_mod",
+      "variance": 3.5444864237489894e-06,
+      "mean": -0.0021080294463428364,
+      "min": -0.012016504167881739,
+      "max": 1.991037805583108e-06,
+      "max_abs_deviation_from_cycle_mean": 4.1234377023968705e-15,
+      "varying": true
+     },
+     {
+      "name": "HPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_eff_mod",
+      "variance": 7.2162357878440556e-06,
+      "mean": -0.0024517852184543594,
+      "min": -0.0177661288921317,
+      "max": 0.00010750303897390104,
+      "max_abs_deviation_from_cycle_mean": 4.9960036108132044e-15,
+      "varying": true
+     },
+     {
+      "name": "LPT_flow_mod",
+      "variance": 2.2530030962405738e-05,
+      "mean": -0.00370959948395918,
+      "min": -0.02536557443264994,
+      "max": 0.00014525541075095176,
+      "max_abs_deviation_from_cycle_mean": 5.263151026113633e-15,
+      "varying": true
+     }
+    ]
+   },
+   "varying_components": [
+    "HPT_eff_mod",
+    "LPT_eff_mod",
+    "LPT_flow_mod"
+   ]
+  },
+  {
+   "subset": "DS01",
+   "file": "data_set/N-CMAPSS_DS01-005.h5",
+   "sha256": "3abdcee2a3c8136e8880e5d43ac8cdf12ab9f7f3ab37145f23b24c11335afbed",
+   "bytes": 2873351432,
+   "arrays": {
+    "A_dev": {
+     "shape": [
+      4906636,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_test": {
+     "shape": [
+      2735232,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S5"
+    },
+    "T_dev": {
+     "shape": [
+      4906636,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_test": {
+     "shape": [
+      2735232,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_var": {
+     "shape": [
+      10
+     ],
+     "dtype": "|S12"
+    },
+    "W_dev": {
+     "shape": [
+      4906636,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_test": {
+     "shape": [
+      2735232,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S4"
+    },
+    "X_s_dev": {
+     "shape": [
+      4906636,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_test": {
+     "shape": [
+      2735232,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S4"
+    },
+    "X_v_dev": {
+     "shape": [
+      4906636,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_test": {
+     "shape": [
+      2735232,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S5"
+    },
+    "Y_dev": {
+     "shape": [
+      4906636,
+      1
+     ],
+     "dtype": "int64"
+    },
+    "Y_test": {
+     "shape": [
+      2735232,
+      1
+     ],
+     "dtype": "int64"
+    }
+   },
+   "var_names": {
+    "W": [
+     "alt",
+     "Mach",
+     "TRA",
+     "T2"
+    ],
+    "X_s": [
+     "T24",
+     "T30",
+     "T48",
+     "T50",
+     "P15",
+     "P2",
+     "P21",
+     "P24",
+     "Ps30",
+     "P40",
+     "P50",
+     "Nf",
+     "Nc",
+     "Wf"
+    ],
+    "X_v": [
+     "T40",
+     "P30",
+     "P45",
+     "W21",
+     "W22",
+     "W25",
+     "W31",
+     "W32",
+     "W48",
+     "W50",
+     "SmFan",
+     "SmLPC",
+     "SmHPC",
+     "phi"
+    ],
+    "T": [
+     "fan_eff_mod",
+     "fan_flow_mod",
+     "LPC_eff_mod",
+     "LPC_flow_mod",
+     "HPC_eff_mod",
+     "HPC_flow_mod",
+     "HPT_eff_mod",
+     "HPT_flow_mod",
+     "LPT_eff_mod",
+     "LPT_flow_mod"
+    ],
+    "A": [
+     "unit",
+     "cycle",
+     "Fc",
+     "hs"
+    ]
+   },
+   "dev_units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "test_units": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "units": [
+    {
+     "unit": 1,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 100,
+     "n_rows": 433325,
+     "cycle_min": 1,
+     "cycle_max": 100,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 2,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 75,
+     "n_rows": 1049088,
+     "cycle_min": 1,
+     "cycle_max": 75,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 3,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 100,
+     "n_rows": 893054,
+     "cycle_min": 1,
+     "cycle_max": 100,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 4,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 95,
+     "n_rows": 414172,
+     "cycle_min": 1,
+     "cycle_max": 95,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 5,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 89,
+     "n_rows": 1280147,
+     "cycle_min": 1,
+     "cycle_max": 89,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 6,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 94,
+     "n_rows": 836850,
+     "cycle_min": 1,
+     "cycle_max": 94,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 7,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 90,
+     "n_rows": 392585,
+     "cycle_min": 1,
+     "cycle_max": 90,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 8,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 89,
+     "n_rows": 800294,
+     "cycle_min": 1,
+     "cycle_max": 89,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 9,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 80,
+     "n_rows": 351683,
+     "cycle_min": 1,
+     "cycle_max": 80,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 10,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 82,
+     "n_rows": 1190670,
+     "cycle_min": 1,
+     "cycle_max": 82,
+     "cycles_are_1_to_n": true
+    }
+   ],
+   "n_dev_cycles": 553,
+   "theta_over_dev_cycles": {
+    "definition": "population variance (ddof 0) over dev (unit, cycle) pairs of the per-cycle mean of each T column",
+    "theta_var_min": 1e-08,
+    "components": [
+     {
+      "name": "fan_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "fan_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPT_eff_mod",
+      "variance": 1.6495817922798217e-05,
+      "mean": -0.0038109805346336592,
+      "min": -0.018668333836308344,
+      "max": -0.00011733629949815938,
+      "max_abs_deviation_from_cycle_mean": 6.576336697428076e-15,
+      "varying": true
+     },
+     {
+      "name": "HPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     }
+    ]
+   },
+   "varying_components": [
+    "HPT_eff_mod"
+   ]
+  },
+  {
+   "subset": "DS04",
+   "file": "data_set/N-CMAPSS_DS04.h5",
+   "sha256": "2b58cbb78497679fadafe0761203b2ae3b0e4e1193039dc34ca25f17ecaeb2e6",
+   "bytes": 3752493952,
+   "arrays": {
+    "A_dev": {
+     "shape": [
+      6377452,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_test": {
+     "shape": [
+      3602561,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S5"
+    },
+    "T_dev": {
+     "shape": [
+      6377452,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_test": {
+     "shape": [
+      3602561,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_var": {
+     "shape": [
+      10
+     ],
+     "dtype": "|S12"
+    },
+    "W_dev": {
+     "shape": [
+      6377452,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_test": {
+     "shape": [
+      3602561,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S4"
+    },
+    "X_s_dev": {
+     "shape": [
+      6377452,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_test": {
+     "shape": [
+      3602561,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S4"
+    },
+    "X_v_dev": {
+     "shape": [
+      6377452,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_test": {
+     "shape": [
+      3602561,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S5"
+    },
+    "Y_dev": {
+     "shape": [
+      6377452,
+      1
+     ],
+     "dtype": "int64"
+    },
+    "Y_test": {
+     "shape": [
+      3602561,
+      1
+     ],
+     "dtype": "int64"
+    }
+   },
+   "var_names": {
+    "W": [
+     "alt",
+     "Mach",
+     "TRA",
+     "T2"
+    ],
+    "X_s": [
+     "T24",
+     "T30",
+     "T48",
+     "T50",
+     "P15",
+     "P2",
+     "P21",
+     "P24",
+     "Ps30",
+     "P40",
+     "P50",
+     "Nf",
+     "Nc",
+     "Wf"
+    ],
+    "X_v": [
+     "T40",
+     "P30",
+     "P45",
+     "W21",
+     "W22",
+     "W25",
+     "W31",
+     "W32",
+     "W48",
+     "W50",
+     "SmFan",
+     "SmLPC",
+     "SmHPC",
+     "phi"
+    ],
+    "T": [
+     "fan_eff_mod",
+     "fan_flow_mod",
+     "LPC_eff_mod",
+     "LPC_flow_mod",
+     "HPC_eff_mod",
+     "HPC_flow_mod",
+     "HPT_eff_mod",
+     "HPT_flow_mod",
+     "LPT_eff_mod",
+     "LPT_flow_mod"
+    ],
+    "A": [
+     "unit",
+     "cycle",
+     "Fc",
+     "hs"
+    ]
+   },
+   "dev_units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "test_units": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "units": [
+    {
+     "unit": 1,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 87,
+     "n_rows": 774297,
+     "cycle_min": 1,
+     "cycle_max": 87,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 2,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 73,
+     "n_rows": 1075817,
+     "cycle_min": 1,
+     "cycle_max": 73,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 3,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 100,
+     "n_rows": 923937,
+     "cycle_min": 1,
+     "cycle_max": 100,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 4,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 69,
+     "n_rows": 978116,
+     "cycle_min": 1,
+     "cycle_max": 69,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 5,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 100,
+     "n_rows": 1438219,
+     "cycle_min": 1,
+     "cycle_max": 100,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 6,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 83,
+     "n_rows": 1187066,
+     "cycle_min": 1,
+     "cycle_max": 83,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 7,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 87,
+     "n_rows": 821349,
+     "cycle_min": 1,
+     "cycle_max": 87,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 8,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 99,
+     "n_rows": 857593,
+     "cycle_min": 1,
+     "cycle_max": 99,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 9,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 73,
+     "n_rows": 677437,
+     "cycle_min": 1,
+     "cycle_max": 73,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 10,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 85,
+     "n_rows": 1246182,
+     "cycle_min": 1,
+     "cycle_max": 85,
+     "cycles_are_1_to_n": true
+    }
+   ],
+   "n_dev_cycles": 512,
+   "theta_over_dev_cycles": {
+    "definition": "population variance (ddof 0) over dev (unit, cycle) pairs of the per-cycle mean of each T column",
+    "theta_var_min": 1e-08,
+    "components": [
+     {
+      "name": "fan_eff_mod",
+      "variance": 0.0005911899761596055,
+      "mean": -0.011870148448457445,
+      "min": -0.22344555832739785,
+      "max": 2.7495633243889993e-05,
+      "max_abs_deviation_from_cycle_mean": 5.873079800267078e-14,
+      "varying": true
+     },
+     {
+      "name": "fan_flow_mod",
+      "variance": 0.00026545537306748684,
+      "mean": -0.010125967901664716,
+      "min": -0.12120874477290544,
+      "max": -0.00014997750455437054,
+      "max_abs_deviation_from_cycle_mean": 2.4202861936828413e-14,
+      "varying": true
+     },
+     {
+      "name": "LPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPT_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     }
+    ]
+   },
+   "varying_components": [
+    "fan_eff_mod",
+    "fan_flow_mod"
+   ]
+  },
+  {
+   "subset": "DS05",
+   "file": "data_set/N-CMAPSS_DS05.h5",
+   "sha256": "ef99ead42ac184503035895797c16e9a7e42554a08074aa760d0bba39db42e23",
+   "bytes": 2599166216,
+   "arrays": {
+    "A_dev": {
+     "shape": [
+      4350606,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_test": {
+     "shape": [
+      2562046,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S5"
+    },
+    "T_dev": {
+     "shape": [
+      4350606,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_test": {
+     "shape": [
+      2562046,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_var": {
+     "shape": [
+      10
+     ],
+     "dtype": "|S12"
+    },
+    "W_dev": {
+     "shape": [
+      4350606,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_test": {
+     "shape": [
+      2562046,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S4"
+    },
+    "X_s_dev": {
+     "shape": [
+      4350606,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_test": {
+     "shape": [
+      2562046,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S4"
+    },
+    "X_v_dev": {
+     "shape": [
+      4350606,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_test": {
+     "shape": [
+      2562046,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S5"
+    },
+    "Y_dev": {
+     "shape": [
+      4350606,
+      1
+     ],
+     "dtype": "int64"
+    },
+    "Y_test": {
+     "shape": [
+      2562046,
+      1
+     ],
+     "dtype": "int64"
+    }
+   },
+   "var_names": {
+    "W": [
+     "alt",
+     "Mach",
+     "TRA",
+     "T2"
+    ],
+    "X_s": [
+     "T24",
+     "T30",
+     "T48",
+     "T50",
+     "P15",
+     "P2",
+     "P21",
+     "P24",
+     "Ps30",
+     "P40",
+     "P50",
+     "Nf",
+     "Nc",
+     "Wf"
+    ],
+    "X_v": [
+     "T40",
+     "P30",
+     "P45",
+     "W21",
+     "W22",
+     "W25",
+     "W31",
+     "W32",
+     "W48",
+     "W50",
+     "SmFan",
+     "SmLPC",
+     "SmHPC",
+     "phi"
+    ],
+    "T": [
+     "fan_eff_mod",
+     "fan_flow_mod",
+     "LPC_eff_mod",
+     "LPC_flow_mod",
+     "HPC_eff_mod",
+     "HPC_flow_mod",
+     "HPT_eff_mod",
+     "HPT_flow_mod",
+     "LPT_eff_mod",
+     "LPT_flow_mod"
+    ],
+    "A": [
+     "unit",
+     "cycle",
+     "Fc",
+     "hs"
+    ]
+   },
+   "dev_units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "test_units": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "units": [
+    {
+     "unit": 1,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 80,
+     "n_rows": 732513,
+     "cycle_min": 1,
+     "cycle_max": 80,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 2,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 80,
+     "n_rows": 1181619,
+     "cycle_min": 1,
+     "cycle_max": 80,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 3,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 65,
+     "n_rows": 569389,
+     "cycle_min": 1,
+     "cycle_max": 65,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 4,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 99,
+     "n_rows": 442921,
+     "cycle_min": 1,
+     "cycle_max": 99,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 5,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 100,
+     "n_rows": 450160,
+     "cycle_min": 1,
+     "cycle_max": 100,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 6,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 67,
+     "n_rows": 974004,
+     "cycle_min": 1,
+     "cycle_max": 67,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 7,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 85,
+     "n_rows": 746193,
+     "cycle_min": 1,
+     "cycle_max": 85,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 8,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 91,
+     "n_rows": 388079,
+     "cycle_min": 1,
+     "cycle_max": 91,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 9,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 69,
+     "n_rows": 1058183,
+     "cycle_min": 1,
+     "cycle_max": 69,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 10,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 82,
+     "n_rows": 369591,
+     "cycle_min": 1,
+     "cycle_max": 82,
+     "cycles_are_1_to_n": true
+    }
+   ],
+   "n_dev_cycles": 491,
+   "theta_over_dev_cycles": {
+    "definition": "population variance (ddof 0) over dev (unit, cycle) pairs of the per-cycle mean of each T column",
+    "theta_var_min": 1e-08,
+    "components": [
+     {
+      "name": "fan_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "fan_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_eff_mod",
+      "variance": 2.5377747841935057e-05,
+      "mean": -0.0039641456121898965,
+      "min": -0.024470676779174052,
+      "max": 6.69423549264335e-05,
+      "max_abs_deviation_from_cycle_mean": 8.781170235394598e-15,
+      "varying": true
+     },
+     {
+      "name": "HPC_flow_mod",
+      "variance": 0.00010563799336782154,
+      "mean": -0.006107467552632683,
+      "min": -0.07679300844046123,
+      "max": -0.000480346204602508,
+      "max_abs_deviation_from_cycle_mean": 2.0067281170099704e-14,
+      "varying": true
+     },
+     {
+      "name": "HPT_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     }
+    ]
+   },
+   "varying_components": [
+    "HPC_eff_mod",
+    "HPC_flow_mod"
+   ]
+  },
+  {
+   "subset": "DS06",
+   "file": "data_set/N-CMAPSS_DS06.h5",
+   "sha256": "91ccf478b21dd6337cfa608f20b647ec04228d59cf4ee59be87fad5f08b17b20",
+   "bytes": 2549159720,
+   "arrays": {
+    "A_dev": {
+     "shape": [
+      4257209,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_test": {
+     "shape": [
+      2522447,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S5"
+    },
+    "T_dev": {
+     "shape": [
+      4257209,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_test": {
+     "shape": [
+      2522447,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_var": {
+     "shape": [
+      10
+     ],
+     "dtype": "|S12"
+    },
+    "W_dev": {
+     "shape": [
+      4257209,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_test": {
+     "shape": [
+      2522447,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S4"
+    },
+    "X_s_dev": {
+     "shape": [
+      4257209,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_test": {
+     "shape": [
+      2522447,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S4"
+    },
+    "X_v_dev": {
+     "shape": [
+      4257209,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_test": {
+     "shape": [
+      2522447,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S5"
+    },
+    "Y_dev": {
+     "shape": [
+      4257209,
+      1
+     ],
+     "dtype": "int64"
+    },
+    "Y_test": {
+     "shape": [
+      2522447,
+      1
+     ],
+     "dtype": "int64"
+    }
+   },
+   "var_names": {
+    "W": [
+     "alt",
+     "Mach",
+     "TRA",
+     "T2"
+    ],
+    "X_s": [
+     "T24",
+     "T30",
+     "T48",
+     "T50",
+     "P15",
+     "P2",
+     "P21",
+     "P24",
+     "Ps30",
+     "P40",
+     "P50",
+     "Nf",
+     "Nc",
+     "Wf"
+    ],
+    "X_v": [
+     "T40",
+     "P30",
+     "P45",
+     "W21",
+     "W22",
+     "W25",
+     "W31",
+     "W32",
+     "W48",
+     "W50",
+     "SmFan",
+     "SmLPC",
+     "SmHPC",
+     "phi"
+    ],
+    "T": [
+     "fan_eff_mod",
+     "fan_flow_mod",
+     "LPC_eff_mod",
+     "LPC_flow_mod",
+     "HPC_eff_mod",
+     "HPC_flow_mod",
+     "HPT_eff_mod",
+     "HPT_flow_mod",
+     "LPT_eff_mod",
+     "LPT_flow_mod"
+    ],
+    "A": [
+     "unit",
+     "cycle",
+     "Fc",
+     "hs"
+    ]
+   },
+   "dev_units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "test_units": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "units": [
+    {
+     "unit": 1,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 78,
+     "n_rows": 715097,
+     "cycle_min": 1,
+     "cycle_max": 78,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 2,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 78,
+     "n_rows": 1153305,
+     "cycle_min": 1,
+     "cycle_max": 78,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 3,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 65,
+     "n_rows": 569389,
+     "cycle_min": 1,
+     "cycle_max": 65,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 4,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 87,
+     "n_rows": 387882,
+     "cycle_min": 1,
+     "cycle_max": 87,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 5,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 99,
+     "n_rows": 446824,
+     "cycle_min": 1,
+     "cycle_max": 99,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 6,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 68,
+     "n_rows": 984712,
+     "cycle_min": 1,
+     "cycle_max": 68,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 7,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 80,
+     "n_rows": 706594,
+     "cycle_min": 1,
+     "cycle_max": 80,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 8,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 91,
+     "n_rows": 388079,
+     "cycle_min": 1,
+     "cycle_max": 91,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 9,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 69,
+     "n_rows": 1058183,
+     "cycle_min": 1,
+     "cycle_max": 69,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 10,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 82,
+     "n_rows": 369591,
+     "cycle_min": 1,
+     "cycle_max": 82,
+     "cycles_are_1_to_n": true
+    }
+   ],
+   "n_dev_cycles": 475,
+   "theta_over_dev_cycles": {
+    "definition": "population variance (ddof 0) over dev (unit, cycle) pairs of the per-cycle mean of each T column",
+    "theta_var_min": 1e-08,
+    "components": [
+     {
+      "name": "fan_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "fan_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_eff_mod",
+      "variance": 0.00019214600456512174,
+      "mean": -0.006616928758285288,
+      "min": -0.13434793858443927,
+      "max": -0.000102154905873065,
+      "max_abs_deviation_from_cycle_mean": 1.1157741397482823e-14,
+      "varying": true
+     },
+     {
+      "name": "LPC_flow_mod",
+      "variance": 4.308726815270266e-05,
+      "mean": -0.004341116329362534,
+      "min": -0.04985824782832321,
+      "max": -5.9550003545608784e-05,
+      "max_abs_deviation_from_cycle_mean": 7.223388553967425e-15,
+      "varying": true
+     },
+     {
+      "name": "HPC_eff_mod",
+      "variance": 1.8371007474678195e-05,
+      "mean": -0.0034843055960261733,
+      "min": -0.023401298486671055,
+      "max": 6.69423549264335e-05,
+      "max_abs_deviation_from_cycle_mean": 5.1660065114589315e-15,
+      "varying": true
+     },
+     {
+      "name": "HPC_flow_mod",
+      "variance": 0.0001030921237742653,
+      "mean": -0.005792318798251437,
+      "min": -0.07065815441106037,
+      "max": -0.000480346204602508,
+      "max_abs_deviation_from_cycle_mean": 2.0067281170099704e-14,
+      "varying": true
+     },
+     {
+      "name": "HPT_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     }
+    ]
+   },
+   "varying_components": [
+    "LPC_eff_mod",
+    "LPC_flow_mod",
+    "HPC_eff_mod",
+    "HPC_flow_mod"
+   ]
+  },
+  {
+   "subset": "DS07",
+   "file": "data_set/N-CMAPSS_DS07.h5",
+   "sha256": "2f88abc61a532d2e30a6e5ff100a511be4921484a6c7071bc8504e300da4d3bd",
+   "bytes": 2714714776,
+   "arrays": {
+    "A_dev": {
+     "shape": [
+      4350176,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_test": {
+     "shape": [
+      2869786,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S5"
+    },
+    "T_dev": {
+     "shape": [
+      4350176,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_test": {
+     "shape": [
+      2869786,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_var": {
+     "shape": [
+      10
+     ],
+     "dtype": "|S12"
+    },
+    "W_dev": {
+     "shape": [
+      4350176,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_test": {
+     "shape": [
+      2869786,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S4"
+    },
+    "X_s_dev": {
+     "shape": [
+      4350176,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_test": {
+     "shape": [
+      2869786,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S4"
+    },
+    "X_v_dev": {
+     "shape": [
+      4350176,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_test": {
+     "shape": [
+      2869786,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S5"
+    },
+    "Y_dev": {
+     "shape": [
+      4350176,
+      1
+     ],
+     "dtype": "int64"
+    },
+    "Y_test": {
+     "shape": [
+      2869786,
+      1
+     ],
+     "dtype": "int64"
+    }
+   },
+   "var_names": {
+    "W": [
+     "alt",
+     "Mach",
+     "TRA",
+     "T2"
+    ],
+    "X_s": [
+     "T24",
+     "T30",
+     "T48",
+     "T50",
+     "P15",
+     "P2",
+     "P21",
+     "P24",
+     "Ps30",
+     "P40",
+     "P50",
+     "Nf",
+     "Nc",
+     "Wf"
+    ],
+    "X_v": [
+     "T40",
+     "P30",
+     "P45",
+     "W21",
+     "W22",
+     "W25",
+     "W31",
+     "W32",
+     "W48",
+     "W50",
+     "SmFan",
+     "SmLPC",
+     "SmHPC",
+     "phi"
+    ],
+    "T": [
+     "fan_eff_mod",
+     "fan_flow_mod",
+     "LPC_eff_mod",
+     "LPC_flow_mod",
+     "HPC_eff_mod",
+     "HPC_flow_mod",
+     "HPT_eff_mod",
+     "HPT_flow_mod",
+     "LPT_eff_mod",
+     "LPT_flow_mod"
+    ],
+    "A": [
+     "unit",
+     "cycle",
+     "Fc",
+     "hs"
+    ]
+   },
+   "dev_units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "test_units": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "units": [
+    {
+     "unit": 1,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 67,
+     "n_rows": 616431,
+     "cycle_min": 1,
+     "cycle_max": 67,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 2,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 85,
+     "n_rows": 1254445,
+     "cycle_min": 1,
+     "cycle_max": 85,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 3,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 78,
+     "n_rows": 676623,
+     "cycle_min": 1,
+     "cycle_max": 78,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 4,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 79,
+     "n_rows": 354653,
+     "cycle_min": 1,
+     "cycle_max": 79,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 5,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 85,
+     "n_rows": 383295,
+     "cycle_min": 1,
+     "cycle_max": 85,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 6,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 74,
+     "n_rows": 1064729,
+     "cycle_min": 1,
+     "cycle_max": 74,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 7,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 78,
+     "n_rows": 685263,
+     "cycle_min": 1,
+     "cycle_max": 78,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 8,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 83,
+     "n_rows": 351945,
+     "cycle_min": 1,
+     "cycle_max": 83,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 9,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 96,
+     "n_rows": 1439850,
+     "cycle_min": 1,
+     "cycle_max": 96,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 10,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 87,
+     "n_rows": 392728,
+     "cycle_min": 1,
+     "cycle_max": 87,
+     "cycles_are_1_to_n": true
+    }
+   ],
+   "n_dev_cycles": 468,
+   "theta_over_dev_cycles": {
+    "definition": "population variance (ddof 0) over dev (unit, cycle) pairs of the per-cycle mean of each T column",
+    "theta_var_min": 1e-08,
+    "components": [
+     {
+      "name": "fan_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "fan_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPC_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPT_eff_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "HPT_flow_mod",
+      "variance": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "max_abs_deviation_from_cycle_mean": 0.0,
+      "varying": false
+     },
+     {
+      "name": "LPT_eff_mod",
+      "variance": 2.7590093370011577e-05,
+      "mean": -0.00344289099255127,
+      "min": -0.03619392042784439,
+      "max": 9.92865721078369e-05,
+      "max_abs_deviation_from_cycle_mean": 9.846290449644357e-15,
+      "varying": true
+     },
+     {
+      "name": "LPT_flow_mod",
+      "variance": 4.36590549900776e-05,
+      "mean": -0.005226898070348251,
+      "min": -0.03290787070528491,
+      "max": 2.1709540923584745e-05,
+      "max_abs_deviation_from_cycle_mean": 1.1570605584765303e-14,
+      "varying": true
+     }
+    ]
+   },
+   "varying_components": [
+    "LPT_eff_mod",
+    "LPT_flow_mod"
+   ]
+  },
+  {
+   "subset": "DS08a",
+   "file": "data_set/N-CMAPSS_DS08a-009.h5",
+   "sha256": "10ddf52e5441a05e3d0d8d797a34e0e5a9ac73dce8ae35d7b22d1ef224d24836",
+   "bytes": 3236762200,
+   "arrays": {
+    "A_dev": {
+     "shape": [
+      4885389,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_test": {
+     "shape": [
+      3722997,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S5"
+    },
+    "T_dev": {
+     "shape": [
+      4885389,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_test": {
+     "shape": [
+      3722997,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_var": {
+     "shape": [
+      10
+     ],
+     "dtype": "|S12"
+    },
+    "W_dev": {
+     "shape": [
+      4885389,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_test": {
+     "shape": [
+      3722997,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S4"
+    },
+    "X_s_dev": {
+     "shape": [
+      4885389,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_test": {
+     "shape": [
+      3722997,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S4"
+    },
+    "X_v_dev": {
+     "shape": [
+      4885389,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_test": {
+     "shape": [
+      3722997,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S5"
+    },
+    "Y_dev": {
+     "shape": [
+      4885389,
+      1
+     ],
+     "dtype": "int64"
+    },
+    "Y_test": {
+     "shape": [
+      3722997,
+      1
+     ],
+     "dtype": "int64"
+    }
+   },
+   "var_names": {
+    "W": [
+     "alt",
+     "Mach",
+     "TRA",
+     "T2"
+    ],
+    "X_s": [
+     "T24",
+     "T30",
+     "T48",
+     "T50",
+     "P15",
+     "P2",
+     "P21",
+     "P24",
+     "Ps30",
+     "P40",
+     "P50",
+     "Nf",
+     "Nc",
+     "Wf"
+    ],
+    "X_v": [
+     "T40",
+     "P30",
+     "P45",
+     "W21",
+     "W22",
+     "W25",
+     "W31",
+     "W32",
+     "W48",
+     "W50",
+     "SmFan",
+     "SmLPC",
+     "SmHPC",
+     "phi"
+    ],
+    "T": [
+     "fan_eff_mod",
+     "fan_flow_mod",
+     "LPC_eff_mod",
+     "LPC_flow_mod",
+     "HPC_eff_mod",
+     "HPC_flow_mod",
+     "HPT_eff_mod",
+     "HPT_flow_mod",
+     "LPT_eff_mod",
+     "LPT_flow_mod"
+    ],
+    "A": [
+     "unit",
+     "cycle",
+     "Fc",
+     "hs"
+    ]
+   },
+   "dev_units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "test_units": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "units": [
+    {
+     "unit": 1,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 72,
+     "n_rows": 321104,
+     "cycle_min": 1,
+     "cycle_max": 72,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 2,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 51,
+     "n_rows": 739431,
+     "cycle_min": 1,
+     "cycle_max": 51,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 3,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 75,
+     "n_rows": 340419,
+     "cycle_min": 1,
+     "cycle_max": 75,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 4,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 71,
+     "n_rows": 615089,
+     "cycle_min": 1,
+     "cycle_max": 71,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 5,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 56,
+     "n_rows": 490607,
+     "cycle_min": 1,
+     "cycle_max": 56,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 6,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 58,
+     "n_rows": 809899,
+     "cycle_min": 1,
+     "cycle_max": 58,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 7,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 68,
+     "n_rows": 594819,
+     "cycle_min": 1,
+     "cycle_max": 68,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 8,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 65,
+     "n_rows": 574085,
+     "cycle_min": 1,
+     "cycle_max": 65,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 9,
+     "split": "dev",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 95,
+     "n_rows": 399936,
+     "cycle_min": 1,
+     "cycle_max": 95,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 10,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 78,
+     "n_rows": 336834,
+     "cycle_min": 1,
+     "cycle_max": 78,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 11,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 60,
+     "n_rows": 548023,
+     "cycle_min": 1,
+     "cycle_max": 60,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 12,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 58,
+     "n_rows": 848572,
+     "cycle_min": 1,
+     "cycle_max": 58,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 13,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 56,
+     "n_rows": 852722,
+     "cycle_min": 1,
+     "cycle_max": 56,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 14,
+     "split": "test",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 59,
+     "n_rows": 831713,
+     "cycle_min": 1,
+     "cycle_max": 59,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 15,
+     "split": "test",
+     "fc_values": [
+      1
+     ],
+     "n_cycles": 72,
+     "n_rows": 305133,
+     "cycle_min": 1,
+     "cycle_max": 72,
+     "cycles_are_1_to_n": true
+    }
+   ],
+   "n_dev_cycles": 611,
+   "theta_over_dev_cycles": {
+    "definition": "population variance (ddof 0) over dev (unit, cycle) pairs of the per-cycle mean of each T column",
+    "theta_var_min": 1e-08,
+    "components": [
+     {
+      "name": "fan_eff_mod",
+      "variance": 1.3744452226369854e-05,
+      "mean": -0.002687215322871225,
+      "min": -0.02794593649367802,
+      "max": 1.2437309926116546e-05,
+      "max_abs_deviation_from_cycle_mean": 4.801714581503802e-15,
+      "varying": true
+     },
+     {
+      "name": "fan_flow_mod",
+      "variance": 4.4765346789780787e-05,
+      "mean": -0.0039733098623351976,
+      "min": -0.05310735185892446,
+      "max": -3.2149655560011995e-06,
+      "max_abs_deviation_from_cycle_mean": 5.474787290182803e-15,
+      "varying": true
+     },
+     {
+      "name": "LPC_eff_mod",
+      "variance": 5.240213538841391e-05,
+      "mean": -0.004004399232884484,
+      "min": -0.06134328754171641,
+      "max": -2.1008587934827176e-05,
+      "max_abs_deviation_from_cycle_mean": 9.672818102046676e-15,
+      "varying": true
+     },
+     {
+      "name": "LPC_flow_mod",
+      "variance": 3.439082454330903e-05,
+      "mean": -0.003792787156060372,
+      "min": -0.046186748927061635,
+      "max": 0.0001279830839069949,
+      "max_abs_deviation_from_cycle_mean": 7.570333249162786e-15,
+      "varying": true
+     },
+     {
+      "name": "HPC_eff_mod",
+      "variance": 8.47934961274011e-06,
+      "mean": -0.0023821685179178757,
+      "min": -0.025539762108113286,
+      "max": 0.00014191439652096383,
+      "max_abs_deviation_from_cycle_mean": 4.126907149348824e-15,
+      "varying": true
+     },
+     {
+      "name": "HPC_flow_mod",
+      "variance": 1.673309523251758e-05,
+      "mean": -0.003117159462151158,
+      "min": -0.031332083385951635,
+      "max": -0.00016354901434948235,
+      "max_abs_deviation_from_cycle_mean": 3.066991105526995e-15,
+      "varying": true
+     },
+     {
+      "name": "HPT_eff_mod",
+      "variance": 6.750974055239886e-06,
+      "mean": -0.002346631420460883,
+      "min": -0.015539172270786158,
+      "max": -3.5013753660679775e-05,
+      "max_abs_deviation_from_cycle_mean": 3.3670982668709826e-15,
+      "varying": true
+     },
+     {
+      "name": "HPT_flow_mod",
+      "variance": 2.0411188778043024e-05,
+      "mean": -0.002970928889804409,
+      "min": -0.03890805621043113,
+      "max": 0.000110473388464548,
+      "max_abs_deviation_from_cycle_mean": 3.524958103184872e-15,
+      "varying": true
+     },
+     {
+      "name": "LPT_eff_mod",
+      "variance": 1.651846758713311e-05,
+      "mean": -0.002766808924084477,
+      "min": -0.029956984658383607,
+      "max": -5.5964462525327725e-05,
+      "max_abs_deviation_from_cycle_mean": 3.4486302702418925e-15,
+      "varying": true
+     },
+     {
+      "name": "LPT_flow_mod",
+      "variance": 9.095498828504982e-06,
+      "mean": -0.0028157922155727304,
+      "min": -0.02017445472321699,
+      "max": -7.866245301446059e-05,
+      "max_abs_deviation_from_cycle_mean": 2.1701390684469857e-15,
+      "varying": true
+     }
+    ]
+   },
+   "varying_components": [
+    "fan_eff_mod",
+    "fan_flow_mod",
+    "LPC_eff_mod",
+    "LPC_flow_mod",
+    "HPC_eff_mod",
+    "HPC_flow_mod",
+    "HPT_eff_mod",
+    "HPT_flow_mod",
+    "LPT_eff_mod",
+    "LPT_flow_mod"
+   ]
+  },
+  {
+   "subset": "DS08c",
+   "file": "data_set/N-CMAPSS_DS08c-008.h5",
+   "sha256": "150bf696dcf4bbac84518f439ac0d491410037881e214c5b10c048a71770bb38",
+   "bytes": 2413078176,
+   "arrays": {
+    "A_dev": {
+     "shape": [
+      4299918,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_test": {
+     "shape": [
+      2117819,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "A_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S5"
+    },
+    "T_dev": {
+     "shape": [
+      4299918,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_test": {
+     "shape": [
+      2117819,
+      10
+     ],
+     "dtype": "float64"
+    },
+    "T_var": {
+     "shape": [
+      10
+     ],
+     "dtype": "|S12"
+    },
+    "W_dev": {
+     "shape": [
+      4299918,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_test": {
+     "shape": [
+      2117819,
+      4
+     ],
+     "dtype": "float64"
+    },
+    "W_var": {
+     "shape": [
+      4
+     ],
+     "dtype": "|S4"
+    },
+    "X_s_dev": {
+     "shape": [
+      4299918,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_test": {
+     "shape": [
+      2117819,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_s_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S4"
+    },
+    "X_v_dev": {
+     "shape": [
+      4299918,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_test": {
+     "shape": [
+      2117819,
+      14
+     ],
+     "dtype": "float64"
+    },
+    "X_v_var": {
+     "shape": [
+      14
+     ],
+     "dtype": "|S5"
+    },
+    "Y_dev": {
+     "shape": [
+      4299918,
+      1
+     ],
+     "dtype": "int64"
+    },
+    "Y_test": {
+     "shape": [
+      2117819,
+      1
+     ],
+     "dtype": "int64"
+    }
+   },
+   "var_names": {
+    "W": [
+     "alt",
+     "Mach",
+     "TRA",
+     "T2"
+    ],
+    "X_s": [
+     "T24",
+     "T30",
+     "T48",
+     "T50",
+     "P15",
+     "P2",
+     "P21",
+     "P24",
+     "Ps30",
+     "P40",
+     "P50",
+     "Nf",
+     "Nc",
+     "Wf"
+    ],
+    "X_v": [
+     "T40",
+     "P30",
+     "P45",
+     "W21",
+     "W22",
+     "W25",
+     "W31",
+     "W32",
+     "W48",
+     "W50",
+     "SmFan",
+     "SmLPC",
+     "SmHPC",
+     "phi"
+    ],
+    "T": [
+     "fan_eff_mod",
+     "fan_flow_mod",
+     "LPC_eff_mod",
+     "LPC_flow_mod",
+     "HPC_eff_mod",
+     "HPC_flow_mod",
+     "HPT_eff_mod",
+     "HPT_flow_mod",
+     "LPT_eff_mod",
+     "LPT_flow_mod"
+    ],
+    "A": [
+     "unit",
+     "cycle",
+     "Fc",
+     "hs"
+    ]
+   },
+   "dev_units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "test_units": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "units": [
+    {
+     "unit": 1,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 53,
+     "n_rows": 791013,
+     "cycle_min": 1,
+     "cycle_max": 53,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 2,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 52,
+     "n_rows": 761866,
+     "cycle_min": 1,
+     "cycle_max": 52,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 3,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 53,
+     "n_rows": 768857,
+     "cycle_min": 1,
+     "cycle_max": 53,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 4,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 48,
+     "n_rows": 704221,
+     "cycle_min": 1,
+     "cycle_max": 48,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 5,
+     "split": "dev",
+     "fc_values": [
+      3
+     ],
+     "n_cycles": 50,
+     "n_rows": 743617,
+     "cycle_min": 1,
+     "cycle_max": 50,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 6,
+     "split": "dev",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 60,
+     "n_rows": 530344,
+     "cycle_min": 1,
+     "cycle_max": 60,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 7,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 62,
+     "n_rows": 543034,
+     "cycle_min": 1,
+     "cycle_max": 62,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 8,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 62,
+     "n_rows": 555710,
+     "cycle_min": 1,
+     "cycle_max": 62,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 9,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 59,
+     "n_rows": 539272,
+     "cycle_min": 1,
+     "cycle_max": 59,
+     "cycles_are_1_to_n": true
+    },
+    {
+     "unit": 10,
+     "split": "test",
+     "fc_values": [
+      2
+     ],
+     "n_cycles": 54,
+     "n_rows": 479803,
+     "cycle_min": 1,
+     "cycle_max": 54,
+     "cycles_are_1_to_n": true
+    }
+   ],
+   "n_dev_cycles": 316,
+   "theta_over_dev_cycles": {
+    "definition": "population variance (ddof 0) over dev (unit, cycle) pairs of the per-cycle mean of each T column",
+    "theta_var_min": 1e-08,
+    "components": [
+     {
+      "name": "fan_eff_mod",
+      "variance": 5.957758189239083e-06,
+      "mean": -0.0022648811121956983,
+      "min": -0.016464787860521336,
+      "max": -0.00016316536644223436,
+      "max_abs_deviation_from_cycle_mean": 2.9698465908722937e-15,
+      "varying": true
+     },
+     {
+      "name": "fan_flow_mod",
+      "variance": 1.4807030663575326e-05,
+      "mean": -0.0031111190265053334,
+      "min": -0.026993836583123935,
+      "max": -0.00019257814644174772,
+      "max_abs_deviation_from_cycle_mean": 5.336009412104659e-15,
+      "varying": true
+     },
+     {
+      "name": "LPC_eff_mod",
+      "variance": 1.4197722873165333e-05,
+      "mean": -0.002565456737867171,
+      "min": -0.03047041748948105,
+      "max": 0.00011168852665857957,
+      "max_abs_deviation_from_cycle_mean": 4.350686477749832e-15,
+      "varying": true
+     },
+     {
+      "name": "LPC_flow_mod",
+      "variance": 7.495903025808812e-06,
+      "mean": -0.0023968610710658877,
+      "min": -0.015857007213812422,
+      "max": -1.354333829836433e-05,
+      "max_abs_deviation_from_cycle_mean": 3.778227730677486e-15,
+      "varying": true
+     },
+     {
+      "name": "HPC_eff_mod",
+      "variance": 4.863911772315156e-06,
+      "mean": -0.0018990748108191193,
+      "min": -0.01676392825608914,
+      "max": 0.00016021847892134028,
+      "max_abs_deviation_from_cycle_mean": 4.9404924595819466e-15,
+      "varying": true
+     },
+     {
+      "name": "HPC_flow_mod",
+      "variance": 5.7056833329113265e-06,
+      "mean": -0.002252187545146798,
+      "min": -0.015744385959045693,
+      "max": -1.894416795995863e-05,
+      "max_abs_deviation_from_cycle_mean": 4.845082668403222e-15,
+      "varying": true
+     },
+     {
+      "name": "HPT_eff_mod",
+      "variance": 4.062838396408987e-06,
+      "mean": -0.002013058466346668,
+      "min": -0.012909869523494915,
+      "max": -0.0001857973114347488,
+      "max_abs_deviation_from_cycle_mean": 4.515485207967629e-15,
+      "varying": true
+     },
+     {
+      "name": "HPT_flow_mod",
+      "variance": 3.1917882371237025e-06,
+      "mean": -0.0019720583687430895,
+      "min": -0.01022377143200969,
+      "max": 1.28966590703829e-06,
+      "max_abs_deviation_from_cycle_mean": 2.617697725249002e-15,
+      "varying": true
+     },
+     {
+      "name": "LPT_eff_mod",
+      "variance": 7.271251040937564e-06,
+      "mean": -0.0021729413027867807,
+      "min": -0.02104028743946206,
+      "max": -0.00018441723961024078,
+      "max_abs_deviation_from_cycle_mean": 3.8528208401444886e-15,
+      "varying": true
+     },
+     {
+      "name": "LPT_flow_mod",
+      "variance": 1.0851950875065815e-05,
+      "mean": -0.0025373418053494527,
+      "min": -0.025745494003185813,
+      "max": -0.0001308433119064944,
+      "max_abs_deviation_from_cycle_mean": 4.0592529337857286e-15,
+      "varying": true
+     }
+    ]
+   },
+   "varying_components": [
+    "fan_eff_mod",
+    "fan_flow_mod",
+    "LPC_eff_mod",
+    "LPC_flow_mod",
+    "HPC_eff_mod",
+    "HPC_flow_mod",
+    "HPT_eff_mod",
+    "HPT_flow_mod",
+    "LPT_eff_mod",
+    "LPT_flow_mod"
+   ]
+  },
+  {
+   "subset": "DS08d",
+   "file": "data_set/N-CMAPSS_DS08d-010.h5",
+   "sha256": "693b035be5e78d50d5da58bcac559e44ee371159efdebe2fac433e567a8af884",
+   "bytes": 2885034848,
+   "error": {
+    "kind": "hdf5_open_failed",
+    "hdf5_message": "Unable to synchronously open file (truncated file: eof = 2885034848, sblock->base_addr = 0, stored_eof = 2885034880)",
+    "file_bytes": 2885034848,
+    "superblock_stored_eof": 2885034880,
+    "missing_bytes": 32,
+    "last_32_bytes_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "padded_open": "failed: RuntimeError: Object visitation failed (free block size is zero?)"
+   }
+  }
+ ]
+}
