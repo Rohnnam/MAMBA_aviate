@@ -1,17 +1,17 @@
 # STATUS
 Current phase: P1
 Phase start date: 2026-10-07
-Time box (days): 4    Days used: 3
+Time box (days): 4    Days used: 4
 
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
 | P1.1 | DONE | 152efad | NGAFID archives from Zenodo. md5 values match. DEC-03. |
 | P1.2 | DONE | 51cfcd9 | `data/raw/ngafid.sha256`, 407 files. |
-| P1.3 | TODO | | N-CMAPSS download. The user has not reported a result. |
-| P1.4 | TODO | | Needs P1.3. |
+| P1.3 | DONE | 5be2451 | N-CMAPSS zip from the NASA PCoE repository, 15,760,443,389 bytes. DEC-06. |
+| P1.4 | DONE | 5be2451 | `data/raw/ncmapss.sha256`, 12 files, read from the zip as a stream (`scripts/ncmapss_checksums.py`). G1.1 re-runs it with `verify`. |
 | P1.5 | DONE | 51cfcd9 | `scripts/inspect_ngafid.py` and `docs/inspect_ngafid.json`. |
-| P1.6 | TODO | | Needs the N-CMAPSS files. |
+| P1.6 | TODO | | Needs the N-CMAPSS files. DS02 and the two documents are unpacked. The other subsets unpack one at a time (disk). |
 | P1.7 | DONE | 152efad | DEC-04. Subset = `2days`. |
 | P1.8 | DONE | 152efad | Not applied. P1.7 identified the subset. DEC-04. |
 | P1.9 | DONE | 152efad | DEC-05. Table P1-A row 3. Group key: predefined. |
