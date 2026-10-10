@@ -51,3 +51,11 @@ Inputs: `data_set/N-CMAPSS_DS08d-010.h5` has 2885034848 bytes. This is also its 
 Result: `docs/inspect_ncmapss.json` has an error entry for this subset. It has no variable names, unit IDs, or theta variance. Claude does not pad or repair the file on disk. The subset is not used unless Table P1-B reaches the DS08 entry of SUBSET_ORDER. Then Claude asks the user.
 Notes: Two online searches found no report of this problem. That does not show that it is unknown. The cause is not known.
 Script: `scripts/inspect_ncmapss.py` (commit: 3a40693).
+
+## DEC-08
+Phase/task: P1.15
+Rule: Table P1-B
+Inputs: THETA_VAR_MIN 1e-08. THETA_VAR_RATIO_MIN 0.05. SUBSET_ORDER DS02, DS03, DS01, DS04, DS05, DS06, DS07, DS08. DS02 has 3 varying components and 446 dev cycles. Ratios: HPT_eff_mod 0.07591, LPT_eff_mod 0.7905, LPT_flow_mod 0.7989. At least one ratio is >= the limit.
+Result: Primary N-CMAPSS subset: DS02 (Table P1-B step 3). Varying θ components of DS02: HPT_eff_mod, LPT_eff_mod, LPT_flow_mod.
+Notes: The subsets after DS02 in SUBSET_ORDER were not read: DS03, DS01, DS04, DS05, DS06, DS07, DS08. The ratio is an in-sample value: the residualizer is fitted on the same dev cycles. The W summaries are the mean or maximum of the rows of a cycle. The dev units have Fc values [3]. The EVAL units have Fc values [1, 2, 3]. 143 of 202 EVAL cycles have an Fc that is not in the dev units. `audit/residualize.py` stops with an error for such a cycle. This is not decided here.
+Script: `scripts/table_p1b.py` and `docs/table_p1b.json` (commit: cdd7ba1).

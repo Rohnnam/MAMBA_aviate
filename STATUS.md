@@ -20,7 +20,7 @@ Time box (days): 4    Days used: 4
 | P1.12 | DONE | 152efad | RANDOM folds. StratifiedKFold, 4 folds, seed 0. |
 | P1.13 | DONE | 152efad | `data/splits/ngafid_splits.json`. |
 | P1.14 | DONE | eb33e40 | `audit/residualize.py`. OLS on spline of c, Fc, W. Fit needs the dev-unit set. |
-| P1.15 | TODO | | Needs P1.3 and P1.14. |
+| P1.15 | DONE | cdd7ba1 | Primary N-CMAPSS subset: DS02 (Table P1-B step 3). `scripts/table_p1b.py`, `docs/table_p1b.json`. DEC-08. |
 | P1.16 | TODO | | |
 | P1.17 | TODO | | |
 | P1.18 | DONE | b188b71 | `configs/channels_ngafid.yaml`. 23 channels, 3 groups. Units cited from the G1000 log format (GPSBabel), NGAFID states none. Updated in bc8421a. |
