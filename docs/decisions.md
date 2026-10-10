@@ -59,3 +59,11 @@ Inputs: THETA_VAR_MIN 1e-08. THETA_VAR_RATIO_MIN 0.05. SUBSET_ORDER DS02, DS03, 
 Result: Primary N-CMAPSS subset: DS02 (Table P1-B step 3). Varying θ components of DS02: HPT_eff_mod, LPT_eff_mod, LPT_flow_mod.
 Notes: The subsets after DS02 in SUBSET_ORDER were not read: DS03, DS01, DS04, DS05, DS06, DS07, DS08. The ratio is an in-sample value: the residualizer is fitted on the same dev cycles. The W summaries are the mean or maximum of the rows of a cycle. The dev units have Fc values [3]. The EVAL units have Fc values [1, 2, 3]. 143 of 202 EVAL cycles have an Fc that is not in the dev units. `audit/residualize.py` stops with an error for such a cycle. This is not decided here.
 Script: `scripts/table_p1b.py` and `docs/table_p1b.json` (commit: cdd7ba1).
+
+## DEC-09
+Phase/task: P1 (disk)
+Rule: none. DEC-06 said that the download zip is deleted only after a separate decision by the user. The root partition was at 85 %. The user typed DELETE at the prompt of a block on 2026-10-10.
+Inputs: `ncmapss_turbofan2.zip` had 15760443389 bytes. It held `data_set.zip` as its only file. The zip listed the same size and the same CRC-32 for that file as the unpacked `data_set.zip` has. `data/raw/ncmapss.sha256` was made from the unpacked `data_set.zip`. Root partition before: 127G used of 158G (85%). After: 113G used of 158G (76%).
+Result: `ncmapss_turbofan2.zip` is deleted. `ncmapss_turbofan2.zip.sha256` (the checksum of the deleted file), `ncmapss_unpack/data_set.zip`, and `data/raw/` stay. To get the download zip again, download it from the URL in DEC-06 (15.76 GB).
+Notes: The unpacked `data_set.zip` is still needed to unpack other subsets and for the N-CMAPSS part of G1.1.
+Script: none (a block that Claude gave to the user).
