@@ -8,7 +8,7 @@ The sections follow the CONTEXT 4.1 day-one checklist.
 |---|---|
 | `docs/inspect_ngafid.json` | 178df01db351e99c |
 | `data/splits/ngafid_splits.json` | eea15bf10ff35a4a |
-| `configs/channels_ngafid.yaml` | 2b110d11a295aa24 |
+| `configs/channels_ngafid.yaml` | 7b49fcc2a5c4e51a |
 
 ## 0. Summary
 
@@ -182,45 +182,47 @@ Group sizes: monitoring 16, mixed 2, operational 5.
 
 ### Channels, in model input order
 
-| # | Channel | Group | Parquet type | Unit | Note |
-|---|---|---|---|---|---|
-| 0 | `volt1` | monitoring | double | V |  |
-| 1 | `volt2` | monitoring | double | V |  |
-| 2 | `amp1` | monitoring | double | A |  |
-| 3 | `amp2` | monitoring | double | A |  |
-| 4 | `FQtyL` | monitoring | double | gal | decreases with time in flight; time-correlated (CONTEXT 4.1) |
-| 5 | `FQtyR` | monitoring | double | gal | decreases with time in flight; time-correlated (CONTEXT 4.1) |
-| 6 | `E1 FFlow` | mixed | double | gph |  |
-| 7 | `E1 OilT` | monitoring | double | degF |  |
-| 8 | `E1 OilP` | monitoring | double | psi |  |
-| 9 | `E1 RPM` | mixed | double | rpm |  |
-| 10 | `E1 CHT1` | monitoring | double | degF | depends on power setting (CONTEXT 4.1) |
-| 11 | `E1 CHT2` | monitoring | double | degF | depends on power setting (CONTEXT 4.1) |
-| 12 | `E1 CHT3` | monitoring | double | degF | depends on power setting (CONTEXT 4.1) |
-| 13 | `E1 CHT4` | monitoring | double | degF | depends on power setting (CONTEXT 4.1) |
-| 14 | `E1 EGT1` | monitoring | double | degF | depends on power setting (CONTEXT 4.1) |
-| 15 | `E1 EGT2` | monitoring | double | degF | depends on power setting (CONTEXT 4.1) |
-| 16 | `E1 EGT3` | monitoring | double | degF | depends on power setting (CONTEXT 4.1) |
-| 17 | `E1 EGT4` | monitoring | double | degF | depends on power setting (CONTEXT 4.1) |
-| 18 | `OAT` | operational | double | degC |  |
-| 19 | `IAS` | operational | double | kt |  |
-| 20 | `VSpd` | operational | double | ft/min |  |
-| 21 | `NormAc` | operational | double | g |  |
-| 22 | `AltMSL` | operational | double | ft | paper Table 1 says miles; ft assumed |
+| # | Channel | Group | Parquet type | Unit | G1000 unit row | Note |
+|---|---|---|---|---|---|---|
+| 0 | `volt1` | monitoring | double | V | volts |  |
+| 1 | `volt2` | monitoring | double | V | volts |  |
+| 2 | `amp1` | monitoring | double | A | amps |  |
+| 3 | `amp2` | monitoring | double | A | amps |  |
+| 4 | `FQtyL` | monitoring | double | gal | gals | decreases with time in flight; time-correlated (CONTEXT 4.1) |
+| 5 | `FQtyR` | monitoring | double | gal | gals | decreases with time in flight; time-correlated (CONTEXT 4.1) |
+| 6 | `E1 FFlow` | mixed | double | gph | gph |  |
+| 7 | `E1 OilT` | monitoring | double | degF | deg F |  |
+| 8 | `E1 OilP` | monitoring | double | psi | psi |  |
+| 9 | `E1 RPM` | mixed | double | rpm | rpm |  |
+| 10 | `E1 CHT1` | monitoring | double | degF | deg F | depends on power setting (CONTEXT 4.1) |
+| 11 | `E1 CHT2` | monitoring | double | degF | deg F | depends on power setting (CONTEXT 4.1) |
+| 12 | `E1 CHT3` | monitoring | double | degF | deg F | depends on power setting (CONTEXT 4.1) |
+| 13 | `E1 CHT4` | monitoring | double | degF | deg F | depends on power setting (CONTEXT 4.1) |
+| 14 | `E1 EGT1` | monitoring | double | degF | deg F | depends on power setting (CONTEXT 4.1) |
+| 15 | `E1 EGT2` | monitoring | double | degF | deg F | depends on power setting (CONTEXT 4.1) |
+| 16 | `E1 EGT3` | monitoring | double | degF | deg F | depends on power setting (CONTEXT 4.1) |
+| 17 | `E1 EGT4` | monitoring | double | degF | deg F | depends on power setting (CONTEXT 4.1) |
+| 18 | `OAT` | operational | double | degC | deg C |  |
+| 19 | `IAS` | operational | double | kt | kt |  |
+| 20 | `VSpd` | operational | double | ft/min | fpm |  |
+| 21 | `NormAc` | operational | double | g | G |  |
+| 22 | `AltMSL` | operational | double | ft | ft msl | paper Table 1 says miles; the G1000 format says ft msl |
 
 ### Excluded columns
 
 | Column | Parquet type | Reason |
 |---|---|---|
 | `Master Index` | int64 | Flight identifier. It links a flight to its header row. It is not a sensor. |
-| `timestep` | int64 | Integer column in the parquet files. It is not one of the 23 sensors of CONTEXT 4.1. |
-| `cluster` | string | String column in the parquet files. It is constant within a flight and has the same number of distinct values as the header has labels. Its meaning is not documented. It is not one of the 23 sensors of CONTEXT 4.1. If it equals the issue label, it would be a label leak as an input. |
+| `timestep` | int64 | Integer step counter within a flight. The NGAFIDDATASET README says 0 is the first timestep and that the rows of a flight must be sorted by it. It is not one of the 23 sensors of CONTEXT 4.1. |
+| `cluster` | string | String column in the parquet files. It is constant within a flight and has the same number of distinct values as the header has labels. The NGAFID paper says the logbook entries were clustered into 36 maintenance issue types, which is probably what this column holds, but no source names the column. It is not one of the 23 sensors of CONTEXT 4.1. If it equals the issue label, it would be a label leak as an input. |
 
 ### Units
 
 - Units in the parquet metadata: none. The inspect script reports: "no units found in the parquet field metadata".
 - Parquet schema metadata keys: pandas.
-- Status of the units in `configs/channels_ngafid.yaml`: **assumed**. Not given by the parquet metadata, the NGAFID paper (Table 1), or the NGAFIDDATASET README. Garmin G1000 convention, unverified. The paper describes AltMSL as "miles above sea level" and gives no unit symbol. ft is assumed.
+- Status of the units in `configs/channels_ngafid.yaml`: **cited from the G1000 log format. NGAFID does not state units.**
+- Source of the units: GPSBabel style file for the Garmin G1000 datalog CSV format (https://github.com/GPSBabel/gpsbabel/blob/master/style/garmin_g1000.style), read October 2026, master branch. Matched on: the units row and the column-name row of the file header, matched column by column (69 columns). All 23 channel names below appear in that column-name row with the same spelling.
+- Not established: No NGAFID document says that the NGAFID files kept the G1000 units. A conversion on ingest is not excluded by any source. The scale of the extremes in data/raw/ngafid/2days/stats.csv fits these units where it can tell them apart (AltMSL in thousands, CHT and EGT in hundreds to thousands).
 
 ### The cluster column
 
@@ -228,7 +230,7 @@ Group sizes: monitoring 16, mixed 2, operational 5.
 
 ## 4. Item 4: flight-length distribution
 
-Lengths are in rows. 1 row = 1 s (CONTEXT 4.1: 23 sensors at 1 Hz). The JSON has no timestamp column to confirm it.
+Lengths are in rows. 1 row = 1 s. The NGAFID paper states that the sensors record every second (section 7). The JSON has no timestamp column to confirm it.
 
 | Source | n | mean | std | min | q0.01 | q0.05 | q0.25 | q0.5 | q0.75 | q0.95 | q0.99 | max |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -281,7 +283,26 @@ Channels above 1 %: volt2 (4.898 %), amp2 (4.907 %), E1 CHT2 (4.925 %), E1 CHT3 
 ## 6. What the JSON files do not contain
 
 - The 2days header has no aircraft ID and no maintenance-event ID column. Whether the predefined folds are disjoint in aircraft or in maintenance events cannot be checked from these files. The P3 leakage gap measures it (DEC-05).
-- The units are assumed (section 3).
+- The units come from the G1000 log format, not from NGAFID. No NGAFID document states them (sections 3 and 7).
 - The JSON has no cross-tabulation of `date_diff` against `before_after`. The card does not state the sign of `date_diff`.
 - The JSON has no per-flight pattern of missing values. The rates in section 5 are totals.
-- 1 row = 1 s (CONTEXT 4.1: 23 sensors at 1 Hz). The JSON has no timestamp column to confirm it.
+- 1 row = 1 s. The NGAFID paper states that the sensors record every second (section 7). The JSON has no timestamp column to confirm it.
+
+## 7. Published descriptions checked
+
+These statements were read from the cited pages in October 2026 with a fetch tool. The wording is a paraphrase.
+They are not measured here. No number in sections 0 to 5 uses them.
+
+| Item | What the sources say | Source |
+|---|---|---|
+| Sampling rate | The 23 sensors record data every second. | Yang & Desell, arXiv 2210.07317; Yang, LaBella & Desell, arXiv 2110.03757 |
+| Units | Not stated: not in the channel table of the paper, the README, or the Zenodo page. The G1000 log format lists a unit for each of the 23 column names (section 3). | Yang & Desell, arXiv 2210.07317; github.com/hyang0129/NGAFIDDATASET, README; Zenodo record 10.5281/zenodo.6624956; GPSBabel garmin_g1000.style, https://github.com/GPSBabel/gpsbabel/blob/master/style/garmin_g1000.style |
+| Benchmark subset | All flights within two days of the maintenance period, without the flights during the maintenance period, for issue classes with at least 50 flights. | Yang & Desell, arXiv 2210.07317 |
+| Labels | A flight is labelled before or after maintenance from the date of the flight and the date of the maintenance. Some flights fall on the day of maintenance. | Yang & Desell, arXiv 2210.07317 |
+| Missing values | About 1 % of all data points are NaN. The full dataset keeps them. | Yang & Desell, arXiv 2210.07317 |
+| Issue types | The logbook entries were clustered into 36 maintenance issue types, and the paper also describes five groups (engine, baffle, oil, cylinder, other). No source names the parquet column `cluster` or the header column `hierarchy`. | Yang & Desell, arXiv 2210.07317 |
+| Normalization | The minimum and maximum of each channel were calculated over all of the data. No source names `stats.csv`. | Yang & Desell, arXiv 2210.07317 |
+| Folds | The paper uses 5-fold cross-validation and does not say how the folds were formed. The second paper says its validation flights come from tail numbers that are not in its training data. No source says that the released `fold` column is disjoint in aircraft. | Yang & Desell, arXiv 2210.07317; Yang, LaBella & Desell, arXiv 2110.03757 |
+| date_diff | Not defined in the paper, the README, or the Zenodo page. | Yang & Desell, arXiv 2210.07317; github.com/hyang0129/NGAFIDDATASET, README; Zenodo record 10.5281/zenodo.6624956 |
+| Aircraft and engine | All flights were flown with Cessna 172 aircraft. The second paper names the 172S. Neither paper names the engine. A reference work lists the 172S with a four-cylinder Lycoming IO-360-L2A, which matches the four CHT and four EGT channels. | Yang & Desell, arXiv 2210.07317; Yang, LaBella & Desell, arXiv 2110.03757; Wikipedia, Cessna 172 (not a primary source) |
+| Row order | In the flight data, timestep 0 is the first step. Sort the rows of a flight by timestep. | github.com/hyang0129/NGAFIDDATASET, README |

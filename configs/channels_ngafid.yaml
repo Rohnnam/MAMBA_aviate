@@ -12,14 +12,14 @@
 #   docs/inspect_ngafid.json. A name that differs, or a column that is neither mapped nor
 #   excluded, fails G1.4.
 #
-# Units are ASSUMED (units_status below)
-#   No source gives them. The parquet files carry no unit metadata (docs/inspect_ngafid.json:
-#   units_in_metadata = false). Table 1 of the NGAFID paper (arXiv 2210.07317) lists the channels
-#   with descriptions and no units. The NGAFIDDATASET README lists none.
-#   The units below follow the Garmin G1000 logging convention. That convention is recalled,
-#   not checked against a source. They do not change the z-scored model input.
-#   They matter for the POH envelope checks (PLAN P9.4). Check them against the channel means in
-#   data/raw/ngafid/2days/stats.csv before P9.4 uses them.
+# Where the units come from
+#   NGAFID does not state units: not in the parquet metadata (docs/inspect_ngafid.json:
+#   units_in_metadata is empty), not in Table 1 of the NGAFID paper (arXiv 2210.07317), not in the
+#   NGAFIDDATASET README, not on the Zenodo page.
+#   The 23 channel names are column names of the Garmin G1000 datalog CSV format. The units come from
+#   the units row of that format as written in the GPSBabel style file (see units_source).
+#   `g1000_unit` is the text of that row. `unit` is the same unit in the notation of this project.
+#   Units do not change the z-scored model input. They matter for the POH envelope checks (PLAN P9.4).
 
 schema: channels_ngafid/1
 task: P1.18
@@ -29,44 +29,54 @@ groups:
   mixed: Health-relevant but dominated by throttle and mixture settings (CONTEXT 4.1).
   operational: Flight profile, piloting style, weather (CONTEXT 4.1).
 
-units_status: assumed
-units_note: >-
-  Not given by the parquet metadata, the NGAFID paper (Table 1), or the NGAFIDDATASET README.
-  Garmin G1000 convention, unverified. The paper describes AltMSL as "miles above sea level"
-  and gives no unit symbol. ft is assumed.
+units_status: cited from the G1000 log format. NGAFID does not state units.
+units_source:
+  document: GPSBabel style file for the Garmin G1000 datalog CSV format
+  url: https://github.com/GPSBabel/gpsbabel/blob/master/style/garmin_g1000.style
+  where: the units row and the column-name row of the file header, matched column by column (69 columns)
+  read: October 2026, master branch
+  match: All 23 channel names below appear in that column-name row with the same spelling.
+  not_established: >-
+    No NGAFID document says that the NGAFID files kept the G1000 units. A conversion on ingest is not
+    excluded by any source. The scale of the extremes in data/raw/ngafid/2days/stats.csv fits these units
+    where it can tell them apart (AltMSL in thousands, CHT and EGT in hundreds to thousands).
 
 channels:
-  - {name: "volt1",    group: monitoring,  unit: V}
-  - {name: "volt2",    group: monitoring,  unit: V}
-  - {name: "amp1",     group: monitoring,  unit: A}
-  - {name: "amp2",     group: monitoring,  unit: A}
-  - {name: "FQtyL",    group: monitoring,  unit: gal,    note: "decreases with time in flight; time-correlated (CONTEXT 4.1)"}
-  - {name: "FQtyR",    group: monitoring,  unit: gal,    note: "decreases with time in flight; time-correlated (CONTEXT 4.1)"}
-  - {name: "E1 FFlow", group: mixed,       unit: gph}
-  - {name: "E1 OilT",  group: monitoring,  unit: degF}
-  - {name: "E1 OilP",  group: monitoring,  unit: psi}
-  - {name: "E1 RPM",   group: mixed,       unit: rpm}
-  - {name: "E1 CHT1",  group: monitoring,  unit: degF,   note: "depends on power setting (CONTEXT 4.1)"}
-  - {name: "E1 CHT2",  group: monitoring,  unit: degF,   note: "depends on power setting (CONTEXT 4.1)"}
-  - {name: "E1 CHT3",  group: monitoring,  unit: degF,   note: "depends on power setting (CONTEXT 4.1)"}
-  - {name: "E1 CHT4",  group: monitoring,  unit: degF,   note: "depends on power setting (CONTEXT 4.1)"}
-  - {name: "E1 EGT1",  group: monitoring,  unit: degF,   note: "depends on power setting (CONTEXT 4.1)"}
-  - {name: "E1 EGT2",  group: monitoring,  unit: degF,   note: "depends on power setting (CONTEXT 4.1)"}
-  - {name: "E1 EGT3",  group: monitoring,  unit: degF,   note: "depends on power setting (CONTEXT 4.1)"}
-  - {name: "E1 EGT4",  group: monitoring,  unit: degF,   note: "depends on power setting (CONTEXT 4.1)"}
-  - {name: "OAT",      group: operational, unit: degC}
-  - {name: "IAS",      group: operational, unit: kt}
-  - {name: "VSpd",     group: operational, unit: ft/min}
-  - {name: "NormAc",   group: operational, unit: g}
-  - {name: "AltMSL",   group: operational, unit: ft,     note: "paper Table 1 says miles; ft assumed"}
+  - {name: "volt1",    group: monitoring,  unit: V,      g1000_unit: volts}
+  - {name: "volt2",    group: monitoring,  unit: V,      g1000_unit: volts}
+  - {name: "amp1",     group: monitoring,  unit: A,      g1000_unit: amps}
+  - {name: "amp2",     group: monitoring,  unit: A,      g1000_unit: amps}
+  - {name: "FQtyL",    group: monitoring,  unit: gal,    g1000_unit: gals,   note: "decreases with time in flight; time-correlated (CONTEXT 4.1)"}
+  - {name: "FQtyR",    group: monitoring,  unit: gal,    g1000_unit: gals,   note: "decreases with time in flight; time-correlated (CONTEXT 4.1)"}
+  - {name: "E1 FFlow", group: mixed,       unit: gph,    g1000_unit: gph}
+  - {name: "E1 OilT",  group: monitoring,  unit: degF,   g1000_unit: deg F}
+  - {name: "E1 OilP",  group: monitoring,  unit: psi,    g1000_unit: psi}
+  - {name: "E1 RPM",   group: mixed,       unit: rpm,    g1000_unit: rpm}
+  - {name: "E1 CHT1",  group: monitoring,  unit: degF,   g1000_unit: deg F,  note: "depends on power setting (CONTEXT 4.1)"}
+  - {name: "E1 CHT2",  group: monitoring,  unit: degF,   g1000_unit: deg F,  note: "depends on power setting (CONTEXT 4.1)"}
+  - {name: "E1 CHT3",  group: monitoring,  unit: degF,   g1000_unit: deg F,  note: "depends on power setting (CONTEXT 4.1)"}
+  - {name: "E1 CHT4",  group: monitoring,  unit: degF,   g1000_unit: deg F,  note: "depends on power setting (CONTEXT 4.1)"}
+  - {name: "E1 EGT1",  group: monitoring,  unit: degF,   g1000_unit: deg F,  note: "depends on power setting (CONTEXT 4.1)"}
+  - {name: "E1 EGT2",  group: monitoring,  unit: degF,   g1000_unit: deg F,  note: "depends on power setting (CONTEXT 4.1)"}
+  - {name: "E1 EGT3",  group: monitoring,  unit: degF,   g1000_unit: deg F,  note: "depends on power setting (CONTEXT 4.1)"}
+  - {name: "E1 EGT4",  group: monitoring,  unit: degF,   g1000_unit: deg F,  note: "depends on power setting (CONTEXT 4.1)"}
+  - {name: "OAT",      group: operational, unit: degC,   g1000_unit: deg C}
+  - {name: "IAS",      group: operational, unit: kt,     g1000_unit: kt}
+  - {name: "VSpd",     group: operational, unit: ft/min, g1000_unit: fpm}
+  - {name: "NormAc",   group: operational, unit: g,      g1000_unit: G}
+  - {name: "AltMSL",   group: operational, unit: ft,     g1000_unit: ft msl, note: "paper Table 1 says miles; the G1000 format says ft msl"}
 
 excluded_columns:
   - name: "Master Index"
     reason: Flight identifier. It links a flight to its header row. It is not a sensor.
   - name: "timestep"
-    reason: Integer column in the parquet files. It is not one of the 23 sensors of CONTEXT 4.1.
+    reason: >-
+      Integer step counter within a flight. The NGAFIDDATASET README says 0 is the first timestep and
+      that the rows of a flight must be sorted by it. It is not one of the 23 sensors of CONTEXT 4.1.
   - name: "cluster"
     reason: >-
       String column in the parquet files. It is constant within a flight and has the same number of
-      distinct values as the header has labels. Its meaning is not documented. It is not one of the
-      23 sensors of CONTEXT 4.1. If it equals the issue label, it would be a label leak as an input.
+      distinct values as the header has labels. The NGAFID paper says the logbook entries were clustered
+      into 36 maintenance issue types, which is probably what this column holds, but no source names
+      the column. It is not one of the 23 sensors of CONTEXT 4.1. If it equals the issue label, it
+      would be a label leak as an input.

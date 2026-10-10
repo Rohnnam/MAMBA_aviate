@@ -13,6 +13,7 @@ The card has one section for each item of the CONTEXT 4.1 day-one checklist (G1.
     4  flight-length distribution
     5  missingness per channel
 Section 0 is a summary. Section 6 lists what the JSON files do not contain.
+Section 7 lists what published sources say. It is text, not measured, and no number above it uses it.
 
 The output is a pure function of the three inputs. It has no date and no host name.
 The script does not overwrite a different existing card without --force.
@@ -38,9 +39,30 @@ ROOT = Path(__file__).resolve().parents[1]
 CARD_REL = "docs/data_card_ngafid.md"
 QUANTILE_KEYS = ["0.01", "0.05", "0.25", "0.5", "0.75", "0.95", "0.99"]
 HEADER_CHECKS = ("date_diff", "flight_length", "number_flights_before")
-SAMPLE_HZ_NOTE = "1 row = 1 s (CONTEXT 4.1: 23 sensors at 1 Hz). The JSON has no timestamp column to confirm it."
+SAMPLE_HZ_NOTE = "1 row = 1 s. The NGAFID paper states that the sensors record every second (section 7). The JSON has no timestamp column to confirm it."
 CONTEXT_MEDIAN_H = 1.0  # CONTEXT 4.1 checklist item 4: "expected about 1 h median at 1 Hz"
 CONTEXT_NAN_PCT = 1.0  # CONTEXT 4.1 checklist item 5: "about 1 % NaN reported"
+
+# Section 7. Statements of published sources. They are not measured here and no number in sections 0 to 5 uses them.
+# Read in October 2026 with a fetch tool. Wording is paraphrased. Section numbers are left out because they are unchecked.
+PAPER = "Yang & Desell, arXiv 2210.07317"
+MC_PAPER = "Yang, LaBella & Desell, arXiv 2110.03757"
+README = "github.com/hyang0129/NGAFIDDATASET, README"
+ZENODO = "Zenodo record 10.5281/zenodo.6624956"
+G1000_SRC = "GPSBabel garmin_g1000.style, https://github.com/GPSBabel/gpsbabel/blob/master/style/garmin_g1000.style"
+PUBLISHED = [
+    ("Sampling rate", "The 23 sensors record data every second.", f"{PAPER}; {MC_PAPER}"),
+    ("Units", "Not stated: not in the channel table of the paper, the README, or the Zenodo page. The G1000 log format lists a unit for each of the 23 column names (section 3).", f"{PAPER}; {README}; {ZENODO}; {G1000_SRC}"),
+    ("Benchmark subset", "All flights within two days of the maintenance period, without the flights during the maintenance period, for issue classes with at least 50 flights.", PAPER),
+    ("Labels", "A flight is labelled before or after maintenance from the date of the flight and the date of the maintenance. Some flights fall on the day of maintenance.", PAPER),
+    ("Missing values", "About 1 % of all data points are NaN. The full dataset keeps them.", PAPER),
+    ("Issue types", "The logbook entries were clustered into 36 maintenance issue types, and the paper also describes five groups (engine, baffle, oil, cylinder, other). No source names the parquet column `cluster` or the header column `hierarchy`.", PAPER),
+    ("Normalization", "The minimum and maximum of each channel were calculated over all of the data. No source names `stats.csv`.", PAPER),
+    ("Folds", "The paper uses 5-fold cross-validation and does not say how the folds were formed. The second paper says its validation flights come from tail numbers that are not in its training data. No source says that the released `fold` column is disjoint in aircraft.", f"{PAPER}; {MC_PAPER}"),
+    ("date_diff", "Not defined in the paper, the README, or the Zenodo page.", f"{PAPER}; {README}; {ZENODO}"),
+    ("Aircraft and engine", "All flights were flown with Cessna 172 aircraft. The second paper names the 172S. Neither paper names the engine. A reference work lists the 172S with a four-cylinder Lycoming IO-360-L2A, which matches the four CHT and four EGT channels.", f"{PAPER}; {MC_PAPER}; Wikipedia, Cessna 172 (not a primary source)"),
+    ("Row order", "In the flight data, timestep 0 is the first step. Sort the rows of a flight by timestep.", README),
+]
 
 
 def die(msg: str) -> None:
@@ -120,10 +142,19 @@ def load_inputs(inspect_p: Path, splits_p: Path, channels_p: Path) -> dict:
             die(f"{inspect_p} has no usable '{key}'. Run scripts/inspect_ngafid.py with the 2days folder present.")
     if insp["two_days"].get("header") is None:
         die(f"{inspect_p} has no 2days header")
+    chans = yaml.safe_load(channels_p.read_text())
+    need = ("document", "url", "where", "read", "match", "not_established")
+    if not isinstance(chans.get("units_source"), dict) or any(k not in chans["units_source"] for k in need):
+        die(f"{channels_p} needs a 'units_source' block with the keys {list(need)}")
+    if not chans.get("units_status"):
+        die(f"{channels_p} has no 'units_status'")
+    bad = [c.get("name") for c in chans.get("channels", []) if not c.get("g1000_unit")]
+    if bad:
+        die(f"{channels_p}: channels without 'g1000_unit': {bad}")
     return {
         "insp": insp,
         "splits": json.loads(splits_p.read_text()),
-        "channels": yaml.safe_load(channels_p.read_text()),
+        "channels": chans,
         "digests": {
             "docs/inspect_ngafid.json": sha256_of(inspect_p),
             "data/splits/ngafid_splits.json": sha256_of(splits_p),
@@ -353,8 +384,9 @@ def section_channels(d: dict) -> list[str]:
     rows = []
     for i, c in enumerate(chans):
         p = pcols.get(c["name"], {})
-        rows.append([i, code(c["name"]), c["group"], p.get("arrow_type", "absent"), c["unit"], c.get("note", "")])
+        rows.append([i, code(c["name"]), c["group"], p.get("arrow_type", "absent"), c["unit"], c["g1000_unit"], c.get("note", "")])
     ex_rows = [[code(e["name"]), pcols.get(e["name"], {}).get("arrow_type", "absent"), e["reason"].strip()] for e in excl]
+    us = ch["units_source"]
     meta_units = par.get("units_in_metadata")
     units_in_meta = "none" if not meta_units else json.dumps(meta_units, sort_keys=True)
 
@@ -369,7 +401,7 @@ def section_channels(d: dict) -> list[str]:
         "",
         "### Channels, in model input order",
         "",
-        *table(["#", "Channel", "Group", "Parquet type", "Unit", "Note"], rows),
+        *table(["#", "Channel", "Group", "Parquet type", "Unit", "G1000 unit row", "Note"], rows),
         "",
         "### Excluded columns",
         "",
@@ -379,7 +411,9 @@ def section_channels(d: dict) -> list[str]:
         "",
         f"- Units in the parquet metadata: {units_in_meta}. The inspect script reports: \"{par.get('units_note', 'n/a')}\".",
         f"- Parquet schema metadata keys: {', '.join(par.get('schema_metadata_keys') or []) or 'none'}.",
-        f"- Status of the units in `configs/channels_ngafid.yaml`: **{ch['units_status']}**. {' '.join(str(ch['units_note']).split())}",
+        f"- Status of the units in `configs/channels_ngafid.yaml`: **{ch['units_status']}**",
+        f"- Source of the units: {us['document']} ({us['url']}), read {us['read']}. Matched on: {us['where']}. {us['match']}",
+        f"- Not established: {' '.join(str(us['not_established']).split())}",
         "",
     ]
     cl = pcols.get("cluster")
@@ -471,12 +505,24 @@ def section_limits(d: dict) -> list[str]:
             "The 2days header has no aircraft ID and no maintenance-event ID column. Whether the predefined folds are disjoint "
             "in aircraft or in maintenance events cannot be checked from these files. The P3 leakage gap measures it (DEC-05)."
         )
-    items.append("The units are assumed (section 3).")
+    items.append("The units come from the G1000 log format, not from NGAFID. No NGAFID document states them (sections 3 and 7).")
     if "date_diff_by_before_after" not in h_all["crosstabs"] and "date_diff_by_before_after" not in h_two["crosstabs"]:
         items.append("The JSON has no cross-tabulation of `date_diff` against `before_after`. The card does not state the sign of `date_diff`.")
     items.append("The JSON has no per-flight pattern of missing values. The rates in section 5 are totals.")
     items.append(SAMPLE_HZ_NOTE)
     return ["## 6. What the JSON files do not contain", "", *[f"- {x}" for x in items], ""]
+
+
+def section_published(d: dict) -> list[str]:
+    return [
+        "## 7. Published descriptions checked",
+        "",
+        "These statements were read from the cited pages in October 2026 with a fetch tool. The wording is a paraphrase.",
+        "They are not measured here. No number in sections 0 to 5 uses them.",
+        "",
+        *table(["Item", "What the sources say", "Source"], [[a, b, c] for a, b, c in PUBLISHED]),
+        "",
+    ]
 
 
 # --------------------------------------------------------------------------- the card
@@ -500,6 +546,7 @@ def render(d: dict) -> str:
         *section_length(d),
         *section_missing(d),
         *section_limits(d),
+        *section_published(d),
     ]
     return "\n".join(out).rstrip("\n") + "\n"
 

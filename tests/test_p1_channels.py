@@ -38,6 +38,23 @@ EXPECTED_GROUP = {
 
 NON_CHANNEL_COLUMNS = ["Master Index", "timestep", "cluster"]
 
+# The units row of the Garmin G1000 datalog format, as read from the GPSBabel style file
+# (https://github.com/GPSBabel/gpsbabel/blob/master/style/garmin_g1000.style, October 2026),
+# column by column against the column-name row. Typed here, not read from the yaml.
+EXPECTED_G1000_UNIT = {
+    "volt1": "volts", "volt2": "volts", "amp1": "amps", "amp2": "amps", "FQtyL": "gals", "FQtyR": "gals",
+    "E1 FFlow": "gph", "E1 OilT": "deg F", "E1 OilP": "psi", "E1 RPM": "rpm",
+    "E1 CHT1": "deg F", "E1 CHT2": "deg F", "E1 CHT3": "deg F", "E1 CHT4": "deg F",
+    "E1 EGT1": "deg F", "E1 EGT2": "deg F", "E1 EGT3": "deg F", "E1 EGT4": "deg F",
+    "OAT": "deg C", "IAS": "kt", "VSpd": "fpm", "NormAc": "G", "AltMSL": "ft msl",
+}  # fmt: skip
+
+# The project's notation for each G1000 unit text.
+NOTATION = {
+    "volts": "V", "amps": "A", "gals": "gal", "gph": "gph", "deg F": "degF", "psi": "psi", "rpm": "rpm",
+    "deg C": "degC", "kt": "kt", "fpm": "ft/min", "G": "g", "ft msl": "ft",
+}  # fmt: skip
+
 
 def load_cfg(path=CFG):
     return yaml.safe_load(Path(path).read_text())
@@ -90,8 +107,11 @@ def test_file_has_the_expected_shape():
     cfg = load_cfg()
     assert cfg["schema"] == "channels_ngafid/1"
     assert set(cfg["groups"]) == {"monitoring", "mixed", "operational"}
-    assert cfg["units_status"] == "assumed"
-    assert str(cfg["units_note"]).strip()
+    assert str(cfg["units_status"]).startswith("cited")
+    src = cfg["units_source"]
+    for key in ("document", "url", "where", "read", "match", "not_established"):
+        assert str(src[key]).strip(), key
+    assert src["url"].startswith("https://github.com/GPSBabel/gpsbabel/")
 
 
 def test_channels_and_order_agree_with_context_4_1():
@@ -108,6 +128,18 @@ def test_group_sizes():
     cfg = load_cfg()
     sizes = {g: sum(c["group"] == g for c in cfg["channels"]) for g in cfg["groups"]}
     assert sizes == {"monitoring": 16, "mixed": 2, "operational": 5}
+
+
+def test_units_are_the_g1000_units():
+    cfg = load_cfg()
+    assert {c["name"]: c["g1000_unit"] for c in cfg["channels"]} == EXPECTED_G1000_UNIT
+    assert {c["name"]: c["unit"] for c in cfg["channels"]} == {n: NOTATION[u] for n, u in EXPECTED_G1000_UNIT.items()}
+
+
+def test_self_a_changed_unit_is_noticed():
+    cfg = load_cfg()
+    cfg["channels"][20]["unit"] = "m/s"
+    assert {c["name"]: c["unit"] for c in cfg["channels"]} != {n: NOTATION[u] for n, u in EXPECTED_G1000_UNIT.items()}
 
 
 def test_excluded_columns():
@@ -241,6 +273,6 @@ def test_yaml_statements_about_cluster_agree_with_the_json():
 
 @real
 def test_no_unit_metadata_in_the_real_parquet_files():
-    """The yaml says the units are assumed because the files give none. This fails if the files do give units."""
+    """The yaml says that NGAFID does not state units and takes them from the G1000 format. This fails if the files do give units."""
     par = json.loads(REAL_INSPECT.read_text())["parquet"]
     assert not par["units_in_metadata"], par["units_in_metadata"]

@@ -183,7 +183,7 @@ def n(x) -> str:
 
 def test_the_card_has_the_five_checklist_sections_in_order(text):
     sec = sections(text)
-    assert list(sec) == [0, 1, 2, 3, 4, 5, 6]
+    assert list(sec) == [0, 1, 2, 3, 4, 5, 6, 7]
     heads = re.findall(r"^## \d\. (.*)$", text, flags=re.M)
     assert heads[1].startswith("Item 1:") and heads[2].startswith("Item 2:") and heads[3].startswith("Item 3:")
     assert heads[4].startswith("Item 4:") and heads[5].startswith("Item 5:")
@@ -267,8 +267,10 @@ def test_item3_channels(text, syn):
     for i, c in enumerate(cfg["channels"]):
         r = row_for(s3, str(i))
         assert r[1] == f"`{c['name']}`" and r[2] == c["group"] and r[3] == "double" and r[4] == c["unit"]
+        assert r[5] == c["g1000_unit"] and len(r) == 7
     assert "Units in the parquet metadata: none." in s3
-    assert "**assumed**" in s3
+    assert "**cited from the G1000 log format. NGAFID does not state units.**" in s3
+    assert cfg["units_source"]["url"] in s3 and "Not established: No NGAFID document says" in s3
     for e in ("Master Index", "timestep", "cluster"):
         assert f"`{e}`" in s3
     assert "`cluster` has 3 distinct values. The most distinct values within one flight: 1. The all_flights header has 3 distinct labels." in s3
@@ -327,7 +329,7 @@ def test_summary_numbers(text, syn):
 def test_limits_section(text):
     s6 = sections(text)[6]
     assert "no aircraft ID and no maintenance-event ID column" in s6
-    assert "units are assumed" in s6
+    assert "units come from the G1000 log format, not from NGAFID" in s6
     assert "sign of `date_diff`" in s6
 
 
@@ -508,6 +510,47 @@ def test_script_stops_when_the_json_has_no_2days_part(syn, tmp_path):
     assert r.returncode == 1 and "two_days" in r.stderr
 
 
+def test_section_7_lists_published_statements_with_sources(text):
+    s7 = sections(text)[7]
+    rows = [r for r in rows_of(s7) if len(r) == 3][1:]  # drop the header row
+    assert [r[0] for r in rows] == [
+        "Sampling rate", "Units", "Benchmark subset", "Labels", "Missing values", "Issue types",
+        "Normalization", "Folds", "date_diff", "Aircraft and engine", "Row order",
+    ]  # fmt: skip
+    for item, statement, source in rows:
+        assert statement and source, item
+        assert any(k in source for k in ("arXiv", "README", "Zenodo", "GPSBabel")), (item, source)
+    by = {r[0]: r for r in rows}
+    assert by["Units"][1].startswith("Not stated")
+    assert "GPSBabel" in by["Units"][2]
+    assert "No source says that the released `fold` column is disjoint in aircraft" in by["Folds"][1]
+    assert "not measured here" in s7 or "They are not measured here" in s7
+
+
+def test_the_units_statement_is_not_claimed_for_ngafid(text):
+    flat = " ".join(text.split())
+    assert "NGAFID does not state units" in flat
+    assert "units are assumed" not in flat.lower()
+
+
+def test_script_stops_when_the_yaml_has_no_units_source(syn, tmp_path):
+    cfg = yaml.safe_load(CHANNELS_YAML.read_text())
+    del cfg["units_source"]
+    p = tmp_path / "c.yaml"
+    p.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    with pytest.raises(SystemExit):
+        card.load_inputs(syn.inspect_json, syn.splits_json, p)
+
+
+def test_script_stops_when_a_channel_has_no_g1000_unit(syn, tmp_path):
+    cfg = yaml.safe_load(CHANNELS_YAML.read_text())
+    del cfg["channels"][3]["g1000_unit"]
+    p = tmp_path / "c.yaml"
+    p.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    with pytest.raises(SystemExit):
+        card.load_inputs(syn.inspect_json, syn.splits_json, p)
+
+
 def test_the_card_has_no_date_and_no_host_name(text):
     assert not re.search(r"20\d\d-\d\d-\d\d", text)
     assert "/home/" not in text and "/tmp/" not in text
@@ -531,7 +574,7 @@ def test_real_card_equals_the_card_regenerated_from_the_json():
 def test_g1_2_real_card_gives_a_value_for_each_checklist_item():
     md = REAL_CARD.read_text()
     sec = sections(md)
-    assert list(sec) == [0, 1, 2, 3, 4, 5, 6]
+    assert list(sec) == [0, 1, 2, 3, 4, 5, 6, 7]
     d = card.load_inputs(REAL_INSPECT, REAL_SPLITS, CHANNELS_YAML)
     insp = d["insp"]
 
@@ -555,8 +598,8 @@ def test_g1_2_real_card_gives_a_value_for_each_checklist_item():
         assert row_for(sec[2], f"`{v}`")[1] != "none"
 
     # item 3: 23 channels with a group and a unit, no unmapped column
-    chan_rows = [r for r in rows_of(sec[3]) if len(r) == 6 and r[0].isdigit()]
-    assert len(chan_rows) == 23 and all(r[2] and r[4] for r in chan_rows)
+    chan_rows = [r for r in rows_of(sec[3]) if len(r) == 7 and r[0].isdigit()]
+    assert len(chan_rows) == 23 and all(r[2] and r[4] and r[5] for r in chan_rows)
     assert "Columns neither mapped nor excluded: 0." in sec[3]
     assert "Mapped or excluded names that are not parquet columns: 0." in sec[3]
 
