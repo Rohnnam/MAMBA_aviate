@@ -24,7 +24,7 @@ Time box (days): 4    Days used: 4
 | P1.16 | DONE | 59b3697 | VAL units [10, 16] of DS02 (seed 0, 2 of 6 dev units). DEC-10. |
 | P1.17 | DONE | 59b3697 | `data/splits/ncmapss_splits.json`: TRAIN [2, 5, 18, 20], VAL [10, 16], EVAL [11, 14, 15]. |
 | P1.18 | DONE | b188b71 | `configs/channels_ngafid.yaml`. 23 channels, 3 groups. Units cited from the G1000 log format (GPSBabel), NGAFID states none. Updated in bc8421a. |
-| P1.19 | IN_PROGRESS | f279433 | NGAFID card done (`docs/data_card_ngafid.md`). The N-CMAPSS card needs P1.15 to P1.17. |
+| P1.19 | DONE | f398756 | `docs/data_card_ngafid.md` (0674a52) and `docs/data_card_ncmapss.md` (f398756). `scripts/make_data_card_ncmapss.py`. |
 
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
@@ -33,7 +33,7 @@ Time box (days): 4    Days used: 4
 | G1.2 | GATE | PASS (`tests/test_p1_card.py`, real files) | 0 | |
 | G1.3 | GATE | PASS (`tests/test_p1_splits.py`, real files) | 0 | |
 | G1.4 | GATE | PASS (`tests/test_p1_channels.py`, real parquet columns) | 0 | |
-| G1.5 | GATE | not run | 0 | |
+| G1.5 | GATE | PASS (`tests/test_p1_card_ncmapss.py`, real files) | 0 | |
 | G1.6 | GATE | PASS (`tests/test_residualize.py`, synthetic) | 0 | |
 | R1.1 | RECORD | 19 classes, 11446 flights (`docs/results/R1.md`) | | |
 | R1.2 | RECORD | written (`docs/results/R1.md`) | | |
