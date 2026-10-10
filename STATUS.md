@@ -29,7 +29,7 @@ Time box (days): 4    Days used: 4
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
 |---|---|---|---|---|
-| G1.1 | GATE | not run | 0 | |
+| G1.1 | GATE | PASS (`scripts/ncmapss_checksums.py verify`: 12 entries of `data_set.zip` and 3 unpacked files agree with `data/raw/ncmapss.sha256`. `sha256sum -c`: 407 NGAFID files agree with `data/raw/ngafid.sha256`) | 0 | |
 | G1.2 | GATE | PASS (`tests/test_p1_card.py`, real files) | 0 | |
 | G1.3 | GATE | PASS (`tests/test_p1_splits.py`, real files) | 0 | |
 | G1.4 | GATE | PASS (`tests/test_p1_channels.py`, real parquet columns) | 0 | |
