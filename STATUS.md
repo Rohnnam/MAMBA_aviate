@@ -23,7 +23,7 @@ Time box (days): 4    Days used: 3
 | P1.15 | TODO | | Needs P1.3 and P1.14. |
 | P1.16 | TODO | | |
 | P1.17 | TODO | | |
-| P1.18 | DONE | b188b71 | `configs/channels_ngafid.yaml`. 23 channels, 3 groups. Units are assumed: no source states them. |
+| P1.18 | DONE | b188b71 | `configs/channels_ngafid.yaml`. 23 channels, 3 groups. Units cited from the G1000 log format (GPSBabel), NGAFID states none. Updated in bc8421a. |
 | P1.19 | IN_PROGRESS | f279433 | NGAFID card done (`docs/data_card_ngafid.md`). The N-CMAPSS card needs P1.15 to P1.17. |
 
 ## Checks
