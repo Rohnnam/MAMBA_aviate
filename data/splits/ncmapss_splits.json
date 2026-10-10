@@ -1,0 +1,121 @@
+{
+ "schema": "ncmapss_splits/1",
+ "tasks": [
+  "P1.16",
+  "P1.17"
+ ],
+ "subset": "DS02",
+ "file": "data_set/N-CMAPSS_DS02-006.h5",
+ "sha256": "47971a68b239ecb756833218a95d68ded6eb7e63ee84e86671c8b188de1ca765",
+ "source": {
+  "table_p1b_json": "table_p1b.json",
+  "table_p1b_json_sha256": "a6101bc43a632fc1d5c10f2497b452991f9c4f8fb936abdc02c937b351bbfd0e",
+  "inspect_json": "inspect_ncmapss.json",
+  "inspect_json_sha256": "9b73d67654194acaa797c6b37fa1986d2691ac701ff208011b7661481d56fcbb"
+ },
+ "selection": {
+  "rule": "PLAN P1.16: 2 dev units, seed 0. 1 unit if the subset has fewer than 6 dev units",
+  "seed": 0,
+  "method": "sorted dev unit IDs; one number each from numpy.random.default_rng(seed).random(n_dev); VAL = the n_val smallest",
+  "numpy": "2.4.6",
+  "n_dev_units": 6,
+  "n_val": 2
+ },
+ "dev_units": [
+  2,
+  5,
+  10,
+  16,
+  18,
+  20
+ ],
+ "train_units": [
+  2,
+  5,
+  18,
+  20
+ ],
+ "val_units": [
+  10,
+  16
+ ],
+ "eval_units": [
+  11,
+  14,
+  15
+ ],
+ "units": [
+  {
+   "unit": 2,
+   "part": "train",
+   "fc_values": [
+    3
+   ],
+   "n_cycles": 75
+  },
+  {
+   "unit": 5,
+   "part": "train",
+   "fc_values": [
+    3
+   ],
+   "n_cycles": 89
+  },
+  {
+   "unit": 10,
+   "part": "val",
+   "fc_values": [
+    3
+   ],
+   "n_cycles": 82
+  },
+  {
+   "unit": 16,
+   "part": "val",
+   "fc_values": [
+    3
+   ],
+   "n_cycles": 63
+  },
+  {
+   "unit": 18,
+   "part": "train",
+   "fc_values": [
+    3
+   ],
+   "n_cycles": 71
+  },
+  {
+   "unit": 20,
+   "part": "train",
+   "fc_values": [
+    3
+   ],
+   "n_cycles": 66
+  },
+  {
+   "unit": 11,
+   "part": "eval",
+   "fc_values": [
+    3
+   ],
+   "n_cycles": 59
+  },
+  {
+   "unit": 14,
+   "part": "eval",
+   "fc_values": [
+    1
+   ],
+   "n_cycles": 76
+  },
+  {
+   "unit": 15,
+   "part": "eval",
+   "fc_values": [
+    2
+   ],
+   "n_cycles": 67
+  }
+ ]
+}
