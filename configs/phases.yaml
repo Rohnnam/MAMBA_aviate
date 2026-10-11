@@ -1,0 +1,23 @@
+# configs/phases.yaml
+# PLAN P2.10. Thresholds of the phase state machine (PLAN Table P2-A). data/phases.py reads this file.
+#
+# Round 1 uses the values of PLAN Section 4.4 (configs/plan_constants.yaml, block phase_segmenter).
+# PLAN FB2.1 allows a change after a failed review round (G2.5). The maximum is PHASE_REVIEW_ROUNDS_MAX rounds.
+# A change needs a decision record in docs/decisions.md. Then `round` below becomes 2 and `source` names the record.
+#
+# Units are those of the NGAFID columns, as assumed in configs/channels_ngafid.yaml:
+#   AltMSL in ft, IAS in kt, VSpd in ft/min. The unit assumption is not checked against a source.
+#   The 20 review plots (P2.12) are the check: a wrong unit shows as phase bands that do not fit the traces.
+
+schema: phases/1
+round: 1
+source: PLAN 4.4
+
+thresholds:
+  FIELD_WINDOW_S: 60      # field elevation = median AltMSL over the first FIELD_WINDOW_S seconds (D6)
+  IAS_TAXI_MAX_KT: 40
+  H_TAXI_MAX_FT: 100
+  H_TAKEOFF_MAX_FT: 300
+  H_CRUISE_MIN_FT: 1000
+  VSPD_LEVEL_FPM: 300
+  CONFIRM_S: 10           # one row = one second (1 Hz). Counted in rows.

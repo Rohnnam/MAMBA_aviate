@@ -9,3 +9,7 @@ data/raw/ngafid
 data/raw/ncmapss
 data/cache/ngafid
 data/cache/ncmapss
+
+# P2: caches live outside the repository (data/cache/* are symlinks). The manifests are tracked.
+data/cache/*
+!data/cache/*.manifest.json

@@ -75,3 +75,43 @@ Inputs: Primary subset DS02 (DEC for P1.15). Dev units [2, 5, 10, 16, 18, 20]. T
 Result: VAL units [10, 16]. TRAIN units [2, 5, 18, 20]. EVAL units [11, 14, 15] (the official test units). Written to `data/splits/ncmapss_splits.json` (P1.17).
 Notes: The Fc values are TRAIN [3], VAL [3], EVAL [1, 2, 3]. The VAL choice does not use the EVAL units.
 Script: `scripts/make_splits_ncmapss.py` (commit: 59b3697).
+
+## DEC-11
+Phase/task: P2.1, P2.2, P2.6 (R14)
+Rule: P2.6 "Cache each raw flight to data/cache/ngafid/<master_index>.npz. Write a manifest with checksums." R14: the HOLDOUT stays sealed until P11.1. P2.2 "Fill NaN values with a causal forward fill. Then normalize. Then set the remaining NaN values to 0."
+Inputs: PLAN P2 and R14 do not say whether HOLDOUT flights go into the cache. They do not say what a non-finite value (inf) is. They do not say whether the loader may fall back to the parquet files.
+Result: (1) The cache holds every benchmark flight, HOLDOUT included, so that P11.1 reads the same kind of file. For a HOLDOUT flight the build records rows, bytes, checksum, and the structure of `timestep` only. It computes no sensor statistic for it. `NgafidDataset` refuses a HOLDOUT flight unless `holdout_ok=True`. (2) A value that is not finite (NaN, null, or inf) is missing: the mask marks it, the forward fill replaces it, and the statistics skip it. (3) `load_flight` reads the cache only. It does not fall back to parquet. A missing cache file is an error that names the build script.
+Notes: These are readings of the PLAN by Claude. If R14 should also forbid copying HOLDOUT bytes into the cache, the user says so before the cache is built. [p2-decisions-v1]
+Script: `data/ngafid.py`, `data/datasets.py`, `scripts/build_ngafid_cache.py`.
+
+## DEC-12
+Phase/task: P2.3, P2.4, P2.5
+Rule: P2.3 "calculates the per-channel mean and standard deviation from the TRAIN part of each fold." P2.4 `data/stats/ngafid_fold<k>.json`. P2.5 `data/stats/ngafid_alldev.json`.
+Inputs: Table P3-A trains A0 and InceptionTime on RANDOM folds 0 to 3. P2.4 names the files of the DEV folds only. P5 trains on N-CMAPSS and needs a normalization for it. P2.3 does not say how the standard deviation is computed.
+Result: (1) RANDOM folds get their own files, `data/stats/ngafid_randfold<k>.json`, made in the same way as the DEV-fold files. (2) The N-CMAPSS TRAIN units get `data/stats/ncmapss_train.json` (mean and std of W and X_s over the steps of the TRAIN units). (3) Method: one (n, mean, M2) triple per flight and channel in float64, merged in flight-id order (Chan et al.). The standard deviation is sqrt(M2 / n) (ddof 0). A channel with no value gets mean 0 and std 1. The std is floored at 1e-6 when a batch is made. The all-DEV file is checked by a second method (two passes over the arrays).
+Notes: Each file lists the flights and the groups it used (`train_flight_ids`, `train_groups`). `data/raw/ngafid/2days/stats.csv` ships with the dataset. It is printed next to the new numbers and is not used. [p2-decisions-v1]
+Script: `data/stats.py`, `scripts/make_stats_ngafid.py`, `scripts/build_ncmapss_cache.py`.
+
+## DEC-13
+Phase/task: P2.7, P2.8, P2.9 (R15)
+Rule: P2.7 "Downsample by block mean with NCMAPSS_DOWNSAMPLE." P2.8 one segment for each (unit, cycle), store W, X_s, Y, and A. P2.9 θ and X_v go to a separate analysis file that the model loader does not read.
+Inputs: NCMAPSS_DOWNSAMPLE = 10. A segment can have a number of rows that is not a multiple of 10. The PLAN does not say what happens to the rest.
+Result: (1) A block holds 10 rows. The last block of a segment holds the remaining rows and is their mean. A segment of T rows gives ceil(T / 10) steps. No row is dropped. (2) The model file holds W, X_s, Y (RUL), and A = (unit, cycle, Fc, hs). The analysis file holds θ and X_v on the same blocks, and the mean of θ over the raw rows of each cycle. `data/ncmapss.py` never imports or opens the analysis file. `data/ncmapss_analysis.py` reads it, for the probe bench (P6) only. (3) The build stops when Y, Fc, or hs changes inside a cycle, when the rows of one cycle are not together, when a value is not finite, or when a model variable name is also a θ or X_v name. (4) `NcmapssDataset` refuses the EVAL split unless `eval_ok=True` (R15). The inputs of a batch are W and X_s only.
+Notes: The manifest lists the cycle range, the Fc and hs values, and the range of the RUL label of every unit, EVAL units included. These are descriptions of the file. No statistic and no choice uses them (R15). [p2-decisions-v1]
+Script: `data/ncmapss.py`, `data/ncmapss_analysis.py`, `scripts/build_ncmapss_cache.py`.
+
+## DEC-14
+Phase/task: P2.10 (Table P2-A)
+Rule: P2.10 "causal state machine (Table P2-A). It uses AltMSL, IAS, and VSpd only. It reads thresholds from configs/phases.yaml."
+Inputs: Table P2-A and its three rules leave several cases open. The units of AltMSL, IAS, and VSpd are assumed (ft, kt, ft/min), not checked against a source (`configs/channels_ngafid.yaml`).
+Result: The choices are written in the docstring of `data/phases.py`. (1) A missing value carries the last non-missing value forward. Before the first value, every condition that needs it is false. (2) A phase is active from the second in which it is confirmed. There is no look-back. (3) At most one change per second. If two phases are confirmed in the same second, the first in Table P2-A order wins. (4) A counter keeps counting while its phase is not permitted. (5) After a touch-and-go the roll is labelled APPROACH_LANDING until CLIMB is confirmed, because TAKEOFF can follow TAXI only. (6) The field elevation is the median of the non-missing AltMSL values of the first FIELD_WINDOW_S seconds. While t < FIELD_WINDOW_S the window holds the seconds 0 to t. The whole-flight function and the step-by-step machine give the same answer (G2.6).
+Notes: The 20 review plots (P2.12) show the thresholds as lines. A wrong unit shows as bands that do not fit the traces. [p2-decisions-v1]
+Script: `data/phases.py`, `configs/phases.yaml`.
+
+## DEC-15
+Phase/task: P2.11
+Rule: P2.11 "Pad flights on the right in each batch. A length mask marks the valid steps. Each batch contains phase IDs." P3.5 lists the inputs that each model gets.
+Inputs: The PLAN does not give the names of the batch fields, the padding values, or the label fields.
+Result: A batch holds `x`, `miss`, `phase`, `length`, `length_mask`, `y_binary` (before_after), `y_class` (target_class), `master_index`, and `fold`. Padded steps are 0 in `x`, False in `miss`, and phase id 0 in `phase`. Only `length_mask` tells a padded step from a real one, because id 0 (TAXI) is a real phase. `channel_groups` and `split_channels` give the operational, monitoring, and mixed channels of P3.5 with their masks. `fold_datasets` stops if the statistics file of a fold does not list exactly the TRAIN flights of that fold. There is no length bucketing.
+Notes: Phases are computed when a flight is loaded, from the raw AltMSL, IAS, and VSpd of the flight. [p2-decisions-v1]
+Script: `data/datasets.py`.
