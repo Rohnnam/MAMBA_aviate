@@ -87,6 +87,9 @@ def pandas_flights(part, names, wanted):
     import pandas as pd
 
     df = pd.read_parquet(part, columns=list(names) + [ng.TS_COL, ng.ID_COL])
+    if ng.ID_COL not in df.columns:
+        # The real parts store Master Index as the pandas index (P1: pandas_index_columns); pandas then moves it out of the columns.
+        df = df.reset_index()
     df = df[df[ng.ID_COL].isin(list(wanted))]
     df = df.sort_values([ng.ID_COL, ng.TS_COL], kind="stable")
     out = {}

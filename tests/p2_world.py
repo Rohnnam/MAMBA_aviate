@@ -168,7 +168,13 @@ def make_world(
             fields.append(pa.field(nm, pa.float64()))
         arrays += [pa.array(ts[perm], type=pa.int64()), pa.array(cl[perm].astype(str), type=pa.large_string()), pa.array(ids[perm], type=pa.int64())]
         fields += [pa.field("timestep", pa.int64()), pa.field("cluster", pa.large_string()), pa.field("Master Index", pa.int64())]
-        pq.write_table(pa.Table.from_arrays(arrays, schema=pa.schema(fields)), pdir / f"part.{p}.parquet")
+        tbl = pa.Table.from_arrays(arrays, schema=pa.schema(fields))
+        # Like the real parts (P1 inspect: pandas_index_columns = ["Master Index"]): the file carries pandas metadata that
+        # names Master Index as the index. pyarrow still sees a plain column; pandas moves it to the index.
+        probe = tbl.slice(0, 1).to_pandas().set_index("Master Index")
+        meta = pa.Table.from_pandas(probe).schema.metadata[b"pandas"]
+        tbl = tbl.replace_schema_metadata({b"pandas": meta})
+        pq.write_table(tbl, pdir / f"part.{p}.parquet")
 
     # header and splits for the benchmark flights
     rows = []

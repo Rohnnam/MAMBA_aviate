@@ -175,3 +175,27 @@ def test_flight_missing_in_parquet_is_found(built):
     pq.write_table(t.filter(pc.not_equal(t["Master Index"], mi)), part)
     r = run_verify(built)
     assert not r["ok"] and f"{mi}: not in {built.part_of[mi]}" in r["errors"]
+
+
+def test_world_parts_store_master_index_as_pandas_index(built):
+    """The real parts do (P1 inspect: pandas_index_columns = ["Master Index"]); pandas then hides it from the columns.
+    The fake world must keep doing the same, or the pandas path of G2.1 is tested on a layout that does not exist."""
+    import pandas as pd
+    import pyarrow.parquet as pq
+
+    part = sorted(built.parquet_dir.glob("part.*.parquet"))[0]
+    assert pq.read_schema(part).pandas_metadata["index_columns"] == [ng.ID_COL]
+    df = pd.read_parquet(part, columns=[ng.TS_COL, ng.ID_COL])
+    assert ng.ID_COL not in df.columns and df.index.name == ng.ID_COL
+    assert ng.ID_COL in pq.read_table(part, columns=[ng.ID_COL]).column_names  # the builder's reader still sees a column
+
+
+def test_pandas_flights_reads_master_index_from_the_index(built):
+    part = sorted(built.parquet_dir.glob("part.*.parquet"))[0]
+    m = json.loads(built.manifest_path.read_text())
+    mis = [int(k) for k, v in m["flights"].items() if m["parts"][v[3]] == part.name]
+    assert mis
+    got = vf.pandas_flights(part, m["channels"], mis)
+    assert sorted(got) == sorted(mis)
+    for mi in mis:
+        assert np.array_equal(got[mi][0], built.truth[mi], equal_nan=True)
