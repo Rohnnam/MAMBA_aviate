@@ -292,6 +292,39 @@ def test_two_pass_agrees_with_the_merge_on_the_fake_world(built):
     assert np.allclose(mean, r["mean"], rtol=1e-12) and np.allclose(std, r["std"], rtol=1e-11)
 
 
+def test_resume_from_a_full_work_file_needs_memory_in_proportion_to_the_flights(tmp_path):
+    """The first real resume (9156 flights, 23 channels) needed about 44 GB: each loaded row kept a view of three whole arrays,
+    so the memory grew with the square of the number of flights. 600 flights would have kept about 200 MB here."""
+    import tracemalloc
+
+    n_fl, n_ch = 600, 23
+    rng = np.random.default_rng(0)
+    ids = list(range(n_fl))
+    arrs = (rng.integers(1, 99, (n_fl, n_ch)).astype(np.int64), rng.random((n_fl, n_ch)), rng.random((n_fl, n_ch)))
+    path = tmp_path / ms.PARTIAL
+    ms._save_partial(path, ids, arrs, "sig")
+    tracemalloc.start()
+    try:
+        out = ms._load_partial(path, "sig", set(ids))
+        current, _ = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert len(out) == n_fl
+    assert current < 3_000_000  # three arrays of 600 x 23 x 8 bytes are 0.33 MB; the old code kept about 200 MB
+    for k in (0, 17, n_fl - 1):  # the values are right, and each row owns its memory
+        for got, want in zip(out[k], (arrs[0][k], arrs[1][k], arrs[2][k])):
+            assert np.array_equal(got, want) and got.base is None
+
+
+def test_resume_from_a_complete_work_file_gives_the_same_statistics(built, tmp_path):
+    """Run once, then again: the second run resumes every flight from the work file. The files do not change."""
+    first = run_stats(built)
+    second = run_stats(built)
+    assert set(second[1].values()) == {"unchanged"}
+    for name in first[0]:
+        assert first[0][name] == second[0][name]
+
+
 def test_dataset_stats_csv_is_read_for_information(tmp_path):
     p = tmp_path / "stats.csv"
     p.write_text("i,c0,c1\n0,1.5,2.5\n1,0.1,0.2\n")

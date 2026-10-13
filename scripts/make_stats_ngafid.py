@@ -98,7 +98,10 @@ def _load_partial(path, sig, wanted):
         with np.load(path, allow_pickle=False) as z:
             if str(z["sig"]) != sig:
                 return {}
-            return {int(i): (z["n"][k], z["mean"][k], z["m2"][k]) for k, i in enumerate(z["ids"]) if int(i) in wanted}
+            # Read each array ONE time. z["n"] reads the whole array from the file at every access, and z["n"][k] is a view
+            # that keeps that whole array alive. Inside the loop this needed (flights)^2 memory: about 44 GB for 9156 flights.
+            ids, n, mean, m2 = z["ids"], z["n"], z["mean"], z["m2"]
+        return {int(i): (n[k].copy(), mean[k].copy(), m2[k].copy()) for k, i in enumerate(ids) if int(i) in wanted}
     except Exception:
         return {}  # an unreadable partial file is our own work file: compute again
 
