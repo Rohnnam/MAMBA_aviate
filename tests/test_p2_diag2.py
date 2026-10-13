@@ -16,13 +16,15 @@ from scripts import phase_diag2 as d2
 from scripts import phase_whatif as wi
 
 try:
+    from tests.p2_round1 import ROUND1_TEXT, ROUND1_TH, round1_config
     from tests.p2_world import make_world
 except ImportError:  # pragma: no cover
+    from p2_round1 import ROUND1_TEXT, ROUND1_TH, round1_config
     from p2_world import make_world
 
 REPO = Path(__file__).resolve().parents[1]
 NOLOG = lambda m="": None  # noqa: E731
-TH = yaml.safe_load((REPO / "configs/phases.yaml").read_text())["thresholds"]
+TH = ROUND1_TH  # these tests are about round 1; the live file changes with FB2.1
 F = 850.0
 
 
@@ -235,7 +237,7 @@ def world(tmp_path_factory):
 def do_run(w, tmp_path, n=30, **kw):
     args = dict(
         n=n, cache_dir=w.cache_dir, header_path=w.header_path, splits_path=w.splits_path, channels_path=w.channels_path,
-        config_path=REPO / "configs/phases.yaml", constants_path=REPO / "configs/plan_constants.yaml",
+        config_path=round1_config(tmp_path, name="cfg_round1.yaml"), constants_path=REPO / "configs/plan_constants.yaml",
         out_path=tmp_path / "d2.json", work_path=tmp_path / "work.json", log=NOLOG,
     )
     args.update(kw)
@@ -305,7 +307,7 @@ def test_a_work_file_of_another_setup_is_not_reused(world, tmp_path, monkeypatch
     assert len(loaded) == 25
     loaded.clear()
     other = tmp_path / "phases.yaml"
-    doc = yaml.safe_load((REPO / "configs/phases.yaml").read_text())
+    doc = yaml.safe_load(ROUND1_TEXT)
     doc["thresholds"]["VSPD_LEVEL_FPM"] = 350
     other.write_text(yaml.safe_dump(doc), encoding="utf-8")
     do_run(world, tmp_path, n=25, config_path=other)
@@ -326,7 +328,7 @@ def test_run_stops_without_opening_a_flight_if_a_holdout_flight_is_in_the_dev_li
 
 
 def test_run_changes_no_setting(world, tmp_path):
-    cfg = REPO / "configs/phases.yaml"
+    cfg = round1_config(tmp_path, name="cfg_pin.yaml")
     before = cfg.read_bytes()
-    do_run(world, tmp_path)
+    do_run(world, tmp_path, config_path=cfg)
     assert cfg.read_bytes() == before

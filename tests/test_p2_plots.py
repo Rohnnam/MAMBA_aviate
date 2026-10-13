@@ -20,8 +20,10 @@ from scripts import build_ngafid_cache as bc
 from scripts import make_phase_plots as mp
 
 try:
+    from tests.p2_round1 import ROUND1_TEXT, round1_config
     from tests.p2_world import make_world
 except ImportError:  # pragma: no cover
+    from p2_round1 import ROUND1_TEXT, round1_config
     from p2_world import make_world
 
 REPO = Path(__file__).resolve().parents[1]
@@ -61,9 +63,10 @@ def real_plots():
 
 
 def run_plots(w, out_base, round_no=1, **kw):
+    """The plots are about round 1: the config is the pinned round 1 file (tests/p2_round1.py), not the live file that FB2.1 changes."""
     args = dict(
         round_no=round_no, out_base=out_base, cache_dir=w.cache_dir, header_path=w.header_path, splits_path=w.splits_path,
-        channels_path=w.channels_path, config_path=REPO / "configs/phases.yaml", manifest_path=w.manifest_path,
+        channels_path=w.channels_path, config_path=round1_config(Path(out_base).parent, name="cfg_round1.yaml"), manifest_path=w.manifest_path,
         constants_path=REPO / "configs/plan_constants.yaml", log=NOLOG,
     )
     args.update(kw)
@@ -119,7 +122,7 @@ def test_round_1_writes_20_plots_a_review_template_and_meta(world, tmp_path, rea
     assert not mp.review_has_verdicts(out / "review.md")  # the words "PASS or FAIL" in the instructions are not verdicts
     assert json.loads((out / "meta.json").read_text()) == meta
     assert meta["round"] == 1 and meta["seed"] == 0 and meta["n_flights"] == 20 and meta["pass_min"] == 18
-    assert meta["config"]["sha256"] == st.sha256_file(REPO / "configs/phases.yaml")
+    assert meta["config"]["sha256"] == st.sha256_file(tmp_path / "cfg_round1.yaml")
     assert meta["config"]["thresholds"]["CONFIRM_S"] == 10
     assert meta["cache_manifest_sha256"] == st.sha256_file(world.manifest_path)
 
@@ -128,12 +131,12 @@ def test_the_plot_gets_the_raw_traces_and_the_phases_a_batch_holds(world, tmp_pa
     meta = run_plots(world, tmp_path / "pv")
     calls = request.node.plot_calls
     assert [c["mi"] for c in calls] == meta["selection"] and [c["k"] for c in calls] == list(range(1, 21))
-    cfg = ph.load_phase_config()
+    cfg = ph.load_phase_config(round1_config(tmp_path, name="cfg_round1.yaml"))
     c = world.channels
     mean, std = np.zeros(len(c)), np.ones(len(c))
     from data import datasets as dsm
 
-    d = dsm.NgafidDataset(ng.NgafidStore(world.cache_dir, world.header_path, world.splits_path, world.channels_path), meta["selection"], mean, std)
+    d = dsm.NgafidDataset(ng.NgafidStore(world.cache_dir, world.header_path, world.splits_path, world.channels_path), meta["selection"], mean, std, cfg)
     for call in calls:
         x = world.truth[call["mi"]]
         for key, name in (("alt", "AltMSL"), ("ias", "IAS"), ("vs", "VSpd")):
@@ -145,7 +148,7 @@ def test_the_plot_gets_the_raw_traces_and_the_phases_a_batch_holds(world, tmp_pa
 
 def test_meta_phase_runs_equal_an_independent_computation(world, tmp_path):
     meta = run_plots(world, tmp_path / "pv")
-    cfg = ph.load_phase_config()
+    cfg = ph.load_phase_config(round1_config(tmp_path, name="cfg_round1.yaml"))
     c = world.channels
     for f in meta["flights"]:
         x = world.truth[f["master_index"]]
@@ -205,7 +208,7 @@ def test_force_deletes_nothing(world, tmp_path):
 # ------------------------------------------------------------------------------------------ rounds
 def phases_yaml_round(tmp_path, n):
     p = tmp_path / "phases.yaml"
-    p.write_text((REPO / "configs/phases.yaml").read_text().replace("round: 1", f"round: {n}", 1), encoding="utf-8")
+    p.write_text(ROUND1_TEXT.replace("round: 1", f"round: {n}", 1), encoding="utf-8")
     return p
 
 
@@ -320,5 +323,17 @@ def test_an_infinite_value_is_a_gap_in_the_trace(world, tmp_path):
     x[5, c.index("AltMSL")] = np.inf
     x[6, c.index("IAS")] = -np.inf
     ng.write_bytes_atomic(ng.cache_path(mi, cache), ng.npz_bytes(x, ts))
-    alt, ias, vs, phase = mp.flight_traces(store, mi, np.zeros(len(c)), np.ones(len(c)), ph.load_phase_config())
+    alt, ias, vs, phase = mp.flight_traces(store, mi, np.zeros(len(c)), np.ones(len(c)), ph.load_phase_config(round1_config(tmp_path, name="cfg_round1.yaml")))
     assert np.isnan(alt[5]) and np.isnan(ias[6]) and np.isfinite(alt[4]) and not np.isinf(np.concatenate([alt, ias, vs])).any()
+
+
+def test_the_review_template_names_the_heights_of_its_round(tmp_path):
+    sel, files = [11, 22], ["plot_01_11.png", "plot_02_22.png"]
+    plan = mp.review_template(1, sel, files, {"round": 1, "sha256": "a" * 64, "pass_min": 18})
+    assert "until about 300 ft above the field" in plan and "higher than 1000 ft above the field" in plan and "descends above 1000 ft" in plan
+    same = mp.review_template(1, sel, files, {"round": 1, "sha256": "a" * 64, "pass_min": 18, "thresholds": {"H_TAKEOFF_MAX_FT": 300, "H_CRUISE_MIN_FT": 1000}})
+    assert same == plan  # with the PLAN 4.4 values the text does not change
+    r2 = mp.review_template(2, sel, files, {"round": 2, "sha256": "b" * 64, "pass_min": 18, "thresholds": {"H_TAKEOFF_MAX_FT": 300, "H_CRUISE_MIN_FT": 500}})
+    assert "higher than 500 ft above the field" in r2 and "descends above 500 ft" in r2 and "1000 ft" not in r2 and "until about 300 ft" in r2
+    (tmp_path / "review.md").write_text(r2, encoding="utf-8")
+    assert mp.table_rows(tmp_path / "review.md") == [(1, ""), (2, "")] and not mp.review_has_verdicts(tmp_path / "review.md")

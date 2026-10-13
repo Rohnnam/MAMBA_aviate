@@ -64,19 +64,32 @@ LOCAL_FLIGHT = [
 ]
 LOCAL_EXPECTED = [TAXI, TAKEOFF, CLIMB, CRUISE, DESCENT, APPROACH_LANDING, TAXI]
 
-PATTERN = [
-    (90, 0, 0, 12, 12, 0),
-    (25, 0, 0, 12, 60, 0),
-    (100, 0, 1010, 80, 80, 600),  # climb to pattern altitude
-    (120, 1010, 1010, 90, 90, 0),  # level at pattern altitude
-    (121, 1010, 0, 70, 65, -500),  # descent and landing
-    (5, 0, 0, 65, 70, 0),  # touch-and-go roll
-    (100, 0, 1010, 80, 80, 600),
-    (120, 1010, 1010, 90, 90, 0),
-    (121, 1010, 0, 70, 65, -500),
-    (30, 0, 0, 65, 30, 0),  # full stop
-    (90, 0, 0, 12, 12, 0),
-]
+def pattern_segments(pattern_alt):
+    """The pattern circuit of G2.4. pattern_alt is the height of the level leg above the field."""
+    a = pattern_alt
+    return [
+        (90, 0, 0, 12, 12, 0),
+        (25, 0, 0, 12, 60, 0),
+        (100, 0, a, 80, 80, 600),  # climb to pattern altitude
+        (120, a, a, 90, 90, 0),  # level at pattern altitude
+        (121, a, 0, 70, 65, -500),  # descent and landing
+        (5, 0, 0, 65, 70, 0),  # touch-and-go roll
+        (100, 0, a, 80, 80, 600),
+        (120, a, a, 90, 90, 0),
+        (121, a, 0, 70, 65, -500),
+        (30, 0, 0, 65, 30, 0),  # full stop
+        (90, 0, 0, 12, 12, 0),
+    ]
+
+
+def pattern_altitude(cfg):
+    """The level leg of the pattern is 10 ft above the cruise floor (1010 ft at the round 1 values). FB2.1 can move the floor, and the
+    profile moves with it, so that G2.4 tests the values that are locked. The floor must leave room for a climb above H_TAKEOFF_MAX_FT."""
+    assert cfg.h_cruise_min_ft >= cfg.h_takeoff_max_ft + 200, "the pattern profile of G2.4 needs H_CRUISE_MIN_FT >= H_TAKEOFF_MAX_FT + 200"
+    return cfg.h_cruise_min_ft + 10.0
+
+
+PATTERN = pattern_segments(1010)  # the round 1 geometry; also used by the G2.6 tests, which do not depend on the values
 PATTERN_EXPECTED = [TAXI, TAKEOFF, CLIMB, CRUISE, APPROACH_LANDING, CLIMB, CRUISE, APPROACH_LANDING, TAXI]
 
 
@@ -133,7 +146,7 @@ def test_thresholds_are_read_from_the_config(cfg):
     fast = PhaseConfig.from_thresholds({**yaml.safe_load(ph.DEFAULT_CONFIG.read_text())["thresholds"], "CONFIRM_S": 3})
     quick = segment_phases(alt, ias, vs, fast)
     first_takeoff = lambda p: int(np.flatnonzero(p == TAKEOFF)[0])  # noqa: E731
-    assert first_takeoff(base) - first_takeoff(quick) == 7  # 10 s confirm against 3 s confirm
+    assert first_takeoff(base) - first_takeoff(quick) == cfg.confirm_s - 3  # CONFIRM_S of the config against 3 s
 
 
 def test_the_machine_reads_only_three_columns():
@@ -145,27 +158,38 @@ def test_the_machine_reads_only_three_columns():
 
 
 # ---------------------------------------------------------------------------------------------- G2.4
+def onset(cond):
+    """The first second in which a condition is true."""
+    idx = np.flatnonzero(cond)
+    assert idx.size, "the condition is never true in this profile"
+    return int(idx[0])
+
+
 def test_g24_local_flight(cfg):
     alt, ias, vs = build_profile(LOCAL_FLIGHT)
     p = segment_phases(alt, ias, vs, cfg)
     assert sequence(p) == LOCAL_EXPECTED
     seg = {(phase): (s, e) for phase, s, e in phase_segments(p) if phase != TAXI}
-    # take-off: IAS passes 40 kt at about second 138. The phase starts CONFIRM_S seconds later.
-    assert 140 <= seg[TAKEOFF][0] <= 152
-    # the climb segment starts at second 150. The height passes 300 ft after 25.7 s at 700 ft/min. CLIMB is confirmed 10 s later.
-    assert 180 <= seg[CLIMB][0] <= 192
-    assert seg[CRUISE][0] == pytest.approx(407 + 10, abs=4)
-    assert seg[DESCENT][0] == pytest.approx(1007 + 10, abs=4)
-    assert seg[APPROACH_LANDING][0] == pytest.approx(1247 + 10, abs=6)
+    # A phase starts CONFIRM_S seconds after its condition becomes true. The seconds come from the profile without noise and the thresholds
+    # of the config (at the round 1 values: take-off 138 + 10, climb 176 + 10, cruise 407 + 10, descent 1007 + 10, approach 1247 + 10).
+    ca, ci, cv = build_profile(LOCAL_FLIGHT, noise=False)
+    h = ca - FE
+    c = cfg.confirm_s
+    assert seg[TAKEOFF][0] == pytest.approx(onset((ci >= cfg.ias_taxi_max_kt) & (h < cfg.h_takeoff_max_ft)) + c, abs=5)
+    assert seg[CLIMB][0] == pytest.approx(onset((cv > cfg.vspd_level_fpm) & (h >= cfg.h_takeoff_max_ft)) + c, abs=5)
+    assert seg[CRUISE][0] == pytest.approx(onset((np.abs(cv) <= cfg.vspd_level_fpm) & (h >= cfg.h_cruise_min_ft)) + c, abs=5)
+    assert seg[DESCENT][0] == pytest.approx(onset((cv < -cfg.vspd_level_fpm) & (h >= cfg.h_cruise_min_ft)) + c, abs=5)
+    assert seg[APPROACH_LANDING][0] == pytest.approx(onset((h < cfg.h_cruise_min_ft) & (cv < -cfg.vspd_level_fpm)) + c, abs=6)
 
 
 def test_g24_pattern_circuit(cfg):
-    alt, ias, vs = build_profile(PATTERN)
+    segments = pattern_segments(pattern_altitude(cfg))
+    alt, ias, vs = build_profile(segments)
     p = segment_phases(alt, ias, vs, cfg)
     assert sequence(p) == PATTERN_EXPECTED
     # after the touch-and-go the roll is APPROACH_LANDING until CLIMB is confirmed (choice 5 of the module text)
     t_go = 90 + 25 + 100 + 120 + 121  # first second of the touch-and-go roll
-    assert p[t_go + 2] == APPROACH_LANDING and p[t_go + 80] == CLIMB
+    assert p[t_go + 2] == APPROACH_LANDING and p[t_go + 5 + 99] == CLIMB  # the last second of the second climb
 
 
 def test_g24_taxi_only(cfg):
@@ -175,11 +199,13 @@ def test_g24_taxi_only(cfg):
 
 
 def test_g24_flight_that_never_takes_off_stays_taxi_even_with_fast_taxi(cfg):
-    # IAS 45 kt on the ground for 5 s is shorter than CONFIRM_S: no TAKEOFF
-    alt, ias, vs = build_profile([(100, 0, 0, 12, 12, 0), (5, 0, 0, 45, 45, 0), (100, 0, 0, 12, 12, 0)])
+    # IAS 45 kt on the ground for CONFIRM_S - 1 seconds is shorter than CONFIRM_S: no TAKEOFF
+    c = cfg.confirm_s
+    assert c >= 2
+    alt, ias, vs = build_profile([(100, 0, 0, 12, 12, 0), (c - 1, 0, 0, 45, 45, 0), (100, 0, 0, 12, 12, 0)])
     assert sequence(segment_phases(alt, ias, vs, cfg)) == [TAXI]
-    # 12 s is longer: TAKEOFF, then back to TAXI (TAKEOFF -> TAXI is permitted: aborted take-off)
-    alt, ias, vs = build_profile([(100, 0, 0, 12, 12, 0), (12, 0, 0, 45, 45, 0), (100, 0, 0, 12, 12, 0)])
+    # CONFIRM_S + 2 seconds is longer: TAKEOFF, then back to TAXI (TAKEOFF -> TAXI is permitted: aborted take-off)
+    alt, ias, vs = build_profile([(100, 0, 0, 12, 12, 0), (c + 2, 0, 0, 45, 45, 0), (100, 0, 0, 12, 12, 0)])
     assert sequence(segment_phases(alt, ias, vs, cfg)) == [TAXI, TAKEOFF, TAXI]
 
 
@@ -438,8 +464,16 @@ def test_permit_table_is_table_p2a():
     assert {PHASES[p]: {PHASES[q] for q in qs} for p, qs in PERMIT.items()} == table
 
 
-def test_conditions_at_the_exact_thresholds(cfg):
-    """Table P2-A uses < and >= in fixed places. Test each one at the value of the threshold itself."""
+def test_conditions_at_the_exact_thresholds(tmp_path):
+    """Table P2-A uses < and >= in fixed places. Test each one at the value of the threshold itself.
+    These hand-written cases use the PLAN 4.4 values (pinned), because they rely on H_TAXI < H_TAKEOFF < H_CRUISE_MIN.
+    The next test checks the same edges at the values in configs/phases.yaml, whatever they are."""
+    try:
+        from tests.p2_round1 import round1_config
+    except ImportError:  # pragma: no cover
+        from p2_round1 import round1_config
+
+    cfg = load_phase_config(round1_config(tmp_path))
     nan = float("nan")
     conds = ph._conditions_scalar
     A, B = cfg.ias_taxi_max_kt, cfg.h_taxi_max_ft
@@ -465,3 +499,38 @@ def test_conditions_at_the_exact_thresholds(cfg):
         assert got == want, ((h, i, v), got, want)
         vec = ph._conditions_vector(np.array([h]), np.array([i]), np.array([v]), cfg)
         assert tuple(int(x[0]) for x in vec) == want, ((h, i, v), "vector")
+
+
+def _table_p2a(h, i, v, cfg):
+    """Table P2-A written out literally, as plain comparisons. An independent restatement, used as an oracle."""
+    a, b, t, c, lv = cfg.ias_taxi_max_kt, cfg.h_taxi_max_ft, cfg.h_takeoff_max_ft, cfg.h_cruise_min_ft, cfg.vspd_level_fpm
+    nan_h, nan_i, nan_v = (not np.isfinite(x) for x in (h, i, v))
+    taxi = (not nan_h) and (not nan_i) and i < a and h < b
+    takeoff = (not nan_h) and (not nan_i) and i >= a and h < t
+    climb = (not nan_h) and (not nan_v) and v > lv and h >= t
+    cruise = (not nan_h) and (not nan_v) and abs(v) <= lv and h >= c
+    descent = (not nan_h) and (not nan_v) and v < -lv and h >= c
+    appr = (not nan_h) and (not nan_v) and h < c and v < -lv
+    return tuple(int(x) for x in (taxi, takeoff, climb, cruise, descent, appr))
+
+
+def test_conditions_at_every_threshold_edge_for_the_values_in_the_config(cfg):
+    """Every threshold, just below, at, and just above, crossed with the edges of the other two signals."""
+    nan = float("nan")
+    hs = {nan, -50.0, 5000.0}
+    for t in (cfg.h_taxi_max_ft, cfg.h_takeoff_max_ft, cfg.h_cruise_min_ft):
+        hs |= {t - 0.01, t, t + 0.01}
+    iass = {nan, 0.0, 200.0, cfg.ias_taxi_max_kt - 0.01, cfg.ias_taxi_max_kt, cfg.ias_taxi_max_kt + 0.01}
+    lv = cfg.vspd_level_fpm
+    vss = {nan, 0.0, 2500.0, -2500.0, lv - 0.01, lv, lv + 0.01, -lv + 0.01, -lv, -lv - 0.01}
+    n = 0
+    for h in sorted(hs, key=lambda x: (np.isnan(x), x)):
+        for i in sorted(iass, key=lambda x: (np.isnan(x), x)):
+            for v in sorted(vss, key=lambda x: (np.isnan(x), x)):
+                want = _table_p2a(h, i, v, cfg)
+                got = tuple(int(x) for x in ph._conditions_scalar(h, i, v, cfg))
+                assert got == want, ((h, i, v), got, want)
+                vec = ph._conditions_vector(np.array([h]), np.array([i]), np.array([v]), cfg)
+                assert tuple(int(x[0]) for x in vec) == want, ((h, i, v), "vector")
+                n += 1
+    assert n == len(hs) * len(iass) * len(vss) and n >= 500

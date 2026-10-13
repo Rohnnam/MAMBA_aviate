@@ -30,9 +30,11 @@ from scripts import make_stats_ngafid as ms
 
 try:
     from tests.p2_ncworld import make_nc_world
+    from tests.p2_round1 import round1_config
     from tests.p2_world import make_world
 except ImportError:  # pragma: no cover
     from p2_ncworld import make_nc_world
+    from p2_round1 import round1_config
     from p2_world import make_world
 
 REPO = Path(__file__).resolve().parents[1]
@@ -76,9 +78,9 @@ def alldev_stats(w):
     return st.read_stats(w.stats_dir / "ngafid_alldev.json")
 
 
-def make_dataset(w, ids):
+def make_dataset(w, ids, phase_config=None):
     s = alldev_stats(w)
-    return ds.NgafidDataset(w.store, ids, s["mean"], s["std"])
+    return ds.NgafidDataset(w.store, ids, s["mean"], s["std"], phase_config)
 
 
 def profile_flight(n_channels, channels, field=500.0, seed=0):
@@ -227,29 +229,30 @@ def test_collate_stops_for_an_empty_batch_or_items_of_different_lengths(ready):
 
 
 # ------------------------------------------------------------------------------------------ phase ids
-def test_phase_ids_follow_the_right_columns_on_a_flight_with_all_six_phases(own_world):
+def test_phase_ids_follow_the_right_columns_on_a_flight_with_all_six_phases(own_world, tmp_path):
     w = own_world
     mi = w.dev[0]
     x = profile_flight(w.store.n_channels, w.store.channels)
     put_in_cache(w, mi, x)
-    d = make_dataset(w, [mi])
+    cfg1 = ph.load_phase_config(round1_config(tmp_path))  # the profile is made for the PLAN 4.4 values; the live file changes with FB2.1
+    d = make_dataset(w, [mi], cfg1)
     p = d[0]["phase"]
     seq = [pid for pid, _, _ in ph.phase_segments(p)]
     assert seq == [ph.PHASE_ID[n] for n in ("TAXI", "TAKEOFF", "CLIMB", "CRUISE", "DESCENT", "APPROACH_LANDING", "TAXI")]
     c = w.store.channels
-    assert np.array_equal(p, ph.segment_phases(x[:, c.index("AltMSL")], x[:, c.index("IAS")], x[:, c.index("VSpd")]))
+    assert np.array_equal(p, ph.segment_phases(x[:, c.index("AltMSL")], x[:, c.index("IAS")], x[:, c.index("VSpd")], cfg1))
     # the same answer, one second at a time (the dataset is causal)
-    m = ph.PhaseMachine(ph.load_phase_config())
+    m = ph.PhaseMachine(cfg1)
     step = [m.step(float(x[t, c.index("AltMSL")]), float(x[t, c.index("IAS")]), float(x[t, c.index("VSpd")])) for t in range(len(x))]
     assert [int(v) for v in step] == p.tolist()
 
 
-def test_phase_config_is_used(own_world):
+def test_phase_config_is_used(own_world, tmp_path):
     w = own_world
     mi = w.dev[0]
     put_in_cache(w, mi, profile_flight(w.store.n_channels, w.store.channels))
     s = alldev_stats(w)
-    base = ph.load_phase_config()
+    base = ph.load_phase_config(round1_config(tmp_path))
     wild = ph.PhaseConfig.from_thresholds({**{k: v for k, v in zip(ph.THRESHOLD_KEYS, [60, 40, 100, 300, 1000, 300, 10])}, "CONFIRM_S": 1000})
     a = ds.NgafidDataset(w.store, [mi], s["mean"], s["std"], base)[0]["phase"]
     b = ds.NgafidDataset(w.store, [mi], s["mean"], s["std"], wild)[0]["phase"]

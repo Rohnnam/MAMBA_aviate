@@ -95,6 +95,8 @@ def review_has_verdicts(path):
 
 
 def review_template(round_no, selection, files, cfg_info):
+    th = cfg_info.get("thresholds") or {}  # the heights in the list below are those of the round (PLAN 4.4 values when none are given)
+    h_take, h_cruise = (f"{th.get(k, d):g}" for k, d in (("H_TAKEOFF_MAX_FT", 300), ("H_CRUISE_MIN_FT", 1000)))
     L = [
         f"# Phase review, round {round_no}",
         "",
@@ -104,9 +106,9 @@ def review_template(round_no, selection, files, cfg_info):
         "How to look at a plot: the three traces are AltMSL, IAS, and VSpd. The coloured bands are the phases the code gives.",
         "Mark PASS if the bands fit what the traces show:",
         "- TAXI while the aircraft is slow and on the ground (IAS under the dashed line, height near 0).",
-        "- TAKEOFF from the start of the roll until about 300 ft above the field.",
-        "- CLIMB while it climbs above that. CRUISE while it is level and higher than 1000 ft above the field.",
-        "- DESCENT while it descends above 1000 ft above the field. APPROACH_LANDING while it descends below that.",
+        f"- TAKEOFF from the start of the roll until about {h_take} ft above the field.",
+        f"- CLIMB while it climbs above that. CRUISE while it is level and higher than {h_cruise} ft above the field.",
+        f"- DESCENT while it descends above {h_cruise} ft above the field. APPROACH_LANDING while it descends below that.",
         "- The order is plausible, and no band flickers on and off.",
         "This list is how Claude reads Table P2-A. Your own judgement decides PASS or FAIL.",
         "",
@@ -291,7 +293,7 @@ def run(
         )
         log(f"{fn}: {len(phase)} rows, {len(meta_flights[-1]['runs'])} phase runs")
 
-    cfg_info = {"round": round_no, "sha256": st.sha256_file(config_path), "pass_min": pass_min}
+    cfg_info = {"round": round_no, "sha256": st.sha256_file(config_path), "pass_min": pass_min, "thresholds": cfg_doc["thresholds"]}
     meta = {
         "schema": "phase_validation/1",
         "round": round_no,

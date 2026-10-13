@@ -21,13 +21,15 @@ from scripts import make_phase_plots as mp
 from scripts import phase_whatif as wi
 
 try:
+    from tests.p2_round1 import ROUND1_TEXT, ROUND1_TH, round1_config
     from tests.p2_world import make_world
 except ImportError:  # pragma: no cover
+    from p2_round1 import ROUND1_TEXT, ROUND1_TH, round1_config
     from p2_world import make_world
 
 REPO = Path(__file__).resolve().parents[1]
 NOLOG = lambda m="": None  # noqa: E731
-BASE_TH = yaml.safe_load((REPO / "configs/phases.yaml").read_text())["thresholds"]
+BASE_TH = ROUND1_TH  # the tests are about round 1; the live file changes with FB2.1
 
 
 def cfg(**kw):
@@ -384,7 +386,7 @@ def world(tmp_path_factory):
 def do_run(w, tmp_path, n=30, **kw):
     args = dict(
         n=n, cache_dir=w.cache_dir, header_path=w.header_path, splits_path=w.splits_path, channels_path=w.channels_path,
-        config_path=REPO / "configs/phases.yaml", constants_path=REPO / "configs/plan_constants.yaml",
+        config_path=round1_config(tmp_path, name="cfg_round1.yaml"), constants_path=REPO / "configs/plan_constants.yaml",
         out_path=tmp_path / "whatif.json", work_path=tmp_path / "work.json", log=NOLOG,
     )
     args.update(kw)
@@ -414,7 +416,7 @@ def test_run_opens_only_dev_flights_and_writes_the_table(world, tmp_path, monkey
     assert opened and not set(opened) & set(world.holdout) and set(opened) == set(out["sample"]["ids"]) and len(opened) == 30
     assert len(out["table"]) == len(wi.GRID["CONFIRM_S"]) * len(wi.GRID["H_TAXI_MAX_FT"])
     assert out["base"] == {"CONFIRM_S": 10, "H_TAXI_MAX_FT": 100}
-    assert out["config_sha256"] == st.sha256_file(REPO / "configs/phases.yaml")
+    assert out["config_sha256"] == st.sha256_file(tmp_path / "cfg_round1.yaml")
     assert out["phases_py_sha256"] == st.sha256_file(REPO / "data/phases.py")
     assert json.loads((tmp_path / "whatif.json").read_text()) == out
     assert [r["k"] for r in out["review_flights"]] == list(range(1, 21))
@@ -510,7 +512,7 @@ def test_run_never_samples_a_holdout_flight_even_if_the_store_check_is_weak(worl
 # ------------------------------------------------------------------------------------------ apply
 def setup_apply(tmp_path, *, g2_5="FAIL", changed=("H_TAXI_MAX_FT",), cfg_text=None, n_pass=11):
     cfgp = tmp_path / "phases.yaml"
-    cfgp.write_text(cfg_text if cfg_text is not None else (REPO / "configs/phases.yaml").read_text(), encoding="utf-8")
+    cfgp.write_text(cfg_text if cfg_text is not None else ROUND1_TEXT, encoding="utf-8")
     dec = tmp_path / "decisions.md"
     dec.write_text("# decisions\n\n## DEC-05\nx\n\n## DEC-14\nPhase/task: P2.7\n", encoding="utf-8")
     r1 = tmp_path / "round1"
@@ -634,15 +636,15 @@ def test_apply_after_a_stop_between_the_record_and_the_config_reuses_the_record(
 
 
 def test_apply_refuses_a_config_that_is_not_the_round_1_file(tmp_path):
-    txt = (REPO / "configs/phases.yaml").read_text().replace("source: PLAN 4.4", "source: something else")
+    txt = ROUND1_TEXT.replace("source: PLAN 4.4", "source: something else")
     kw = setup_apply(tmp_path, cfg_text=txt)
     with pytest.raises(wi.Stop, match="source: PLAN 4.4"):
         wi.apply(**kw)
     assert "DEC-15" not in kw["decisions_path"].read_text()  # nothing is written when the patch cannot be made
 
 
-def test_patch_phases_yaml_on_the_real_file_keeps_everything_else():
-    txt = (REPO / "configs/phases.yaml").read_text()
+def test_patch_phases_yaml_on_the_round_1_file_keeps_everything_else():
+    txt = ROUND1_TEXT
     out = wi.patch_phases_yaml(txt, {"CONFIRM_S": 20}, "DEC-99")
     assert len(txt.splitlines()) == len(out.splitlines())
     diff = [(a, b) for a, b in zip(txt.splitlines(), out.splitlines()) if a != b]
@@ -664,3 +666,10 @@ def test_the_values_of_round_2_still_pass_the_g2_4_profiles():
             runs = [ph.PHASES[p] for p, _, _ in ph.phase_segments(ph.segment_phases(*fl, cfg(CONFIRM_S=c, H_TAXI_MAX_FT=h)))]
             assert runs[0] == "TAXI" and runs[-1] == "TAXI", (c, h, runs)
             assert "CRUISE" in runs and runs.index("CLIMB") < runs.index("CRUISE"), (c, h, runs)
+
+
+def test_the_pinned_round_1_text_is_the_round_1_file():
+    """While configs/phases.yaml is the round 1 file, the pinned copy in tests/p2_round1.py is the same text."""
+    live = (REPO / "configs/phases.yaml").read_text()
+    if re.search(r"^round: 1[ \t]*$", live, re.M):
+        assert live == ROUND1_TEXT
