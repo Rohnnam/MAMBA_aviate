@@ -51,6 +51,19 @@ Revision 2 changes three things. Each one answers a defect that the review of 20
      with the first non-missing VSpd. TREND_S 1 gives V = VSpd. V replaces VSpd in every condition. A gentle glide that stays under
      VSPD_LEVEL_FPM in each second, but not on average, is then a descent.
   All three changes keep the machine causal. The state is a few numbers (V and the run counters), so its size does not depend on the flight length.
+
+Logic revision 3 (LOGIC_REV 3 in configs/phases.yaml, with the same two extra keys as revision 2). Revision 3 is revision 2 with two more changes. They answer the
+diagnosis of revision 2 on 600 fresh DEV flights (docs/decisions.md DEC-22 and DEC-23): slow, level flight high above the field was called TAXI (cap), and a landing at
+another field was measured from the first field (reference).
+  d. Cap. Slow and level is the ground only close to the reference elevation: TAXI = IAS < IAS_TAXI_MAX_KT and |V| <= VSPD_LEVEL_FPM and h < H_CRUISE_MIN_FT.
+     The cap is H_CRUISE_MIN_FT, the same number that starts CRUISE, so a slow level second is TAXI below it and CRUISE at or above it. A missing h is not below the cap.
+  e. Reference. h = AltMSL - reference. The reference is the field elevation of the first FIELD_WINDOW_S seconds until the first landing. A landing is a TAXI that
+     becomes active right after DESCENT or APPROACH_LANDING. From the second in which such a TAXI has held its condition for GROUND_CONFIRM_S seconds in a row,
+     and for as long as it holds it, the reference is the last non-missing AltMSL. After that stop the reference stays where it was. Not before the second FIELD_WINDOW_S.
+     So after a landing at another field, h is measured from that field: the next take-off can be TAKEOFF, and the cap is measured from the last field.
+     Any other TAXI (at the start, after CRUISE or CLIMB, after TAKEOFF) never moves the reference, so a dropout of IAS in the air cannot move it.
+  The state gets one flag (landed: the active TAXI followed DESCENT or APPROACH_LANDING). The reference is field_elev, as before. The size stays constant.
+  The training path of revision 3 is a loop over the seconds (the reference depends on the phase), written apart from PhaseMachine.step; check G2.6 compares the two.
 """
 from __future__ import annotations
 
@@ -89,6 +102,7 @@ PERMIT_REV2 = {
 }
 FLIGHT_PHASES = (CLIMB, CRUISE, DESCENT, APPROACH_LANDING)  # the phases that need IAS >= IAS_TAXI_MAX_KT when they follow TAXI (revision 2)
 FAST_EXIT = frozenset({TAKEOFF, APPROACH_LANDING})  # TAXI after these needs CONFIRM_S, after any other phase GROUND_CONFIRM_S (revision 2)
+LANDING_PHASES = frozenset({DESCENT, APPROACH_LANDING})  # a TAXI that follows one of these is a landing; it moves the reference elevation (revision 3)
 
 THRESHOLD_KEYS = (
     "FIELD_WINDOW_S",
@@ -99,7 +113,7 @@ THRESHOLD_KEYS = (
     "VSPD_LEVEL_FPM",
     "CONFIRM_S",
 )
-OPTIONAL_KEYS = ("LOGIC_REV", "GROUND_CONFIRM_S", "TREND_S")  # LOGIC_REV 2 needs the other two. LOGIC_REV 1 (or no key) allows none of them.
+OPTIONAL_KEYS = ("LOGIC_REV", "GROUND_CONFIRM_S", "TREND_S")  # LOGIC_REV 2 and 3 need the other two. LOGIC_REV 1 (or no key) allows none of them.
 COLUMNS = ("AltMSL", "IAS", "VSpd")  # the only columns the machine reads
 
 
@@ -113,8 +127,8 @@ class PhaseConfig:
     vspd_level_fpm: float
     confirm_s: int
     logic_rev: int = 1
-    ground_confirm_s: int = 0  # revision 2 only
-    trend_s: int = 1  # revision 2 only
+    ground_confirm_s: int = 0  # revisions 2 and 3
+    trend_s: int = 1  # revisions 2 and 3
 
     @classmethod
     def from_thresholds(cls, d: dict) -> "PhaseConfig":
@@ -129,17 +143,17 @@ class PhaseConfig:
         if d["FIELD_WINDOW_S"] < 1 or d["CONFIRM_S"] < 1:
             raise ValueError("FIELD_WINDOW_S and CONFIRM_S must be at least 1")
         rev = d.get("LOGIC_REV", 1)
-        if rev not in (1, 2):
-            raise ValueError(f"LOGIC_REV must be 1 or 2, not {rev!r}")
+        if rev not in (1, 2, 3):
+            raise ValueError(f"LOGIC_REV must be 1, 2 or 3, not {rev!r}")
         ground_confirm_s, trend_s = 0, 1
         if rev == 1:
             stray = [k for k in ("GROUND_CONFIRM_S", "TREND_S") if k in d]
             if stray:
-                raise ValueError(f"{stray} are used only with LOGIC_REV 2")
+                raise ValueError(f"{stray} are used only with LOGIC_REV 2 or 3")
         else:
             absent = [k for k in ("GROUND_CONFIRM_S", "TREND_S") if k not in d]
             if absent:
-                raise ValueError(f"LOGIC_REV 2 needs {absent}")
+                raise ValueError(f"LOGIC_REV {rev} needs {absent}")
             for k in ("GROUND_CONFIRM_S", "TREND_S"):
                 if d[k] != int(d[k]):
                     raise ValueError(f"{k} must be a whole number of seconds: {d[k]!r}")
@@ -174,8 +188,13 @@ def _f(x) -> float:
 # ----------------------------------------------------------------------------- one row at a time
 def _conditions_scalar(h, ias, vs, c: PhaseConfig):
     """The six conditions for one second. A comparison with NaN is false, so a missing value gives false.
-    vs is VSpd (revision 1) or V (revision 2)."""
-    taxi = (ias < c.ias_taxi_max_kt) and (abs(vs) <= c.vspd_level_fpm) if c.logic_rev == 2 else (ias < c.ias_taxi_max_kt) and (h < c.h_taxi_max_ft)
+    vs is VSpd (revision 1) or V (revisions 2 and 3). Revision 3 adds the cap h < H_CRUISE_MIN_FT to TAXI."""
+    if c.logic_rev == 1:
+        taxi = (ias < c.ias_taxi_max_kt) and (h < c.h_taxi_max_ft)
+    else:
+        taxi = (ias < c.ias_taxi_max_kt) and (abs(vs) <= c.vspd_level_fpm)
+        if c.logic_rev == 3:
+            taxi = taxi and (h < c.h_cruise_min_ft)
     return (
         taxi,
         (ias >= c.ias_taxi_max_kt) and (h < c.h_takeoff_max_ft),
@@ -201,11 +220,13 @@ class PhaseMachine:
         self.last = [float("nan")] * 3  # last non-missing AltMSL, IAS, VSpd
         self.v = float("nan")  # revision 2: the average V of VSpd
         self.window: list[float] = []  # non-missing AltMSL values of the first FIELD_WINDOW_S seconds
-        self.field_elev = float("nan")
+        self.field_elev = float("nan")  # the reference elevation: the field of the first FIELD_WINDOW_S seconds; revision 3 moves it after a landing
+        self.landed = False  # revision 3: the active TAXI followed DESCENT or APPROACH_LANDING
 
     def step(self, alt, ias, vspd) -> int:
         c = self.cfg
-        rev2 = c.logic_rev == 2
+        rev2 = c.logic_rev >= 2
+        rev3 = c.logic_rev == 3
         alt, ias, vspd = _f(alt), _f(ias), _f(vspd)
         # carry the last non-missing value (a missing value is NaN)
         for i, v in enumerate((alt, ias, vspd)):
@@ -238,8 +259,12 @@ class PhaseMachine:
                 elif p in FLIGHT_PHASES and self.active == TAXI:
                     seen = self.run_air[p]
             if seen >= need:
+                if rev3:
+                    self.landed = p == TAXI and self.active in LANDING_PHASES
                 self.active = p
                 break
+        if rev3 and self.t >= c.field_window_s and self.active == TAXI and self.landed and self.run[TAXI] >= c.ground_confirm_s:
+            self.field_elev = self.last[0]  # a landing stop: the reference is this field (the stop holds its condition, so AltMSL is known)
         self.t += 1
         return self.active
 
@@ -254,6 +279,7 @@ class PhaseMachine:
             "v": self.v,
             "window": list(self.window),
             "field_elev": self.field_elev,
+            "landed": bool(self.landed),
         }
 
     def load_state_dict(self, s: dict) -> None:
@@ -265,13 +291,19 @@ class PhaseMachine:
         self.v = float(s.get("v", float("nan")))
         self.window = [float(x) for x in s["window"]]
         self.field_elev = float(s["field_elev"])
+        self.landed = bool(s.get("landed", False))
 
 
 # ----------------------------------------------------------------------------- a whole flight at once
 def _conditions_vector(h, ias, vs, c: PhaseConfig):
     """The six conditions for every second. The same rules as _conditions_scalar."""
     with np.errstate(invalid="ignore"):
-        taxi = (ias < c.ias_taxi_max_kt) & (np.abs(vs) <= c.vspd_level_fpm) if c.logic_rev == 2 else (ias < c.ias_taxi_max_kt) & (h < c.h_taxi_max_ft)
+        if c.logic_rev == 1:
+            taxi = (ias < c.ias_taxi_max_kt) & (h < c.h_taxi_max_ft)
+        else:
+            taxi = (ias < c.ias_taxi_max_kt) & (np.abs(vs) <= c.vspd_level_fpm)
+            if c.logic_rev == 3:
+                taxi = taxi & (h < c.h_cruise_min_ft)
         return (
             taxi,
             (ias >= c.ias_taxi_max_kt) & (h < c.h_takeoff_max_ft),
@@ -332,18 +364,79 @@ def _field_elevation(alt: np.ndarray, window: int) -> np.ndarray:
     return fe
 
 
-def segment_phases(alt, ias, vspd, config: PhaseConfig | None = None) -> np.ndarray:
-    """Phase id (0..5) of every second of one flight. Same answer as PhaseMachine, one row at a time (check G2.6)."""
-    c = config or load_phase_config()
+def _arrays(alt, ias, vspd):
     alt = np.asarray(alt, dtype=np.float64)
     ias = np.asarray(ias, dtype=np.float64)
     vs = np.asarray(vspd, dtype=np.float64)
     if not (alt.ndim == ias.ndim == vs.ndim == 1 and alt.shape == ias.shape == vs.shape):
         raise ValueError("alt, ias, vspd must be 1-D arrays of the same length")
+    return alt, ias, vs
+
+
+def _segment_rev3(alt, ias, vs, c: PhaseConfig):
+    """Revision 3, a whole flight: (phase of every second, reference elevation used for h in every second). A loop over the seconds, because the reference
+    depends on the phase. It does not call PhaseMachine: the carried values, V and the window are computed first, the loop holds the counters (check G2.6)."""
+    n = alt.shape[0]
+    out = np.zeros(n, dtype=np.int8)
+    ref_out = np.full(n, np.nan)
+    if n == 0:
+        return out, ref_out
+    alt_l = _ffill1d(alt).tolist()
+    ias_l = _ffill1d(ias).tolist()
+    v_l = _smooth_vspd(_ffill1d(vs), c.trend_s).tolist()
+    fe_l = _field_elevation(alt, c.field_window_s).tolist()
+    win, ias_max, conf, gconf = c.field_window_s, c.ias_taxi_max_kt, c.confirm_s, c.ground_confirm_s
+    run, run_air = [0] * N_PHASES, [0] * N_PHASES
+    active, landed, ref = TAXI, False, float("nan")
+    for t in range(n):
+        if t < win:
+            ref = fe_l[t]
+        ref_out[t] = ref
+        i = ias_l[t]
+        cond = _conditions_scalar(alt_l[t] - ref, i, v_l[t], c)
+        for p in range(N_PHASES):
+            run[p] = run[p] + 1 if cond[p] else 0
+        fast = i >= ias_max
+        for p in FLIGHT_PHASES:
+            run_air[p] = run_air[p] + 1 if (cond[p] and fast) else 0
+        for p in range(N_PHASES):
+            if p == active or active not in PERMIT_REV2[p]:
+                continue
+            need, seen = conf, run[p]
+            if p == TAXI and active not in FAST_EXIT:
+                need = gconf
+            elif p in FLIGHT_PHASES and active == TAXI:
+                seen = run_air[p]
+            if seen >= need:
+                landed = p == TAXI and active in LANDING_PHASES
+                active = p
+                break
+        out[t] = active
+        if t >= win and active == TAXI and landed and run[TAXI] >= gconf:
+            ref = alt_l[t]
+    return out, ref_out
+
+
+def segment_phases_with_reference(alt, ias, vspd, config: PhaseConfig | None = None):
+    """(phase of every second, reference elevation of every second). The reference is the field elevation that h = AltMSL - reference uses in that second.
+    For revisions 1 and 2 it is the field of the first FIELD_WINDOW_S seconds. For revision 3 it moves after a landing."""
+    c = config or load_phase_config()
+    alt, ias, vs = _arrays(alt, ias, vspd)
+    if c.logic_rev == 3:
+        return _segment_rev3(alt, ias, vs, c)
+    return segment_phases(alt, ias, vs, c), _field_elevation(alt, c.field_window_s) if alt.shape[0] else np.empty(0)
+
+
+def segment_phases(alt, ias, vspd, config: PhaseConfig | None = None) -> np.ndarray:
+    """Phase id (0..5) of every second of one flight. Same answer as PhaseMachine, one row at a time (check G2.6)."""
+    c = config or load_phase_config()
+    alt, ias, vs = _arrays(alt, ias, vspd)
     n = alt.shape[0]
     out = np.zeros(n, dtype=np.int8)
     if n == 0:
         return out
+    if c.logic_rev == 3:
+        return _segment_rev3(alt, ias, vs, c)[0]
 
     fe = _field_elevation(alt, c.field_window_s)
     h = _ffill1d(alt) - fe

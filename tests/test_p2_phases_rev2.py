@@ -76,7 +76,7 @@ def test_default_is_revision_1_and_the_keys_are_checked():
         {**BASE, "LOGIC_REV": 1, "GROUND_CONFIRM_S": 30},  # revision 1 allows no revision 2 key
         {**BASE, "LOGIC_REV": 1, "TREND_S": 30},
         {**BASE, "GROUND_CONFIRM_S": 30, "TREND_S": 30},  # no LOGIC_REV key means revision 1
-        {**BASE, "LOGIC_REV": 3, "GROUND_CONFIRM_S": 30, "TREND_S": 30},
+        {**BASE, "LOGIC_REV": 4, "GROUND_CONFIRM_S": 30, "TREND_S": 30},  # revision 3 exists since DEC-23
         {**BASE, "LOGIC_REV": 2, "TREND_S": 30},  # revision 2 needs both
         {**BASE, "LOGIC_REV": 2, "GROUND_CONFIRM_S": 30},
         {**BASE, "LOGIC_REV": 2, "GROUND_CONFIRM_S": 14, "TREND_S": 30},  # below CONFIRM_S
