@@ -202,15 +202,38 @@ def write_guarded(path, rec, force):
 
 
 def read_dataset_stats_csv(path):
-    """The rows of 2days/stats.csv as a list of float arrays, or None."""
+    """The numeric columns of 2days/stats.csv as a float64 array (rows x columns), or None.
+
+    For information only: nothing is taken from this file, so it must never stop a run. A cell that is not a number
+    becomes NaN, a column with no number is left out, and a file that cannot be read gives None.
+    """
     p = Path(path)
     if not p.is_file():
         return None
-    import pandas as pd
+    try:
+        import pandas as pd
 
-    df = pd.read_csv(p)
-    cols = [c for c in df.columns if c != "i"]
-    return df[cols].to_numpy(dtype=np.float64)
+        df = pd.read_csv(p)
+        num = df.apply(pd.to_numeric, errors="coerce")
+        keep = [c for c in df.columns if c != "i" and num[c].notna().any()]
+        if not keep:
+            return None
+        return num[keep].to_numpy(dtype=np.float64)
+    except Exception:  # any reading problem: this file is only shown, never used
+        return None
+
+
+def peek_dataset_stats_csv(path, n_lines=3, width=160):
+    """The first lines of the file as text (each cut to `width` characters), or None. Shows what the file really is."""
+    p = Path(path)
+    if not p.is_file():
+        return None
+    try:
+        with open(p, "r", encoding="utf-8", errors="replace") as f:
+            lines = [f.readline().rstrip("\r\n") for _ in range(n_lines)]
+    except OSError:
+        return None
+    return "\n".join("   " + (ln if len(ln) <= width else ln[:width] + " ...") for ln in lines if ln)
 
 
 def run(
@@ -302,6 +325,9 @@ def main():
         print(f"STOP: {e}", file=sys.stderr)
         sys.exit(2)
     say("\n".join(report(recs, status, store, csv_rows)))
+    peek = peek_dataset_stats_csv(ng.STATS_CSV)
+    if peek:
+        say("\nfirst lines of data/raw/ngafid/2days/stats.csv (as they are in the file):\n" + peek)
 
 
 if __name__ == "__main__":

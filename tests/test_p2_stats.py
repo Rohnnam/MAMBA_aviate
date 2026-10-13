@@ -300,6 +300,44 @@ def test_dataset_stats_csv_is_read_for_information(tmp_path):
     assert ms.read_dataset_stats_csv(tmp_path / "none.csv") is None
 
 
+def test_dataset_stats_csv_with_text_cells_never_raises(tmp_path):
+    """The real file stopped the first run: "could not convert string to float: 'c_9'". It is only shown, never used."""
+    p = tmp_path / "stats.csv"
+    p.write_text("i,c0,c1,c2\n0,1.5,c_9,3.5\n1,0.1,c_10,0.3\n")
+    a = ms.read_dataset_stats_csv(p)
+    assert a.shape == (2, 2) and a[0, 0] == 1.5 and a[1, 1] == 0.3  # the text column is left out
+    p.write_text("i,c0,c1\n0,1.5,c_9\n1,x,0.2\n")  # text cells in columns that have numbers
+    a = ms.read_dataset_stats_csv(p)
+    assert a.shape == (2, 2) and np.isnan(a[1, 0]) and np.isnan(a[0, 1]) and a[0, 0] == 1.5 and a[1, 1] == 0.2
+    p.write_text("name,kind\nc_9,c_10\n")  # no number anywhere
+    assert ms.read_dataset_stats_csv(p) is None
+    p.write_text("")  # empty file
+    assert ms.read_dataset_stats_csv(p) is None
+    p.write_bytes(b"\xff\xfe\x00\x01\x80 not a csv \x00")
+    assert ms.read_dataset_stats_csv(p) is None or ms.read_dataset_stats_csv(p).ndim == 2  # never raises
+
+
+def test_run_completes_when_the_shipped_stats_csv_has_text_cells(built, tmp_path):
+    p = tmp_path / "stats.csv"
+    p.write_text("i,c0,c1\n0,1.5,c_9\n1,0.1,0.2\n")
+    recs, status, store, rows = run_stats(built, stats_csv=p)
+    assert set(status.values()) == {"written"} and len(status) == 9
+    assert rows.shape == (2, 2) and np.isnan(rows[0, 1])
+    assert all((built.root / "data/stats" / n).is_file() for n in recs)
+    lines = ms.report(recs, status, store, rows)  # the report prints it without failing
+    assert any("stats.csv" in ln for ln in lines)
+
+
+def test_peek_shows_the_first_lines_as_they_are(tmp_path):
+    p = tmp_path / "stats.csv"
+    p.write_text(",a,b\n0,1,c_9\n1,2,3\n2,4,5\n3,6,7\n")
+    txt = ms.peek_dataset_stats_csv(p)
+    assert txt.splitlines() == ["   ,a,b", "   0,1,c_9", "   1,2,3"]  # 3 lines, nothing more
+    p.write_text("x" * 500 + "\n")
+    assert ms.peek_dataset_stats_csv(p, width=40).strip() == "x" * 40 + " ..."
+    assert ms.peek_dataset_stats_csv(tmp_path / "none.csv") is None
+
+
 def test_report_lines_are_made(built):
     recs, status, store, _ = run_stats(built)
     lines = ms.report(recs, status, store, None)
