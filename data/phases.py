@@ -39,6 +39,18 @@ Choices that Table P2-A does not state. Each one is the simplest reading:
      counter is already at CONFIRM_S or more, the change happens at once, in the second after the active phase changed.
   5. Touch-and-go. TAKEOFF can follow TAXI only (Table P2-A). After a touch-and-go the roll is labelled
      APPROACH_LANDING until CLIMB is confirmed.
+
+Logic revision 2 (LOGIC_REV 2 in configs/phases.yaml). Without the key the machine is revision 1, exactly as above.
+Revision 2 changes three things. Each one answers a defect that the review of 20 flights showed (docs/decisions.md):
+  a. Ground. The aircraft is on the ground when it is slow and does not climb or descend: IAS < IAS_TAXI_MAX_KT and |V| <= VSPD_LEVEL_FPM.
+     Height is not used. (Height is measured from the field of the first 60 s. After a landing at another field it is wrong.)
+     TAXI may follow any phase. From a phase other than TAKEOFF and APPROACH_LANDING it needs GROUND_CONFIRM_S seconds, not CONFIRM_S.
+  b. Exit from TAXI. A flight phase (CLIMB, CRUISE, DESCENT, APPROACH_LANDING) may follow TAXI when its condition and IAS >= IAS_TAXI_MAX_KT
+     have been true for CONFIRM_S seconds. A TAXI label in the air, caused by a dropout of IAS, cannot trap the rest of the flight.
+  c. Vertical speed. V is the exponential average of VSpd with the time constant TREND_S seconds: V = V + (VSpd - V) / TREND_S, starting
+     with the first non-missing VSpd. TREND_S 1 gives V = VSpd. V replaces VSpd in every condition. A gentle glide that stays under
+     VSPD_LEVEL_FPM in each second, but not on average, is then a descent.
+  All three changes keep the machine causal. The state is a few numbers (V and the run counters), so its size does not depend on the flight length.
 """
 from __future__ import annotations
 
@@ -66,6 +78,18 @@ PERMIT = {
     APPROACH_LANDING: frozenset({CLIMB, CRUISE, DESCENT}),
 }
 
+# Logic revision 2: TAXI may follow any phase. A flight phase may follow TAXI (with IAS >= IAS_TAXI_MAX_KT, see the header).
+PERMIT_REV2 = {
+    TAXI: frozenset({TAKEOFF, CLIMB, CRUISE, DESCENT, APPROACH_LANDING}),
+    TAKEOFF: frozenset({TAXI}),
+    CLIMB: frozenset({TAXI, TAKEOFF, CLIMB, CRUISE, DESCENT, APPROACH_LANDING}),
+    CRUISE: frozenset({TAXI, CLIMB, DESCENT}),
+    DESCENT: frozenset({TAXI, CLIMB, CRUISE}),
+    APPROACH_LANDING: frozenset({TAXI, CLIMB, CRUISE, DESCENT}),
+}
+FLIGHT_PHASES = (CLIMB, CRUISE, DESCENT, APPROACH_LANDING)  # the phases that need IAS >= IAS_TAXI_MAX_KT when they follow TAXI (revision 2)
+FAST_EXIT = frozenset({TAKEOFF, APPROACH_LANDING})  # TAXI after these needs CONFIRM_S, after any other phase GROUND_CONFIRM_S (revision 2)
+
 THRESHOLD_KEYS = (
     "FIELD_WINDOW_S",
     "IAS_TAXI_MAX_KT",
@@ -75,6 +99,7 @@ THRESHOLD_KEYS = (
     "VSPD_LEVEL_FPM",
     "CONFIRM_S",
 )
+OPTIONAL_KEYS = ("LOGIC_REV", "GROUND_CONFIRM_S", "TREND_S")  # LOGIC_REV 2 needs the other two. LOGIC_REV 1 (or no key) allows none of them.
 COLUMNS = ("AltMSL", "IAS", "VSpd")  # the only columns the machine reads
 
 
@@ -87,19 +112,42 @@ class PhaseConfig:
     h_cruise_min_ft: float
     vspd_level_fpm: float
     confirm_s: int
+    logic_rev: int = 1
+    ground_confirm_s: int = 0  # revision 2 only
+    trend_s: int = 1  # revision 2 only
 
     @classmethod
     def from_thresholds(cls, d: dict) -> "PhaseConfig":
         missing = [k for k in THRESHOLD_KEYS if k not in d]
-        extra = [k for k in d if k not in THRESHOLD_KEYS]
+        extra = [k for k in d if k not in THRESHOLD_KEYS and k not in OPTIONAL_KEYS]
         if missing or extra:
             raise ValueError(f"phase thresholds: missing {missing}, unknown {extra}")
-        for k in THRESHOLD_KEYS:
+        for k in (*THRESHOLD_KEYS, *[k for k in OPTIONAL_KEYS if k in d]):
             v = d[k]
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not np.isfinite(v):
                 raise ValueError(f"phase threshold {k} is not a finite number: {v!r}")
         if d["FIELD_WINDOW_S"] < 1 or d["CONFIRM_S"] < 1:
             raise ValueError("FIELD_WINDOW_S and CONFIRM_S must be at least 1")
+        rev = d.get("LOGIC_REV", 1)
+        if rev not in (1, 2):
+            raise ValueError(f"LOGIC_REV must be 1 or 2, not {rev!r}")
+        ground_confirm_s, trend_s = 0, 1
+        if rev == 1:
+            stray = [k for k in ("GROUND_CONFIRM_S", "TREND_S") if k in d]
+            if stray:
+                raise ValueError(f"{stray} are used only with LOGIC_REV 2")
+        else:
+            absent = [k for k in ("GROUND_CONFIRM_S", "TREND_S") if k not in d]
+            if absent:
+                raise ValueError(f"LOGIC_REV 2 needs {absent}")
+            for k in ("GROUND_CONFIRM_S", "TREND_S"):
+                if d[k] != int(d[k]):
+                    raise ValueError(f"{k} must be a whole number of seconds: {d[k]!r}")
+            ground_confirm_s, trend_s = int(d["GROUND_CONFIRM_S"]), int(d["TREND_S"])
+            if trend_s < 1:
+                raise ValueError("TREND_S must be at least 1")
+            if ground_confirm_s < int(d["CONFIRM_S"]):
+                raise ValueError("GROUND_CONFIRM_S must not be smaller than CONFIRM_S")
         return cls(
             field_window_s=int(d["FIELD_WINDOW_S"]),
             ias_taxi_max_kt=float(d["IAS_TAXI_MAX_KT"]),
@@ -108,6 +156,9 @@ class PhaseConfig:
             h_cruise_min_ft=float(d["H_CRUISE_MIN_FT"]),
             vspd_level_fpm=float(d["VSPD_LEVEL_FPM"]),
             confirm_s=int(d["CONFIRM_S"]),
+            logic_rev=int(rev),
+            ground_confirm_s=ground_confirm_s,
+            trend_s=trend_s,
         )
 
 
@@ -122,9 +173,11 @@ def _f(x) -> float:
 
 # ----------------------------------------------------------------------------- one row at a time
 def _conditions_scalar(h, ias, vs, c: PhaseConfig):
-    """The six conditions for one second. A comparison with NaN is false, so a missing value gives false."""
+    """The six conditions for one second. A comparison with NaN is false, so a missing value gives false.
+    vs is VSpd (revision 1) or V (revision 2)."""
+    taxi = (ias < c.ias_taxi_max_kt) and (abs(vs) <= c.vspd_level_fpm) if c.logic_rev == 2 else (ias < c.ias_taxi_max_kt) and (h < c.h_taxi_max_ft)
     return (
-        (ias < c.ias_taxi_max_kt) and (h < c.h_taxi_max_ft),
+        taxi,
         (ias >= c.ias_taxi_max_kt) and (h < c.h_takeoff_max_ft),
         (vs > c.vspd_level_fpm) and (h >= c.h_takeoff_max_ft),
         (abs(vs) <= c.vspd_level_fpm) and (h >= c.h_cruise_min_ft),
@@ -144,12 +197,15 @@ class PhaseMachine:
         self.t = 0  # number of rows seen
         self.active = TAXI
         self.run = [0] * N_PHASES  # consecutive seconds each condition has been true
+        self.run_air = [0] * N_PHASES  # revision 2: consecutive seconds each condition and IAS >= IAS_TAXI_MAX_KT have been true
         self.last = [float("nan")] * 3  # last non-missing AltMSL, IAS, VSpd
+        self.v = float("nan")  # revision 2: the average V of VSpd
         self.window: list[float] = []  # non-missing AltMSL values of the first FIELD_WINDOW_S seconds
         self.field_elev = float("nan")
 
     def step(self, alt, ias, vspd) -> int:
         c = self.cfg
+        rev2 = c.logic_rev == 2
         alt, ias, vspd = _f(alt), _f(ias), _f(vspd)
         # carry the last non-missing value (a missing value is NaN)
         for i, v in enumerate((alt, ias, vspd)):
@@ -159,11 +215,29 @@ class PhaseMachine:
             self.window.append(alt)
             self.field_elev = float(np.median(np.asarray(self.window, dtype=np.float64)))
         h = self.last[0] - self.field_elev
-        cond = _conditions_scalar(h, self.last[1], self.last[2], c)
+        vs = self.last[2]
+        if rev2:
+            if vs == vs:  # the first non-missing VSpd starts the average, the next ones move it
+                self.v = vs if (self.v != self.v or c.trend_s == 1) else self.v + (vs - self.v) / c.trend_s
+            vs = self.v
+        cond = _conditions_scalar(h, self.last[1], vs, c)
         for p in range(N_PHASES):
             self.run[p] = self.run[p] + 1 if cond[p] else 0
+        if rev2:
+            fast = self.last[1] >= c.ias_taxi_max_kt  # False when IAS is missing
+            for p in FLIGHT_PHASES:
+                self.run_air[p] = self.run_air[p] + 1 if (cond[p] and fast) else 0
+        permit = PERMIT_REV2 if rev2 else PERMIT
         for p in range(N_PHASES):  # Table P2-A order. The first confirmed phase that permits the active phase wins.
-            if p != self.active and self.run[p] >= c.confirm_s and self.active in PERMIT[p]:
+            if p == self.active or self.active not in permit[p]:
+                continue
+            need, seen = c.confirm_s, self.run[p]
+            if rev2:
+                if p == TAXI and self.active not in FAST_EXIT:
+                    need = c.ground_confirm_s
+                elif p in FLIGHT_PHASES and self.active == TAXI:
+                    seen = self.run_air[p]
+            if seen >= need:
                 self.active = p
                 break
         self.t += 1
@@ -175,7 +249,9 @@ class PhaseMachine:
             "t": self.t,
             "active": self.active,
             "run": list(self.run),
+            "run_air": list(self.run_air),
             "last": list(self.last),
+            "v": self.v,
             "window": list(self.window),
             "field_elev": self.field_elev,
         }
@@ -184,7 +260,9 @@ class PhaseMachine:
         self.t = int(s["t"])
         self.active = int(s["active"])
         self.run = [int(x) for x in s["run"]]
+        self.run_air = [int(x) for x in s.get("run_air", [0] * N_PHASES)]
         self.last = [float(x) for x in s["last"]]
+        self.v = float(s.get("v", float("nan")))
         self.window = [float(x) for x in s["window"]]
         self.field_elev = float(s["field_elev"])
 
@@ -193,8 +271,9 @@ class PhaseMachine:
 def _conditions_vector(h, ias, vs, c: PhaseConfig):
     """The six conditions for every second. The same rules as _conditions_scalar."""
     with np.errstate(invalid="ignore"):
+        taxi = (ias < c.ias_taxi_max_kt) & (np.abs(vs) <= c.vspd_level_fpm) if c.logic_rev == 2 else (ias < c.ias_taxi_max_kt) & (h < c.h_taxi_max_ft)
         return (
-            (ias < c.ias_taxi_max_kt) & (h < c.h_taxi_max_ft),
+            taxi,
             (ias >= c.ias_taxi_max_kt) & (h < c.h_takeoff_max_ft),
             (vs > c.vspd_level_fpm) & (h >= c.h_takeoff_max_ft),
             (np.abs(vs) <= c.vspd_level_fpm) & (h >= c.h_cruise_min_ft),
@@ -212,6 +291,21 @@ def _ffill1d(a: np.ndarray) -> np.ndarray:
     idx = np.maximum.accumulate(idx)
     out = a[np.clip(idx, 0, None)]
     out[idx < 0] = np.nan
+    return out
+
+
+def _smooth_vspd(vs_f: np.ndarray, tau: int) -> np.ndarray:
+    """Revision 2: V = V + (VSpd - V) / tau, from the first non-missing value on. vs_f is forward-filled. Plain Python floats, one row at a time,
+    so that the numbers are the same as in PhaseMachine.step (check G2.6 is an exact comparison)."""
+    if tau == 1:
+        return vs_f.copy()
+    out = np.full(vs_f.shape[0], np.nan)
+    v = float("nan")
+    for t in range(vs_f.shape[0]):
+        x = float(vs_f[t])
+        if x == x:
+            v = x if v != v else v + (x - v) / tau
+        out[t] = v
     return out
 
 
@@ -254,18 +348,33 @@ def segment_phases(alt, ias, vspd, config: PhaseConfig | None = None) -> np.ndar
     fe = _field_elevation(alt, c.field_window_s)
     h = _ffill1d(alt) - fe
     ias_f, vs_f = _ffill1d(ias), _ffill1d(vs)
+    rev2 = c.logic_rev == 2
+    if rev2:
+        vs_f = _smooth_vspd(vs_f, c.trend_s)
     cond = _conditions_vector(h, ias_f, vs_f, c)
     confirmed = [np.flatnonzero(_run_length(b) >= c.confirm_s) for b in cond]
+    permit = PERMIT_REV2 if rev2 else PERMIT
+    if rev2:
+        taxi_slow = np.flatnonzero(_run_length(cond[TAXI]) >= c.ground_confirm_s)  # TAXI after a phase that is not in FAST_EXIT
+        with np.errstate(invalid="ignore"):
+            fast = ias_f >= c.ias_taxi_max_kt  # False where IAS is missing
+        air = {p: np.flatnonzero(_run_length(cond[p] & fast) >= c.confirm_s) for p in FLIGHT_PHASES}  # a phase that follows TAXI
 
     active, start = TAXI, 0
     while start < n:
         best_t, best_p = n, -1
         for p in range(N_PHASES):
-            if p == active or active not in PERMIT[p]:
+            if p == active or active not in permit[p]:
                 continue
-            k = np.searchsorted(confirmed[p], start)
-            if k < confirmed[p].size and confirmed[p][k] < best_t:
-                best_t, best_p = int(confirmed[p][k]), p
+            arr = confirmed[p]
+            if rev2:
+                if p == TAXI and active not in FAST_EXIT:
+                    arr = taxi_slow
+                elif p in FLIGHT_PHASES and active == TAXI:
+                    arr = air[p]
+            k = np.searchsorted(arr, start)
+            if k < arr.size and arr[k] < best_t:
+                best_t, best_p = int(arr[k]), p
         if best_p < 0:
             out[start:] = active
             break
