@@ -115,3 +115,20 @@ Inputs: The PLAN does not give the names of the batch fields, the padding values
 Result: A batch holds `x`, `miss`, `phase`, `length`, `length_mask`, `y_binary` (before_after), `y_class` (target_class), `master_index`, and `fold`. Padded steps are 0 in `x`, False in `miss`, and phase id 0 in `phase`. Only `length_mask` tells a padded step from a real one, because id 0 (TAXI) is a real phase. `channel_groups` and `split_channels` give the operational, monitoring, and mixed channels of P3.5 with their masks. `fold_datasets` stops if the statistics file of a fold does not list exactly the TRAIN flights of that fold. There is no length bucketing.
 Notes: Phases are computed when a flight is loaded, from the raw AltMSL, IAS, and VSpd of the flight. [p2-decisions-v1]
 Script: `data/datasets.py`.
+
+## DEC-16
+Phase/task: P2 housekeeping, disk space
+Rule: DEC-06 says the unpacked N-CMAPSS files in `incoming/ncmapss_unpack/` are deleted only after a separate decision by the user. The user's own rule: nothing is deleted without an explicit command and a typed confirmation.
+Inputs: Date: 2026-10-13 (the last change of `~/fleetstate_disk_cleanup.log`). Free space before: 32.8 GB. DS02 was unpacked to `data/raw/ncmapss/` (2.3 GB), and its sha256 matched `data/raw/ncmapss.sha256` before the deletion. The user typed the confirmation for each of four items: `incoming/ncmapss_unpack/` (15.8 GB), the apt cache (about 539 MB), the systemd journal (about 680 MB listed; 358.5 MB freed), and the npm cache (about 378 MB).
+Result: Those four were deleted. Free space after: 49.6 GB. Kept: both NGAFID archives, the N-CMAPSS zip parts and their state files, the checksum files, the pip cache, and the conda cache.
+Notes: Only DS02 was ever unpacked from the N-CMAPSS zip, so the deleted folder held nothing that cannot be made again from the zip. The URL and the sha256 of the zip are in DEC-06.
+Script: `fleetstate_disk_tools/disk_cleanup.py` (outside the repository; commit: not recorded). Log: `~/fleetstate_disk_cleanup.log`.
+
+
+## DEC-17
+Phase/task: P2.14, who does the review
+Rule: PLAN lists P2.14 (the review of 20 phase plots) as a User task. G2.5 needs 18 of 20 PASS (PHASE_REVIEW_PASS_MIN). FB2.1 allows 2 rounds (PHASE_REVIEW_ROUNDS_MAX).
+Inputs: The user, 2026-10-13: "no. i would prefer this whole process to be done by you only. ill do final review on only the ALTMSL." This came after the user chose "Keep rules, review now": no change to PLAN.md, Table P2-A, or D6, and no rule change in P2.
+Result: Claude writes PASS or FAIL for each of the 20 plots in each round, runs the count (`make_phase_plots.py --count --write`), applies FB2.1 if G2.5 fails, and locks P2. At the end the user looks at the AltMSL trace of the flights with the phase bands and gives a last yes or no. The review.md of each round names Claude as the reviewer.
+Notes: (1) Claude wrote the phase code. A review by someone else would be a stronger check, so G2.5 counted by Claude is weaker than G2.5 counted by the user. (2) The AltMSL trace cannot check the labels that depend on IAS (TAXI and TAKEOFF use IAS and h; Table P2-A). (3) Only values in `configs/phases.yaml` can change in FB2.1. The rules and the other values do not.
+Script: none.
