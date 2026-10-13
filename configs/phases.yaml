@@ -10,14 +10,14 @@
 #   The 20 review plots (P2.12) are the check: a wrong unit shows as phase bands that do not fit the traces.
 
 schema: phases/1
-round: 1
-source: PLAN 4.4
+round: 2
+source: DEC-19
 
 thresholds:
   FIELD_WINDOW_S: 60      # field elevation = median AltMSL over the first FIELD_WINDOW_S seconds (D6)
   IAS_TAXI_MAX_KT: 40
   H_TAXI_MAX_FT: 100
   H_TAKEOFF_MAX_FT: 300
-  H_CRUISE_MIN_FT: 1000
+  H_CRUISE_MIN_FT: 700
   VSPD_LEVEL_FPM: 300
-  CONFIRM_S: 10           # one row = one second (1 Hz). Counted in rows.
+  CONFIRM_S: 15           # one row = one second (1 Hz). Counted in rows.
