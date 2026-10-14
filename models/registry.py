@@ -12,6 +12,7 @@ P4 and later phases add their names here. The registry never changes a name that
 """
 from __future__ import annotations
 
+import importlib
 from pathlib import Path
 
 import yaml
@@ -81,3 +82,21 @@ def _build_inception(group_sizes, backend):
     from models.inception_baseline import InceptionTimeBaseline
 
     return InceptionTimeBaseline(group_sizes)
+
+
+# Model modules of later phases. PLAN P4A.4: P4 registers its model here, but this file is locked at lock-P3.
+# So the registry loads these modules by name, if they exist. A module registers itself with
+# `from models.registry import register`. A missing module is skipped. An error inside a module is raised.
+_AUTOLOAD = ("models.fleetstate",)
+
+
+def _autoload():
+    for name in _AUTOLOAD:
+        try:
+            importlib.import_module(name)
+        except ModuleNotFoundError as e:
+            if e.name != name:
+                raise
+
+
+_autoload()
