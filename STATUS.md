@@ -6,8 +6,8 @@ Time box (days): 6    Days used: 0
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
-| P3.1 | TODO | | |
-| P3.2 | TODO | | |
+| P3.1 | DONE | 11c1343 | A0 in models/vanilla.py |
+| P3.2 | DONE | 0cecf59 | registry; DEC-25 |
 | P3.3 | TODO | | |
 | P3.4 | TODO | | |
 | P3.5 | TODO | | |
