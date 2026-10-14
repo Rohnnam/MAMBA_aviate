@@ -73,3 +73,11 @@ def _build_a0(group_sizes, backend):
         group_sizes, d_model=a0["d_model"], n_blocks=a0["blocks"], d_state=arch["D_STATE"], d_conv=arch["D_CONV"],
         expand=arch["EXPAND"], backend=backend,
     )
+
+
+@register("InceptionTime")
+def _build_inception(group_sizes, backend):
+    """P3.9. tsai InceptionTime with its default values, binary head only. `backend` has no meaning here."""
+    from models.inception_baseline import InceptionTimeBaseline
+
+    return InceptionTimeBaseline(group_sizes)
