@@ -15,13 +15,13 @@ Time box (days): 6    Days used: 0
 | P3.7 | DONE | 84a7d19 | batch size 16; docs/results/P3_7_batch_size.json |
 | P3.8 | DONE | 8964c5d | DEC-26 |
 | P3.9 | DONE | 4053281 | models/inception_baseline.py; DEC-27 |
-| P3.10 | TODO | | |
+| P3.10 | IN_PROGRESS | 19e2194 | launcher installed (scripts/run_p3a.sh); runs not done; DEC-28 |
 | P3.11 | TODO | | |
 
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
 |---|---|---|---|---|
-| G3.1 | GATE | not run | 0 | |
+| G3.1 | GATE | PASS (train accuracy 1.0000, 64 flights, 300 steps) | 0 | G3_1_overfit_A0 |
 | G3.2 | GATE | PASS (tests/test_p3_metrics.py) | 0 | |
 | G3.3 | GATE | PASS (tests/test_p3_train.py) | 0 | |
 | G3.4 | GATE | PASS (python -m train.checks, 8 real folds; bookkeeping only. See DEC-25) | 0 | |
@@ -34,7 +34,7 @@ Time box (days): 6    Days used: 0
 - none
 
 ## Blockers
-- InceptionTime ran out of memory at batch size 16 on the longest DEV flight (DEC-27). A decision is needed before P3.10.
+- none
 
 ## Backlog lines added this session
 - 0
