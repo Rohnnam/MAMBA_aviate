@@ -12,9 +12,9 @@ Time box (days): 6    Days used: 0
 | P3.4 | DONE | 6d82b66 | train/losses.py |
 | P3.5 | DONE | 19b5009 | train/inputs.py |
 | P3.6 | DONE | ff5781a | train/metrics.py |
-| P3.7 | TODO | | |
-| P3.8 | TODO | | |
-| P3.9 | TODO | | |
+| P3.7 | DONE | 84a7d19 | batch size 16; docs/results/P3_7_batch_size.json |
+| P3.8 | DONE | 8964c5d | DEC-26 |
+| P3.9 | DONE | 4053281 | models/inception_baseline.py; DEC-27 |
 | P3.10 | TODO | | |
 | P3.11 | TODO | | |
 
@@ -34,7 +34,7 @@ Time box (days): 6    Days used: 0
 - none
 
 ## Blockers
-- none
+- InceptionTime ran out of memory at batch size 16 on the longest DEV flight (DEC-27). A decision is needed before P3.10.
 
 ## Backlog lines added this session
 - 0
