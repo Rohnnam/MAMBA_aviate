@@ -227,3 +227,12 @@ Decision: The batch size of A0 in all NGAFID runs is 16 (DEC-26). The batch size
 Result: InceptionTime: batch size 8: ran, peak 4271 MB allocated, 0.29 s per step.
 Notes: (1) The two models have a different batch size, so the number of optimizer steps per epoch differs. The recipe (learning rate, schedule, epochs, early stopping) is the same. Nothing else is tuned. (2) Table B1 compares AUROC of the two models with this difference in batch size. This is stated in docs/results/B1.md. (3) The test is the worst case: every flight in the batch has the longest length.
 Script: `python -m train.batch_size_search --model InceptionTime --candidates 8,4 --out docs/results/P3_9_inception_batch_size.json`.
+
+## DEC-29
+Phase/task: P3.2, the model registry and the lock of P3
+Rule: PLAN 5.2: models/registry.py is locked at lock-P3. PLAN P4A.4 says P4 registers its model (FleetState, F*) in the registry.
+Inputs: Both are in PLAN. Without a change, P4 would have to unlock a file that P3 locks.
+Decision: models/registry.py ends with a loop that imports the module `models.fleetstate` if it exists (`_AUTOLOAD`). A model module registers itself with `from models.registry import register`. A missing module is skipped. An error inside the module is raised. P4 adds models/fleetstate.py and does not edit the registry. No value and no rule of PLAN changes.
+Result: tests/test_p3_p4prep.py (the module is loaded when it exists, skipped when it does not, and an error inside it is raised).
+Notes: (1) The only effect of the change on P3 is the import of a module that does not exist yet. (2) The registry holds only the builders of A0 and InceptionTime until P4.
+Script: none.
