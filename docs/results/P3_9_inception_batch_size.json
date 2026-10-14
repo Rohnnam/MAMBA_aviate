@@ -1,0 +1,31 @@
+{
+  "task": "P3.7",
+  "model": "InceptionTime",
+  "proxy": null,
+  "candidates": [
+    8,
+    4
+  ],
+  "steps_per_trial": 3,
+  "longest_dev_flight": {
+    "master_index": 7681,
+    "header_length": 20679,
+    "cache_length": 20679
+  },
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "gpu_total_mb": 7807.5625,
+  "precision": "bf16 autocast",
+  "trials": [
+    {
+      "batch_size": 8,
+      "ok": true,
+      "peak_alloc_mb": 4271.0654296875,
+      "peak_reserved_mb": 4446.0,
+      "seconds_per_step": 0.29389846324920654,
+      "error": null
+    }
+  ],
+  "chosen": 8,
+  "fb3_1_needed": false
+}
