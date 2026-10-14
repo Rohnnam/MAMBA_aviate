@@ -1,0 +1,57 @@
+{
+ "schema": "ngafid_loader_throughput/1",
+ "n_flights": 300,
+ "batch_size": 8,
+ "repeats": 3,
+ "by_workers": {
+  "0": {
+   "flights_per_s": [
+    281.56457335616926,
+    350.63134586635175,
+    373.05648668865416
+   ],
+   "median": 350.63134586635175
+  },
+  "2": {
+   "flights_per_s": [
+    410.14864534745,
+    449.473444332066,
+    501.4192337130788
+   ],
+   "median": 449.473444332066
+  },
+  "4": {
+   "flights_per_s": [
+    701.8166678847806,
+    716.1415712963432,
+    723.0706543139268
+   ],
+   "median": 716.1415712963432
+  }
+ },
+ "headline_flights_per_s": 350.63134586635175,
+ "headline_definition": "num_workers 0, median of the repeats",
+ "step_split": {
+  "seconds": {
+   "cache_read": 0.1300539329999424,
+   "fill_and_zscore": 0.2713724570000693,
+   "phases": 0.27113075700000877,
+   "total": 0.6725571470000204
+  },
+  "share": {
+   "cache_read": 0.19337231576536712,
+   "fill_and_zscore": 0.4034935294503101,
+   "phases": 0.4031341547843228
+  },
+  "flights": 300,
+  "rows": 1653524,
+  "array_bytes": 152124208
+ },
+ "machine": {
+  "python": "3.11.17",
+  "numpy": "2.4.6",
+  "torch": "2.10.0+cu128",
+  "cpu_count": 16,
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43"
+ }
+}

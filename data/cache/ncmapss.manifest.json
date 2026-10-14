@@ -1,0 +1,265 @@
+{
+ "schema": "ncmapss_cache/1",
+ "subset": "DS02",
+ "h5": {
+  "path": "data/raw/ncmapss/data_set/N-CMAPSS_DS02-006.h5",
+  "bytes": 2450472504,
+  "sha256": "47971a68b239ecb756833218a95d68ded6eb7e63ee84e86671c8b188de1ca765"
+ },
+ "splits": {
+  "path": "data/splits/ncmapss_splits.json",
+  "sha256": "bdb674b25aa1a12fe768d48e736ca0db38d6ddcd1626e1eb36749ee918a0b25f"
+ },
+ "downsample": 10,
+ "downsample_rule": "block mean inside each segment; the last block holds the remaining rows",
+ "names": {
+  "W": [
+   "alt",
+   "Mach",
+   "TRA",
+   "T2"
+  ],
+  "X_s": [
+   "T24",
+   "T30",
+   "T48",
+   "T50",
+   "P15",
+   "P2",
+   "P21",
+   "P24",
+   "Ps30",
+   "P40",
+   "P50",
+   "Nf",
+   "Nc",
+   "Wf"
+  ],
+  "X_v": [
+   "T40",
+   "P30",
+   "P45",
+   "W21",
+   "W22",
+   "W25",
+   "W31",
+   "W32",
+   "W48",
+   "W50",
+   "SmFan",
+   "SmLPC",
+   "SmHPC",
+   "phi"
+  ],
+  "T": [
+   "fan_eff_mod",
+   "fan_flow_mod",
+   "LPC_eff_mod",
+   "LPC_flow_mod",
+   "HPC_eff_mod",
+   "HPC_flow_mod",
+   "HPT_eff_mod",
+   "HPT_flow_mod",
+   "LPT_eff_mod",
+   "LPT_flow_mod"
+  ],
+  "A": [
+   "unit",
+   "cycle",
+   "Fc",
+   "hs"
+  ]
+ },
+ "n_segments": 648,
+ "n_unique_unit_cycle_pairs": 648,
+ "n_raw_rows": 6517190,
+ "n_steps": 652037,
+ "per_split": {
+  "train": {
+   "units": [
+    2,
+    5,
+    18,
+    20
+   ],
+   "n_segments": 301,
+   "n_steps": 354685
+  },
+  "val": {
+   "units": [
+    10,
+    16
+   ],
+   "n_segments": 145,
+   "n_steps": 171873
+  },
+  "eval": {
+   "units": [
+    11,
+    14,
+    15
+   ],
+   "n_segments": 202,
+   "n_steps": 125479
+  }
+ },
+ "checks": {
+  "y_fc_hs_constant_in_every_cycle": true,
+  "all_values_finite": true,
+  "max_abs_theta_deviation_from_cycle_mean": 5.339478859056612e-15,
+  "model_names_disjoint_from_theta_and_x_v": true
+ },
+ "units": {
+  "2": {
+   "split": "train",
+   "n_cycles": 75,
+   "cycle_min": 1,
+   "cycle_max": 75,
+   "fc_values": [
+    3
+   ],
+   "hs_values": [
+    0,
+    1
+   ],
+   "y_min": 0.0,
+   "y_max": 74.0
+  },
+  "5": {
+   "split": "train",
+   "n_cycles": 89,
+   "cycle_min": 1,
+   "cycle_max": 89,
+   "fc_values": [
+    3
+   ],
+   "hs_values": [
+    0,
+    1
+   ],
+   "y_min": 0.0,
+   "y_max": 88.0
+  },
+  "10": {
+   "split": "val",
+   "n_cycles": 82,
+   "cycle_min": 1,
+   "cycle_max": 82,
+   "fc_values": [
+    3
+   ],
+   "hs_values": [
+    0,
+    1
+   ],
+   "y_min": 0.0,
+   "y_max": 81.0
+  },
+  "11": {
+   "split": "eval",
+   "n_cycles": 59,
+   "cycle_min": 1,
+   "cycle_max": 59,
+   "fc_values": [
+    3
+   ],
+   "hs_values": [
+    0,
+    1
+   ],
+   "y_min": 0.0,
+   "y_max": 58.0
+  },
+  "14": {
+   "split": "eval",
+   "n_cycles": 76,
+   "cycle_min": 1,
+   "cycle_max": 76,
+   "fc_values": [
+    1
+   ],
+   "hs_values": [
+    0,
+    1
+   ],
+   "y_min": 0.0,
+   "y_max": 75.0
+  },
+  "15": {
+   "split": "eval",
+   "n_cycles": 67,
+   "cycle_min": 1,
+   "cycle_max": 67,
+   "fc_values": [
+    2
+   ],
+   "hs_values": [
+    0,
+    1
+   ],
+   "y_min": 0.0,
+   "y_max": 66.0
+  },
+  "16": {
+   "split": "val",
+   "n_cycles": 63,
+   "cycle_min": 1,
+   "cycle_max": 63,
+   "fc_values": [
+    3
+   ],
+   "hs_values": [
+    0,
+    1
+   ],
+   "y_min": 0.0,
+   "y_max": 62.0
+  },
+  "18": {
+   "split": "train",
+   "n_cycles": 71,
+   "cycle_min": 1,
+   "cycle_max": 71,
+   "fc_values": [
+    3
+   ],
+   "hs_values": [
+    0,
+    1
+   ],
+   "y_min": 0.0,
+   "y_max": 70.0
+  },
+  "20": {
+   "split": "train",
+   "n_cycles": 66,
+   "cycle_min": 1,
+   "cycle_max": 66,
+   "fc_values": [
+    3
+   ],
+   "hs_values": [
+    0,
+    1
+   ],
+   "y_min": 0.0,
+   "y_max": 65.0
+  }
+ },
+ "files": {
+  "model": {
+   "name": "ds02_model.npz",
+   "bytes": 46986804,
+   "sha256": "f299069f08b50e3427e315292bf8a46b0de39c8aea37bf39eee3c6c111ad63c4"
+  },
+  "analysis": {
+   "name": "ds02_analysis.npz",
+   "bytes": 62666660,
+   "sha256": "99a1cfcb7161344fffdb9f518969b3e87137e2313de23bbccd2069a1f0f5c47e"
+  }
+ },
+ "stats": {
+  "path": "data/stats/ncmapss_train.json",
+  "sha256": "adfe6144c77250c356daa9b138847eb7bb35ac4ee770efb7b99115a216397dc9"
+ }
+}

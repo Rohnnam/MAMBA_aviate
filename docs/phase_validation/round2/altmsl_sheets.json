@@ -1,0 +1,64 @@
+{
+ "schema": "phase_sheet/1",
+ "round": 2,
+ "config_sha256": "f3e9f0f90ffb25c0021b1ea8446f17dec9d39367fbd84705d4a529f42910be0f",
+ "meta_sha256": "6aa7d5d2dba16ada69b7d3caa7dfe7c0ac39d688de7eae9713b77a18c4074ae1",
+ "sheets": [
+  {
+   "file": "altmsl_sheet_1.png",
+   "plots": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "master_index": [
+    30174,
+    12125,
+    11197,
+    30616,
+    17385,
+    20595,
+    19223,
+    32224,
+    21360,
+    21721
+   ],
+   "sha256": "97ae72d129c07429ce538f8c62e3dd575fc8a17970e9163db5d106b490b25d61"
+  },
+  {
+   "file": "altmsl_sheet_2.png",
+   "plots": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "master_index": [
+    7554,
+    26125,
+    21247,
+    3147,
+    18793,
+    4719,
+    27901,
+    17036,
+    23868,
+    3751
+   ],
+   "sha256": "09430050db98e30411b7af05a2cbbea9b5fc053793f445ca7a59ee311efe9b64"
+  }
+ ]
+}
