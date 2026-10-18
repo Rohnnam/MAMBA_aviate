@@ -1,0 +1,67 @@
+{
+  "sub": "B",
+  "model": "A2",
+  "device": "cuda",
+  "backend": "fused",
+  "n_params": 242388,
+  "swa": {
+    "swa_after": [
+      2,
+      4
+    ],
+    "swa_window": 128,
+    "swa_heads": 4
+  },
+  "checks": {
+    "G4B.1": {
+      "pass": true,
+      "tolerance": 0.001,
+      "length": 384,
+      "window": 128,
+      "rel_err_output": 9.257925626116048e-07,
+      "rel_err_attention_branch": 1.3067593727100757e-06,
+      "rel_err_parallel_vs_dense_reference": 0.0
+    },
+    "G4B.2": {
+      "pass": true,
+      "tolerance": 1e-06,
+      "changed_step": 5,
+      "window": 128,
+      "max_diff_at_t_ge_p_plus_W_parallel": 0.0,
+      "max_diff_at_t_ge_p_plus_W_step": 0.0,
+      "control_max_diff_inside_window_parallel": 14.453995704650879,
+      "control_max_diff_inside_window_step": 14.453995704650879
+    },
+    "G4B.3": {
+      "pass": true,
+      "tolerance": 0.001,
+      "n_flights": 5,
+      "max_rel_err": {
+        "h": 4.956223733643128e-07,
+        "R": 2.4892567580536706e-06,
+        "binary_logit": 5.746333954448346e-06,
+        "issue_logits": 1.482279571973777e-06
+      },
+      "lengths": [
+        4899,
+        6037,
+        5928,
+        3531,
+        2426
+      ],
+      "flight_ids": [
+        5638,
+        6140,
+        6792,
+        13620,
+        14296
+      ]
+    }
+  },
+  "records": {
+    "I4B.1": {
+      "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 808.00 MiB. GPU 0 has a total capacity of 7.62 GiB of which 697.56 MiB is free. Including non-PyTorch memory, this process has 6.92 GiB memory in use. Of the allocated memory 6.12 GiB is allocated by PyTorch, and 695.86 MiB is reserved by PyTorch but unallocated"
+    }
+  },
+  "pass": true
+}
