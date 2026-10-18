@@ -1,0 +1,14 @@
+{
+  "check": "G3.1",
+  "rule": "binary training accuracy >= 0.95 on 64 DEV flights in 300 steps",
+  "n_flights": 64,
+  "n_positive": 36,
+  "steps": 300,
+  "batch_size": 16,
+  "train_accuracy": 1.0,
+  "pass": true,
+  "final_train_loss": 0.02768038399517536,
+  "first_train_loss": 3.86517596244812,
+  "seconds": 63.61459016799927,
+  "run_dir": "G3_1_overfit_A0"
+}
