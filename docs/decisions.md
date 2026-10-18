@@ -236,3 +236,11 @@ Decision: models/registry.py ends with a loop that imports the module `models.fl
 Result: tests/test_p3_p4prep.py (the module is loaded when it exists, skipped when it does not, and an error inside it is raised).
 Notes: (1) The only effect of the change on P3 is the import of a module that does not exist yet. (2) The registry holds only the builders of A0 and InceptionTime until P4.
 Script: none.
+
+## DEC-30
+Phase/task: P3.11, compute budget (PLAN 5.7, FB3.2)
+Rule: PLAN 5.7. Projected GPU hours = (mean hours of one NGAFID run) x (planned NGAFID runs in Section 8) + 10 hours for N-CMAPSS. If the projection is more than GPU_BUDGET_HOURS (150), apply the reductions in order.
+Inputs: The 16 runs of Table P3-A (docs/results/B1.md). Mean GPU hours of one run: 0.903. Planned NGAFID runs: 81 (Section 8, up to 81).
+Result: Projection = 0.903 x 81 + 10 = 83.1 GPU hours. This is not more than 150. FB3.2 does not apply. No reduction is made.
+Notes: (1) The mean is over A0 and InceptionTime runs. A0 runs and InceptionTime runs differ in cost, and the F* model of later phases can differ from both. The projection is an estimate. (2) PLAN 5.7 has no step that recalculates the projection later. If a later phase uses much more time than this, the stop rule of 5.6 item 5 (time box plus 50 percent) applies. (3) Leakage gap (R3.2, RANDOM minus DEV, mean AUROC): A0 +0.0100, InceptionTime +0.0132.
+Script: `python scripts/make_b1.py`.
