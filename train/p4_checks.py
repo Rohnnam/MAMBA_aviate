@@ -1,4 +1,4 @@
-"""P4 checks on real data and the real GPU.   python -m train.p4_checks --sub A
+"""P4 checks on real data and the real GPU.   python -m train.p4_checks --sub A     (or --sub B)
 
 Sub-step A (two-stack partition, model "A1") writes docs/results/P4A_checks.json. The checks are:
     G4A.1  The heads get only health-stack tensors (forward hooks, on one real batch of DEV flights).
@@ -7,6 +7,14 @@ Sub-step A (two-stack partition, model "A1") writes docs/results/P4A_checks.json
            final R, and the logits. Parallel mode uses the fused mixer on a GPU. Step mode uses the reference step path.
     G4A.4  The model trains for 100 steps with train/train_ngafid.py and the loss decreases.
            Rule (fixed before the run): mean loss of the last 10 steps < mean loss of the first 10 steps.
+Sub-step B (sliding-window attention, model "A2") writes docs/results/P4B_checks.json. The checks are:
+    G4B.1  SWA parallel output equals step output on random input of length 3W. Relative error <= TOL_REL_EQUIV (fp32).
+           Rule (fixed before the run): both the layer output and the attention branch (output minus input) must be within it.
+           The layer has the weights of the A2 layer (seed 0), with the qkv weights times 4, so that the attention is not flat.
+    G4B.2  Locality: a change to the input at step p does not change the output at any step t >= p + W (difference <= 1e-6).
+           It is tested in parallel mode and in step mode. A control must also pass: the output at steps p ... p + W - 1 does change.
+    G4B.3  The full model A2 (A1 + SWA): parallel output equals step output on the same real DEV flights as G4A.3 (the check of G4A.3).
+    I4B.1  Record, not a gate: 20 training steps of A2 with train_ngafid.fit. Loss finite, peak GPU memory. An error is recorded, not raised.
 Flights are DEV flights only (the TRAIN part of DEV fold 0, numpy default_rng(0), sorted ids). HOLDOUT is never read (R14).
 The check functions below take a model and tensors, so tests can run them on synthetic data.
 """
@@ -75,12 +83,12 @@ def check_g4a2(model, inputs, groups):
             "operational_not_in_config": bool(names_ok), "n_health_channels": len(health_idx), "n_operational_channels": len(op_idx)}
 
 
-def check_g4a3(model, flights, tol, log=None):
+def check_g4a3(model, flights, tol, log=None, label="G4A.3"):
     """flights: list of input dicts with batch size 1. Returns a result with the largest relative error of each kind."""
     worst = {"h": 0.0, "R": 0.0, "binary_logit": 0.0, "issue_logits": 0.0}
     for n, inp in enumerate(flights, 1):
         if log:
-            log(f"G4A.3: flight {n} of {len(flights)}, {int(inp['length_mask'].sum())} steps")
+            log(f"{label}: flight {n} of {len(flights)}, {int(inp['length_mask'].sum())} steps")
         with torch.no_grad():
             h_par, _ = model.encode(inp)
             out_par = model(inp)
@@ -91,6 +99,60 @@ def check_g4a3(model, flights, tol, log=None):
     ok = all(math.isfinite(v) and v <= tol for v in worst.values())
     return {"pass": bool(ok), "tolerance": tol, "n_flights": len(flights), "max_rel_err": worst,
             "lengths": [int(f["length_mask"].sum()) for f in flights]}
+
+
+G4B2_ABS = 1e-6
+
+
+def check_g4b1(swa, tol, seed=0, batch=2):
+    """SWA parallel output equals step output on random input of length 3W."""
+    w, d = swa.window, swa.d_model
+    dev = swa.qkv.weight.device
+    g = torch.Generator().manual_seed(seed)
+    x = torch.randn(batch, 3 * w, d, generator=g).to(dev)
+    with torch.no_grad():
+        par = swa(x)
+        dense = swa.forward_dense(x)
+        st = swa.init_state(batch, dev)
+        ys = []
+        for t in range(3 * w):
+            y, st = swa.step(x[:, t], st)
+            ys.append(y)
+        stp = torch.stack(ys, dim=1)
+    e_out, e_branch = rel_err(stp, par), rel_err(stp - x, par - x)
+    e_dense = rel_err(par, dense)
+    ok = all(math.isfinite(v) and v <= tol for v in (e_out, e_branch, e_dense))
+    return {"pass": bool(ok), "tolerance": tol, "length": 3 * w, "window": w, "rel_err_output": e_out, "rel_err_attention_branch": e_branch,
+            "rel_err_parallel_vs_dense_reference": e_dense}
+
+
+def check_g4b2(swa, tol=G4B2_ABS, p=5, seed=0, batch=2):
+    """Locality. A change at step p does not change the output at any step t >= p + W (parallel mode and step mode)."""
+    w, d = swa.window, swa.d_model
+    dev = swa.qkv.weight.device
+    g = torch.Generator().manual_seed(seed)
+    x = torch.randn(batch, 3 * w, d, generator=g).to(dev)
+    alt = x.clone()
+    alt[:, p] += 10.0
+    with torch.no_grad():
+        par_a, par_b = swa(x), swa(alt)
+        outs = []
+        for inp in (x, alt):
+            st = swa.init_state(batch, dev)
+            ys = []
+            for t in range(3 * w):
+                y, st = swa.step(inp[:, t], st)
+                ys.append(y)
+            outs.append(torch.stack(ys, dim=1))
+    far = slice(p + w, None)
+    near = slice(p, p + w)
+    d_par = float((par_a[:, far] - par_b[:, far]).abs().max())
+    d_step = float((outs[0][:, far] - outs[1][:, far]).abs().max())
+    c_par = float((par_a[:, near] - par_b[:, near]).abs().max())
+    c_step = float((outs[0][:, near] - outs[1][:, near]).abs().max())
+    ok = d_par <= tol and d_step <= tol and c_par > tol and c_step > tol
+    return {"pass": bool(ok), "tolerance": tol, "changed_step": p, "window": w, "max_diff_at_t_ge_p_plus_W_parallel": d_par,
+            "max_diff_at_t_ge_p_plus_W_step": d_step, "control_max_diff_inside_window_parallel": c_par, "control_max_diff_inside_window_step": c_step}
 
 
 def loss_decreases(losses, window=G4A4_WINDOW):
@@ -168,15 +230,89 @@ def run_sub_a(n_flights=5, out="docs/results/P4A_checks.json", device="auto"):
     return res
 
 
+def run_sub_b(n_flights=5, out="docs/results/P4B_checks.json", device="auto"):
+    import copy
+
+    from data import ngafid as ng
+    from data.datasets import channel_groups, fold_datasets, make_loader
+    from models.registry import build_model
+    from train import train_ngafid as tt
+    from train.batch_sizes import batch_size_for
+    from train.checks import assert_no_holdout, check_fold
+    from train.g31_overfit import pick_flights
+    from train.inputs import make_inputs
+    from utils.runlog import REPO_ROOT, RunLog
+    from utils.seed import set_seed
+
+    dev = torch.device("cuda" if (device == "auto" and torch.cuda.is_available()) else ("cpu" if device == "auto" else device))
+    backend = "auto" if dev.type == "cuda" else "ref"  # the fused mixer needs CUDA tensors
+    tol = tt.load_constants()["architecture"][REL_TOL_KEY]
+    store = ng.NgafidStore()
+    check_fold(store, "dev", 0)
+    groups = channel_groups(store)
+    sizes = {g: len(ix) for g, ix in groups.items()}
+    tr, _ = fold_datasets(store, "dev", 0)
+    all_train = list(tr.ids)
+
+    set_seed(0)
+    model = build_model("A2", sizes, backend=backend).to(dev).eval()
+    res = {"sub": "B", "model": "A2", "device": str(dev), "backend": model.backend, "n_params": model.n_params,
+           "swa": {k: model.config[k] for k in ("swa_after", "swa_window", "swa_heads")}, "checks": {}, "records": {}}
+    layer = copy.deepcopy(model.swa_layers[0]).eval()
+    with torch.no_grad():
+        layer.qkv.weight.mul_(4.0)
+    res["checks"]["G4B.1"] = check_g4b1(layer, tol)
+    print("G4B.1 done", flush=True)
+    res["checks"]["G4B.2"] = check_g4b2(layer)
+    print("G4B.2 done", flush=True)
+
+    chosen = pick_flights(all_train, n=max(n_flights, 8), seed=0)
+    assert_no_holdout(chosen, store)
+    one = []
+    for fid in chosen[:n_flights]:
+        tr.ids = [fid]
+        one.append(make_inputs(next(iter(make_loader(tr, 1, shuffle=False))), groups, dev))
+    res["checks"]["G4B.3"] = check_g4a3(model, one, tol, log=lambda m: print(m, flush=True), label="G4B.3")
+    res["checks"]["G4B.3"]["flight_ids"] = chosen[:n_flights]
+
+    # I4B.1. A record, not a gate.
+    try:
+        tr.ids = pick_flights(all_train, n=G4A4_FLIGHTS, seed=0)
+        assert_no_holdout(tr.ids, store)
+        bs = batch_size_for("A0")
+        steps = 20
+        cfg = tt.config_from_constants(bs, seed=0, max_steps=steps, max_epochs=steps)
+        log = RunLog("P4B_smoke_A2", {"task": "I4B.1", "model": "A2", "flights": tr.ids, "fit_config": cfg.__dict__, "device": str(dev)}, root="runs")
+        set_seed(0)
+        m2 = build_model("A2", sizes, backend=backend)
+        fit = tt.fit(m2, tr, None, groups, cfg, log.dir, device=dev)
+        peak = fit["peak_gpu_mb"]
+        res["records"]["I4B.1"] = {"steps": fit["steps"], "batch_size": bs, "losses_finite": bool(all(math.isfinite(v) for v in fit["step_losses"])),
+                                   "first_loss": float(fit["step_losses"][0]), "last_loss": float(fit["step_losses"][-1]), "peak_gpu_mb": peak,
+                                   "seconds": sum(r["seconds"] for r in fit["history"]), "run_dir": "P4B_smoke_A2"}
+    except Exception as e:  # a record. It does not change a gate.
+        res["records"]["I4B.1"] = {"error": f"{type(e).__name__}: {str(e)[:300]}"}
+    res["pass"] = all(c["pass"] for c in res["checks"].values())
+    path = Path(out)
+    path = path if path.is_absolute() else REPO_ROOT / path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    for k, v in res["checks"].items():
+        print(f"{k}: {'PASS' if v['pass'] else 'FAIL'}  " + json.dumps({a: b for a, b in v.items() if a not in ('pass', 'flight_ids', 'lengths')}))
+    print("I4B.1 (record):", json.dumps(res["records"]["I4B.1"]))
+    print("P4B:", "ALL PASS" if res["pass"] else "FAIL")
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--sub", required=True, choices=["A"])
+    ap.add_argument("--sub", required=True, choices=["A", "B"])
     ap.add_argument("--n-flights", type=int, default=5)
     ap.add_argument("--out", default=None)
     ap.add_argument("--device", default="auto")
     a = ap.parse_args(argv)
     out = a.out or f"docs/results/P4{a.sub}_checks.json"
-    res = run_sub_a(a.n_flights, out, a.device)
+    res = (run_sub_a if a.sub == "A" else run_sub_b)(a.n_flights, out, a.device)
     return 0 if res["pass"] else 3
 
 

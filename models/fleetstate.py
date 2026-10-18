@@ -1,4 +1,5 @@
-"""P4A. FleetState, two-stack partition (PLAN P4A). Registered here as "A1" (PLAN P5.4: A1 = two-stack only).
+"""P4A and P4B. FleetState, two-stack partition (PLAN P4A) with optional sliding-window attention (PLAN P4B).
+Registered here as "A1" (two-stack only) and "A2" (A1 + SWA after health blocks 2 and 4). PLAN P5.4.
 
 Context stack   L_C blocks. Input: the operational channels and their masks.
 Health stack    L_H blocks. Input at step t = concat(monitoring and mixed channels with their masks,
@@ -21,6 +22,7 @@ from torch import nn
 
 from models.registry import load_constants, register
 from models.ssm_block import SSMBlock
+from models.swa import SlidingWindowAttention
 from models.vanilla import GROUP_ORDER, N_ISSUE, A0, RMSNorm, resolve_backend
 
 CONTEXT_GROUPS = ("operational",)
@@ -28,7 +30,8 @@ HEALTH_GROUPS = ("monitoring", "mixed")
 
 
 class FleetState(nn.Module):
-    def __init__(self, group_sizes, d_model=64, l_c=2, l_h=4, d_state=16, d_conv=4, expand=2, n_issue=N_ISSUE, backend="ref"):
+    def __init__(self, group_sizes, d_model=64, l_c=2, l_h=4, d_state=16, d_conv=4, expand=2, n_issue=N_ISSUE, backend="ref",
+                 swa_after=(), swa_window=128, swa_heads=4, name="A1"):
         super().__init__()
         missing = [g for g in GROUP_ORDER if g not in group_sizes]
         if missing:
@@ -37,10 +40,14 @@ class FleetState(nn.Module):
         self.backend = resolve_backend(backend)
         self.d_model = int(d_model)
         self.config = {
-            "model": "A1", "group_sizes": dict(self.group_sizes), "d_model": self.d_model, "l_c": int(l_c), "l_h": int(l_h),
+            "model": name, "group_sizes": dict(self.group_sizes), "d_model": self.d_model, "l_c": int(l_c), "l_h": int(l_h),
             "d_state": int(d_state), "d_conv": int(d_conv), "expand": int(expand), "n_issue": int(n_issue), "backend": self.backend,
             "context_raw_groups": list(CONTEXT_GROUPS), "health_raw_groups": list(HEALTH_GROUPS),
+            "swa": bool(swa_after), "swa_after": [int(i) for i in swa_after], "swa_window": int(swa_window), "swa_heads": int(swa_heads),
         }
+        swa_after = self.config["swa_after"]
+        if len(set(swa_after)) != len(swa_after) or any(not 1 <= i <= int(l_h) for i in swa_after):
+            raise ValueError(f"swa_after {swa_after} must be distinct health block numbers in 1..{int(l_h)}")
         # G4A.2: the raw health-stack input has no operational channel.
         if set(self.config["health_raw_groups"]) & set(self.config["context_raw_groups"]):
             raise ValueError("an operational channel group is in the raw health-stack input")
@@ -52,6 +59,8 @@ class FleetState(nn.Module):
         self.ctx_proj = nn.Linear(self.d_model, self.d_model)
         self.health_in = nn.Linear(n_health_raw + self.d_model, self.d_model)
         self.health_blocks = nn.ModuleList([SSMBlock(self.d_model, d_state, d_conv, expand, self.backend) for _ in range(int(l_h))])
+        self.swa_layers = nn.ModuleList([SlidingWindowAttention(self.d_model, int(swa_heads), int(swa_window)) for _ in swa_after])
+        self._swa_at = {b: i for i, b in enumerate(swa_after)}  # health block number (1-based) -> index in swa_layers
         self.health_norm = RMSNorm(self.d_model)
         self.binary_head = nn.Linear(self.d_model, 1)
         self.issue_head = nn.Linear(self.d_model, int(n_issue))
@@ -79,8 +88,10 @@ class FleetState(nn.Module):
             c = blk(c)
         c = self.ctx_norm(c)
         h = self.health_in(torch.cat([self.health_raw_input(inputs), self.ctx_proj(c)], dim=-1))
-        for blk in self.health_blocks:
+        for i, blk in enumerate(self.health_blocks, 1):
             h = blk(h)
+            if i in self._swa_at:
+                h = self.swa_layers[self._swa_at[i]](h)
         return self.health_norm(h), inputs["length_mask"]
 
     pool = staticmethod(A0.pool)
@@ -101,6 +112,7 @@ class FleetState(nn.Module):
         return {
             "ctx": [b.init_state(batch, device) for b in self.ctx_blocks],
             "health": [b.init_state(batch, device) for b in self.health_blocks],
+            "swa": [a.init_state(batch, device) for a in self.swa_layers],
             "sum": torch.zeros(batch, self.d_model, device=device, dtype=torch.float32),
             "count": torch.zeros(batch, device=device, dtype=torch.float32),
         }
@@ -117,17 +129,20 @@ class FleetState(nn.Module):
             ctx_states.append(st)
         c = self.ctx_norm(c)
         h = self.health_in(torch.cat([self.health_raw_input(rowt).squeeze(1), self.ctx_proj(c)], dim=-1))
-        health_states = []
-        for blk, st in zip(self.health_blocks, state["health"]):
+        health_states, swa_states = [], list(state["swa"])
+        for i, (blk, st) in enumerate(zip(self.health_blocks, state["health"]), 1):
             h, st = blk.step(h, st)
             health_states.append(st)
+            if i in self._swa_at:
+                j = self._swa_at[i]
+                h, swa_states[j] = self.swa_layers[j].step(h, swa_states[j])
         h = self.health_norm(h)
         w = torch.ones_like(state["count"]) if valid is None else valid.to(state["count"].dtype)
         total = state["sum"] + h.float() * w.unsqueeze(-1)
         count = state["count"] + w
         r = total / count.clamp(min=1.0).unsqueeze(-1)
         binary, issue = self._heads(r)
-        new = {"ctx": ctx_states, "health": health_states, "sum": total, "count": count}
+        new = {"ctx": ctx_states, "health": health_states, "swa": swa_states, "sum": total, "count": count}
         return {"h": h, "R": r, "binary_logit": binary, "issue_logits": issue}, new
 
     def run_stream(self, inputs):
@@ -153,4 +168,15 @@ def _build_a1(group_sizes, backend):
     return FleetState(
         group_sizes, d_model=arch["A0"]["d_model"], l_c=arch["L_C"], l_h=arch["L_H"], d_state=arch["D_STATE"],
         d_conv=arch["D_CONV"], expand=arch["EXPAND"], backend=backend,
+    )
+
+
+@register("A2")
+def _build_a2(group_sizes, backend):
+    """A2 = A1 + sliding-window attention after the health blocks of SWA_POSITION, W = SWA_W_START, SWA_HEADS heads (PLAN P5.4)."""
+    arch = load_constants()["architecture"]
+    return FleetState(
+        group_sizes, d_model=arch["A0"]["d_model"], l_c=arch["L_C"], l_h=arch["L_H"], d_state=arch["D_STATE"],
+        d_conv=arch["D_CONV"], expand=arch["EXPAND"], backend=backend,
+        swa_after=arch["SWA_POSITION"], swa_window=arch["SWA_W_START"], swa_heads=arch["SWA_HEADS"], name="A2",
     )
