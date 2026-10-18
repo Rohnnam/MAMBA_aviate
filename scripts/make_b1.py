@@ -25,6 +25,7 @@ from train.run_table_p3a import FOLDS, KINDS, MODELS, run_id  # noqa: E402
 N_NGAFID_RUNS = 81
 N_NCMAPSS_HOURS = 10
 BUDGET_HOURS = 150
+MAX_EPOCHS = 30
 REQUIRED_FILES = ("config.yaml", "commit.txt", "env.txt", "metrics.json")
 METRICS = (("auroc", "AUROC"), ("balanced_accuracy", "Balanced accuracy"), ("f1", "F1"), ("macro_f1", "Macro-F1"))
 
@@ -80,7 +81,26 @@ def summary(runs):
     return out
 
 
-def render(runs):
+def notes(runs, batch_sizes=None):
+    """The notes under Table B1. Facts from the metrics files and the batch-size files only."""
+    capped = [rid for rid, r in runs.items() if r.get("stop_reason") == "max_epochs"]
+    late = [rid for rid in capped if runs[rid]["best_epoch"] >= MAX_EPOCHS - 5]
+    bs = batch_sizes or {}
+    L = ["## Notes", "",
+         "- Seed 0 only (Table P3-A). The sd is over the 4 folds. It is not a seed sd.",
+         "- Batch size: " + (", ".join(f"{m} {bs[m]}" for m in MODELS if m in bs) if bs else "not given here") +
+         ". The training recipe is the same for both models (DEC-26, DEC-28). The difference in batch size is a difference in the comparison.",
+         "- InceptionTime has a binary head only. Its macro-F1 is none.",
+         f"- Runs that stopped at the cap of {MAX_EPOCHS} epochs: {len(capped)} of {len(runs)}"
+         + (f" ({', '.join(sorted(capped))})" if capped else "") + ".",
+         f"- Of these, {len(late)} had the best epoch at {MAX_EPOCHS - 5} or later" + (f" ({', '.join(sorted(late))})" if late else "") +
+         ". The cap is a fixed value of PLAN 4.2. It is not changed after the result (R8). Those models may have trained longer with a larger cap.",
+         "- DEV folds hold out a different aircraft group in each VAL part. RANDOM folds split flights, so one aircraft can be in TRAIN and VAL. A positive gap means RANDOM is higher.",
+         ""]
+    return L
+
+
+def render(runs, batch_sizes=None):
     s = summary(runs)
     L = ["# Table B1: first baselines on NGAFID (P3.10)", "",
          "Seed 0. Mean ± sample standard deviation (ddof 1) over the 4 folds of each split. Metrics are from the best epoch on the VAL fold.",
@@ -106,6 +126,7 @@ def render(runs):
           f"- Projection = {s['mean_hours']:.3f} x {N_NGAFID_RUNS} + {N_NCMAPSS_HOURS} = {s['projection']:.1f} GPU hours. Budget: {BUDGET_HOURS} h.",
           "- " + ("OVER the budget. The reductions of PLAN 5.7 (FB3.2) apply, each with a decision record." if s["over_budget"] else "Within the budget. No reduction is needed."),
           "", "The 81 is the NGAFID total of PLAN Section 8 (up to 81). The 10 is the N-CMAPSS allowance. Runs of later phases can differ from these runs in cost.", ""]
+    L += notes(runs, batch_sizes)
     return "\n".join(L)
 
 
@@ -123,7 +144,13 @@ def main(argv=None):
         for p in problems:
             print("  " + p)
         return 1
-    text = render(runs)
+    try:
+        from train.batch_sizes import batch_size_for
+
+        bsz = {m: batch_size_for(m, REPO_ROOT) for m in MODELS}
+    except (OSError, ValueError, KeyError):
+        bsz = None
+    text = render(runs, bsz)
     if a.preview:
         print(text)
         return 0

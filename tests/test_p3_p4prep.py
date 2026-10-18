@@ -374,3 +374,15 @@ def test_b1_budget_is_150(b1, tmp_path, projection, over):
     s = b1.summary(b1.load_runs(tmp_path)[0])
     assert s["over_budget"] is over
     assert ("OVER the budget" in b1.render(b1.load_runs(tmp_path)[0])) is over
+
+
+def test_b1_notes(b1, tmp_path):
+    fill(tmp_path)
+    runs, _ = b1.load_runs(tmp_path)
+    runs["A0_dev0_s0"].update(stop_reason="max_epochs", best_epoch=28)
+    runs["A0_dev1_s0"].update(stop_reason="max_epochs", best_epoch=24)
+    t = b1.render(runs, {"A0": 16, "InceptionTime": 8})
+    assert "## Notes" in t and "A0 16, InceptionTime 8" in t
+    assert "stopped at the cap of 30 epochs: 2 of 16 (A0_dev0_s0, A0_dev1_s0)" in t
+    assert "1 had the best epoch at 25 or later (A0_dev0_s0)" in t and "A0_dev1_s0)" in t
+    assert "not given here" in b1.render(runs)
