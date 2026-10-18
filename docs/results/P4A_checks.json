@@ -1,0 +1,59 @@
+{
+  "sub": "A",
+  "model": "A1",
+  "device": "cuda",
+  "backend": "fused",
+  "n_params": 208980,
+  "checks": {
+    "G4A.1": {
+      "pass": true,
+      "heads_input_equals_pooled_health_output": true,
+      "differs_from_pooled_context_output": true,
+      "head_input_width_is_d_model": true
+    },
+    "G4A.2": {
+      "pass": true,
+      "indices_disjoint": true,
+      "raw_input_unchanged_by_operational": true,
+      "operational_not_in_config": true,
+      "n_health_channels": 18,
+      "n_operational_channels": 5
+    },
+    "G4A.3": {
+      "pass": true,
+      "tolerance": 0.001,
+      "n_flights": 5,
+      "max_rel_err": {
+        "h": 6.776451755285962e-07,
+        "R": 1.878637363006419e-06,
+        "binary_logit": 1.2018728057228145e-06,
+        "issue_logits": 1.3887511158827692e-06
+      },
+      "lengths": [
+        4899,
+        6037,
+        5928,
+        3531,
+        2426
+      ],
+      "flight_ids": [
+        5638,
+        6140,
+        6792,
+        13620,
+        14296
+      ]
+    },
+    "G4A.4": {
+      "pass": true,
+      "steps": 100,
+      "batch_size": 16,
+      "mean_first_10": 3.111202359199524,
+      "mean_last_10": 1.4716022729873657,
+      "rule": "mean of last 10 step losses < mean of first 10",
+      "seconds": 30.31428337097168,
+      "run_dir": "P4A_g4a4_A1"
+    }
+  },
+  "pass": true
+}
