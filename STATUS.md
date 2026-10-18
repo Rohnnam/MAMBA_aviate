@@ -10,7 +10,7 @@ Time box (days): 10    Days used: 1
 | P4A.2 | DONE | 7c03fb6 | health stack input in models/fleetstate.py |
 | P4A.3 | DONE | 7c03fb6 | heads read R of the health stack only |
 | P4A.4 | DONE | 7c03fb6 | registered as A1 by autoload (DEC-29); train_ngafid.py not changed |
-| P4B.1 | DONE | 2d7bc20 | models/swa.py; DEC-32 |
+| P4B.1 | DONE | 2d7bc20 | models/swa.py; DEC-32; memory fix b7fc9b4 (DEC-33); A2 trains at batch size 16 |
 | P4B.2 | DONE | 2d7bc20 | ring buffer step mode in models/swa.py |
 | P4B.3 | DONE | 2d7bc20 | A2 in models/fleetstate.py: SWA after health blocks 2 and 4 |
 | P4C.1 | TODO | |  |
@@ -31,9 +31,9 @@ Time box (days): 10    Days used: 1
 | G4A.2 | GATE | PASS (operational channel indices not in the raw health input) | 0 |  |
 | G4A.3 | GATE | PASS (max rel err h 6.78e-07, R 1.88e-06 on 5 real flights) | 0 |  |
 | G4A.4 | GATE | PASS (loss 3.1112 to 1.4716 in 100 steps) | 0 | P4A_g4a4_A1 |
-| G4B.1 | GATE | PASS (layer output rel err 9.26e-07, attention branch 1.31e-06, length 3W = 384) | 0 | |
-| G4B.2 | GATE | PASS (max diff at t >= p+W: parallel 0.0e+00, step 0.0e+00) | 0 | |
-| G4B.3 | GATE | PASS (max rel err h 4.96e-07, R 2.49e-06 on 5 real flights) | 0 | |
+| G4B.1 | GATE | PASS (layer output rel err 9.26e-07, attention branch 1.31e-06, length 3W = 384; rerun with the memory fix) | 0 | |
+| G4B.2 | GATE | PASS (max diff at t >= p+W: parallel 0.0e+00, step 0.0e+00; rerun with the memory fix) | 0 | |
+| G4B.3 | GATE | PASS (max rel err h 4.96e-07, R 2.49e-06 on 5 real flights; rerun with the memory fix) | 0 | |
 | G4C.1 | GATE | not run | 0 | |
 | G4C.2 | GATE | not run | 0 | |
 | G4C.3 | GATE | not run | 0 | |
