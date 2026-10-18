@@ -1,15 +1,15 @@
 # STATUS
 Current phase: P4
 Phase start date: 2026-10-18
-Time box (days): 10    Days used: 0
+Time box (days): 10    Days used: 1
 
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
-| P4A.1 | TODO | |  |
-| P4A.2 | TODO | |  |
-| P4A.3 | TODO | |  |
-| P4A.4 | TODO | |  |
+| P4A.1 | DONE | 7c03fb6 | models/fleetstate.py, models/ssm_block.py; DEC-31 |
+| P4A.2 | DONE | 7c03fb6 | health stack input in models/fleetstate.py |
+| P4A.3 | DONE | 7c03fb6 | heads read R of the health stack only |
+| P4A.4 | DONE | 7c03fb6 | registered as A1 by autoload (DEC-29); train_ngafid.py not changed |
 | P4B.1 | TODO | |  |
 | P4B.2 | TODO | |  |
 | P4B.3 | TODO | |  |
@@ -27,10 +27,10 @@ Time box (days): 10    Days used: 0
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
 |---|---|---|---|---|
-| G4A.1 | GATE | not run | 0 | |
-| G4A.2 | GATE | not run | 0 | |
-| G4A.3 | GATE | not run | 0 | |
-| G4A.4 | GATE | not run | 0 | |
+| G4A.1 | GATE | PASS (hooks: heads get the pooled health-stack output only) | 0 |  |
+| G4A.2 | GATE | PASS (operational channel indices not in the raw health input) | 0 |  |
+| G4A.3 | GATE | PASS (max rel err h 6.78e-07, R 1.88e-06 on 5 real flights) | 0 |  |
+| G4A.4 | GATE | PASS (loss 3.1112 to 1.4716 in 100 steps) | 0 | P4A_g4a4_A1 |
 | G4B.1 | GATE | not run | 0 | |
 | G4B.2 | GATE | not run | 0 | |
 | G4B.3 | GATE | not run | 0 | |

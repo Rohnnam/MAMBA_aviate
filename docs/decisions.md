@@ -244,3 +244,10 @@ Inputs: The 16 runs of Table P3-A (docs/results/B1.md). Mean GPU hours of one ru
 Result: Projection = 0.903 x 81 + 10 = 83.1 GPU hours. This is not more than 150. FB3.2 does not apply. No reduction is made.
 Notes: (1) The mean is over A0 and InceptionTime runs. A0 runs and InceptionTime runs differ in cost, and the F* model of later phases can differ from both. The projection is an estimate. (2) PLAN 5.7 has no step that recalculates the projection later. If a later phase uses much more time than this, the stop rule of 5.6 item 5 (time box plus 50 percent) applies. (3) Leakage gap (R3.2, RANDOM minus DEV, mean AUROC): A0 +0.0100, InceptionTime +0.0132.
 Script: `python scripts/make_b1.py`.
+
+## DEC-31
+Phase/task: P4A.1 to P4A.4
+Rule: PLAN P4A leaves these choices open. This record fixes them. They are not tuned.
+Inputs: PLAN P4A.1, P4A.2, P4A.3, P4A.4, D1, D3, D20, P5.4.
+Result: (1) Both stacks use the same d_model (64 until P5 selects it). L_C = 2 and L_H = 4 (PLAN 4.3). (2) Context-stack output = output of its final RMSNorm. One linear layer (d_model to d_model) projects it. (3) The input layer of the health stack is one linear layer on concat(monitoring values, mixed values, their masks, the projected context output). (4) R = mean of the health-stack final-norm output over the valid steps. This is the pooling of A0. (5) The heads are linear, as in A0. (6) The registry name is A1 (PLAN P5.4: A1 = two-stack only). The registry loads models.fleetstate by itself (DEC-29). (7) Step mode starts from a zero state. R is a running mean. A padded step does not change the sum or the count. (8) G4A.3 on real data: 5 random DEV flights (TRAIN part of DEV fold 0, seed 0), fp32. Parallel mode uses the fused mixer on the GPU. Step mode uses the reference step path. (9) G4A.4 rule: the mean of the last 10 step losses is less than the mean of the first 10 step losses. It uses 64 DEV flights of the TRAIN part of fold 0, batch size 16 (A0, DEC-26), bf16, lr 1e-3. The batch-size proxy of P3.7 (6 blocks, d_model 128) is larger than A1.
+Script: `python -m train.p4_checks --sub A`.
