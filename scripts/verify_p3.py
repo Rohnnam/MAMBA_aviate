@@ -109,7 +109,7 @@ def check_metrics(d):
         stop = m.get("stop_reason")
         if stop == "early_stop" and n - b != PATIENCE:
             bad.append(f"early_stop but {n - b} epochs after the best (rule: {PATIENCE})")
-        elif stop == "max_epochs" and (n != MAX_EPOCHS or n - b >= PATIENCE):
+        elif stop == "max_epochs" and (n != MAX_EPOCHS or n - b > PATIENCE):
             bad.append(f"max_epochs but epochs_run {n}, {n - b} epochs after the best")
         elif stop not in ("early_stop", "max_epochs"):
             bad.append(f"stop_reason {stop!r}")

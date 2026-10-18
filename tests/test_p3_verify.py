@@ -157,7 +157,8 @@ def test_metric_defects_fail_v3(v, tmp_path):
         if rid != "A0_random1_s0":
             assert (rid, "V3") in f, rid
     assert ("A0_random1_s0", "V3") in f  # 10 epochs after the best with patience 5 is a defect
-    ok = {"A0_random2_s0": {"n_epochs": 30, "best": 27, "stop": "max_epochs"}}
+    # cap and patience meet at epoch 30 (best 25): the trainer labels it max_epochs, so this is valid
+    ok = {"A0_random2_s0": {"n_epochs": 30, "best": 27, "stop": "max_epochs"}, "A0_random3_s0": {"n_epochs": 30, "best": 25, "stop": "max_epochs"}}
     store, repo, root = world(tmp_path / "ok", ok)
     assert statuses(*v.verify(root, repo, store)) == {}
 
