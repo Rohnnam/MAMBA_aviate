@@ -12,6 +12,7 @@
     "swa_window": 128,
     "swa_heads": 4
   },
+  "swa_memory_version": 2,
   "checks": {
     "G4B.1": {
       "pass": true,
@@ -60,7 +61,23 @@
   },
   "records": {
     "I4B.1": {
-      "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 808.00 MiB. GPU 0 has a total capacity of 7.62 GiB of which 697.56 MiB is free. Including non-PyTorch memory, this process has 6.92 GiB memory in use. Of the allocated memory 6.12 GiB is allocated by PyTorch, and 695.86 MiB is reserved by PyTorch but unallocated"
+      "fits_at_batch_size": 16,
+      "attempts": [
+        {
+          "batch_size": 16,
+          "ok": true,
+          "steps": 20,
+          "losses_finite": true,
+          "first_loss": 3.6940338611602783,
+          "last_loss": 2.7591981887817383,
+          "peak_gpu_mb": 2682.34521484375,
+          "seconds": 12.30521011352539,
+          "run_dir": "P4B_smoke_A2_r2"
+        }
+      ],
+      "steps": 20,
+      "losses_finite": true,
+      "peak_gpu_mb": 2682.34521484375
     }
   },
   "pass": true
