@@ -8,6 +8,9 @@ hold the keys in any slot order.
 
 Parallel mode   `forward(x)`. x: (B, T, d). It works in blocks of W steps. Each block of queries sees its own block
                 and the block before it (2W keys), with a band mask. Memory is O(T * 2W), not O(T * T).
+                The blocks are processed CHUNK_BLOCKS at a time. In training each chunk is recomputed in the backward pass
+                (activation checkpointing), and so is the whole layer, so the score tables of the whole flight are never kept. The result is the same
+                numbers as without chunks and without checkpointing (tests/test_p4b_swa.py).
 Step mode       `step(x_t, state)`. The state is a ring buffer:
                     k, v  (B, W, d)   the W newest keys and values, in ring-slot order
                     ptr   (B,) long   the slot the next step writes to
@@ -22,11 +25,18 @@ import math
 import torch
 import torch.nn.functional as F
 from torch import nn
+from torch.utils.checkpoint import checkpoint
 
 from models.vanilla import RMSNorm
 
 
+CHUNK_BLOCKS = 4  # blocks of W steps per chunk. Only the memory use depends on it, not the result.
+
+
 class SlidingWindowAttention(nn.Module):
+    chunk_blocks = CHUNK_BLOCKS
+    checkpointing = True
+
     def __init__(self, d_model, n_heads=4, window=128):
         super().__init__()
         if d_model % n_heads:
@@ -50,6 +60,12 @@ class SlidingWindowAttention(nn.Module):
 
     # ------------------------------------------------------------------------------------------ parallel mode
     def forward(self, x):
+        """In training the whole layer is recomputed in the backward pass, so only its input is kept between forward and backward."""
+        if self.checkpointing and self.training and torch.is_grad_enabled() and (x.requires_grad or any(p.requires_grad for p in self.parameters())):
+            return checkpoint(self._forward, x, use_reentrant=False)
+        return self._forward(x)
+
+    def _forward(self, x):
         b, t, d = x.shape
         w = self.window
         q, k, v = (self._split(a) for a in self._project(x))
@@ -64,18 +80,27 @@ class SlidingWindowAttention(nn.Module):
         zero = torch.zeros_like(kb[:, :, :1])
         kk = torch.cat([torch.cat([zero, kb[:, :, :-1]], dim=2), kb], dim=3)  # (B, H, N, 2W, dh)
         vv = torch.cat([torch.cat([zero, vb[:, :, :-1]], dim=2), vb], dim=3)
-        scores = torch.einsum("bhnid,bhnjd->bhnij", qb, kk) / math.sqrt(dh)  # (B, H, N, W, 2W)
         i = torch.arange(w, device=x.device).view(w, 1)
         j = torch.arange(2 * w, device=x.device).view(1, 2 * w)
         band = (j > i) & (j <= i + w)  # key position n*W - W + j; query position n*W + i
-        first = band & (j >= w)  # in block 0 the keys before step 0 do not exist
         allowed = band.unsqueeze(0).expand(n, w, 2 * w).clone()
-        allowed[0] = first
-        scores = scores.float().masked_fill(~allowed.view(1, 1, n, w, 2 * w), float("-inf"))
-        attn = torch.softmax(scores, dim=-1).to(vv.dtype)
-        o = torch.einsum("bhnij,bhnjd->bhnid", attn, vv).reshape(b, h, n * w, dh)[:, :, :t]
+        allowed[0] = band & (j >= w)  # in block 0 the keys before step 0 do not exist
+        recompute = self.checkpointing and self.training and torch.is_grad_enabled() and (qb.requires_grad or kk.requires_grad)  # chunks inside the layer
+        outs = []
+        for s in range(0, n, self.chunk_blocks):
+            e = min(s + self.chunk_blocks, n)
+            args = (qb[:, :, s:e], kk[:, :, s:e], vv[:, :, s:e], allowed[s:e])
+            outs.append(checkpoint(self._attend, *args, use_reentrant=False) if recompute else self._attend(*args))
+        o = torch.cat(outs, dim=2).reshape(b, h, n * w, dh)[:, :, :t]
         o = o.transpose(1, 2).reshape(b, t, d)
         return x + self.out_proj(o)
+
+    def _attend(self, qb, kk, vv, allowed):
+        """qb (B, H, n, W, dh), kk and vv (B, H, n, 2W, dh), allowed (n, W, 2W) bool. Returns (B, H, n, W, dh)."""
+        scores = torch.einsum("bhnid,bhnjd->bhnij", qb, kk) / math.sqrt(self.head_dim)
+        scores = scores.masked_fill(~allowed.unsqueeze(0).unsqueeze(0), float("-inf"))
+        attn = torch.softmax(scores, dim=-1, dtype=torch.float32).to(vv.dtype)  # softmax in float32, as before
+        return torch.einsum("bhnij,bhnjd->bhnid", attn, vv)
 
     def forward_dense(self, x):
         """Reference. The same function with a T x T band mask."""

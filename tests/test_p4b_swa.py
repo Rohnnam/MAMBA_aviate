@@ -337,3 +337,72 @@ def test_g4b1_on_the_gpu(rel_err, constants):  # pragma: no cover. Laptop only.
         par = m(x)
         stp, _ = run_step(m, x)
     assert rel_err(stp, par) <= constants["TOL_REL_EQUIV"] and rel_err(par, m.forward_dense(x)) <= 1e-4
+
+
+# ---------------------------------------------------------------------------------------------- memory: chunks and checkpointing
+def _grads(m, x):
+    m.zero_grad()
+    x = x.clone().requires_grad_(True)
+    y = m(x)
+    (y * torch.linspace(0.5, 1.5, y.numel()).view_as(y)).sum().backward()
+    return y.detach(), x.grad.detach(), [p.grad.detach().clone() for p in m.parameters()]
+
+
+@pytest.mark.parametrize("chunk", [1, 2, 3, 100])
+@pytest.mark.parametrize("ckpt", [True, False])
+def test_chunks_and_checkpointing_do_not_change_values_or_gradients(chunk, ckpt, rel_err):
+    base = layer(w=8)
+    base.train()
+    base.checkpointing = False
+    base.chunk_blocks = 1000  # one chunk, no checkpoint: the plain computation
+    x = torch.randn(2, 61, 32)
+    y0, gx0, gp0 = _grads(base, x)
+    base.checkpointing, base.chunk_blocks = ckpt, chunk
+    y1, gx1, gp1 = _grads(base, x)
+    assert torch.equal(y0, y1) or rel_err(y1, y0) <= 1e-6
+    assert rel_err(gx1, gx0) <= 1e-5
+    assert all(rel_err(a, b) <= 1e-5 for a, b in zip(gp1, gp0))
+
+
+def test_checkpointing_is_used_in_training_and_not_in_eval_or_no_grad(monkeypatch):
+    import models.swa as swa_mod
+
+    calls = []
+    real = swa_mod.checkpoint
+    monkeypatch.setattr(swa_mod, "checkpoint", lambda f, *a, **k: (calls.append(f.__name__), real(f, *a, **k))[1])
+    m = layer(w=8)
+    x = torch.randn(1, 40, 32, requires_grad=True)
+    m.train()
+    m(x)
+    assert "_forward" in calls and "_attend" in calls
+    calls.clear()
+    with torch.no_grad():
+        m(x)
+    m.eval()
+    m(x.detach())
+    assert calls == []
+
+
+def test_chunked_parallel_still_equals_dense_and_step(rel_err):
+    m = layer(w=8)
+    m.chunk_blocks = 2
+    x = torch.randn(2, 8 * 7 + 3, 32)
+    with torch.no_grad():
+        par = m(x)
+        stp, _ = run_step(m, x)
+    assert rel_err(par, m.forward_dense(x)) <= 1e-5 and rel_err(stp, par) <= 1e-3
+
+
+def test_a_model_with_swa_trains_with_checkpointing_and_the_grads_match_the_plain_computation(rel_err):
+    inp = make_inputs([30, 22])
+    grads = []
+    for ck in (False, True):
+        m = a2(w=4)
+        m.train()
+        for l in m.swa_layers:
+            l.checkpointing = ck
+        m.zero_grad()
+        out = m(inp)
+        (out["binary_logit"].sum() + out["issue_logits"].sum()).backward()
+        grads.append([p.grad.clone() for p in m.parameters() if p.grad is not None])
+    assert len(grads[0]) == len(grads[1]) and all(rel_err(a, b) <= 1e-5 for a, b in zip(*grads))

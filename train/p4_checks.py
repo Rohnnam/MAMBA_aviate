@@ -14,7 +14,8 @@ Sub-step B (sliding-window attention, model "A2") writes docs/results/P4B_checks
     G4B.2  Locality: a change to the input at step p does not change the output at any step t >= p + W (difference <= 1e-6).
            It is tested in parallel mode and in step mode. A control must also pass: the output at steps p ... p + W - 1 does change.
     G4B.3  The full model A2 (A1 + SWA): parallel output equals step output on the same real DEV flights as G4A.3 (the check of G4A.3).
-    I4B.1  Record, not a gate: 20 training steps of A2 with train_ngafid.fit. Loss finite, peak GPU memory. An error is recorded, not raised.
+    I4B.1  Record, not a gate: 20 training steps of A2 with train_ngafid.fit at the batch size of A0 (16), then 8, then 4 if it does not fit.
+           It records the first batch size that fits, the loss and the peak GPU memory. An error is recorded, not raised.
 Flights are DEV flights only (the TRAIN part of DEV fold 0, numpy default_rng(0), sorted ids). HOLDOUT is never read (R14).
 The check functions below take a model and tensors, so tests can run them on synthetic data.
 """
@@ -102,6 +103,18 @@ def check_g4a3(model, flights, tol, log=None, label="G4A.3"):
 
 
 G4B2_ABS = 1e-6
+SMOKE_STEPS = 20
+
+
+def _open_runlog(runlog_cls, base, meta):
+    """RunLog does not reuse a run id. A crashed earlier attempt leaves its directory, so take the first id that is free."""
+    rid, k = base, 1
+    while True:
+        try:
+            return runlog_cls(rid, meta, root="runs"), rid
+        except FileExistsError:
+            k += 1
+            rid = f"{base}_r{k}"
 
 
 def check_g4b1(swa, tol, seed=0, batch=2):
@@ -257,7 +270,7 @@ def run_sub_b(n_flights=5, out="docs/results/P4B_checks.json", device="auto"):
     set_seed(0)
     model = build_model("A2", sizes, backend=backend).to(dev).eval()
     res = {"sub": "B", "model": "A2", "device": str(dev), "backend": model.backend, "n_params": model.n_params,
-           "swa": {k: model.config[k] for k in ("swa_after", "swa_window", "swa_heads")}, "checks": {}, "records": {}}
+           "swa": {k: model.config[k] for k in ("swa_after", "swa_window", "swa_heads")}, "swa_memory_version": 2, "checks": {}, "records": {}}
     layer = copy.deepcopy(model.swa_layers[0]).eval()
     with torch.no_grad():
         layer.qkv.weight.mul_(4.0)
@@ -275,23 +288,39 @@ def run_sub_b(n_flights=5, out="docs/results/P4B_checks.json", device="auto"):
     res["checks"]["G4B.3"] = check_g4a3(model, one, tol, log=lambda m: print(m, flush=True), label="G4B.3")
     res["checks"]["G4B.3"]["flight_ids"] = chosen[:n_flights]
 
-    # I4B.1. A record, not a gate.
-    try:
-        tr.ids = pick_flights(all_train, n=G4A4_FLIGHTS, seed=0)
-        assert_no_holdout(tr.ids, store)
-        bs = batch_size_for("A0")
-        steps = 20
-        cfg = tt.config_from_constants(bs, seed=0, max_steps=steps, max_epochs=steps)
-        log = RunLog("P4B_smoke_A2", {"task": "I4B.1", "model": "A2", "flights": tr.ids, "fit_config": cfg.__dict__, "device": str(dev)}, root="runs")
-        set_seed(0)
-        m2 = build_model("A2", sizes, backend=backend)
-        fit = tt.fit(m2, tr, None, groups, cfg, log.dir, device=dev)
-        peak = fit["peak_gpu_mb"]
-        res["records"]["I4B.1"] = {"steps": fit["steps"], "batch_size": bs, "losses_finite": bool(all(math.isfinite(v) for v in fit["step_losses"])),
-                                   "first_loss": float(fit["step_losses"][0]), "last_loss": float(fit["step_losses"][-1]), "peak_gpu_mb": peak,
-                                   "seconds": sum(r["seconds"] for r in fit["history"]), "run_dir": "P4B_smoke_A2"}
-    except Exception as e:  # a record. It does not change a gate.
-        res["records"]["I4B.1"] = {"error": f"{type(e).__name__}: {str(e)[:300]}"}
+    # I4B.1. A record, not a gate. It tries the batch size of A0 first (DEC-26), then smaller ones (BATCH_SIZE_CANDIDATES), and records the first that fits.
+    tr.ids = pick_flights(all_train, n=G4A4_FLIGHTS, seed=0)
+    assert_no_holdout(tr.ids, store)
+    attempts = []
+    for bs in [batch_size_for("A0"), 8, 4]:
+        if any(a["batch_size"] == bs for a in attempts):
+            continue
+        run_id = None
+        try:
+            if dev.type == "cuda":
+                torch.cuda.empty_cache()
+                torch.cuda.reset_peak_memory_stats(dev)
+            cfg = tt.config_from_constants(bs, seed=0, max_steps=SMOKE_STEPS, max_epochs=SMOKE_STEPS)
+            log, run_id = _open_runlog(RunLog, "P4B_smoke_A2", {"task": "I4B.1", "model": "A2", "flights": tr.ids, "fit_config": cfg.__dict__, "device": str(dev)})
+            set_seed(0)
+            m2 = build_model("A2", sizes, backend=backend)
+            fit = tt.fit(m2, tr, None, groups, cfg, log.dir, device=dev)
+            attempts.append({"batch_size": bs, "ok": True, "steps": fit["steps"], "losses_finite": bool(all(math.isfinite(v) for v in fit["step_losses"])),
+                             "first_loss": float(fit["step_losses"][0]), "last_loss": float(fit["step_losses"][-1]), "peak_gpu_mb": fit["peak_gpu_mb"],
+                             "seconds": sum(r["seconds"] for r in fit["history"]), "run_dir": run_id})
+            break
+        except Exception as e:  # a record. It does not change a gate.
+            attempts.append({"batch_size": bs, "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}", "run_dir": run_id})
+        finally:
+            m2 = fit = None
+            if dev.type == "cuda":
+                import gc
+
+                gc.collect()
+                torch.cuda.empty_cache()
+    good = [a for a in attempts if a["ok"]]
+    res["records"]["I4B.1"] = {"fits_at_batch_size": good[0]["batch_size"] if good else None, "attempts": attempts,
+                               **({k: good[0][k] for k in ("steps", "losses_finite", "peak_gpu_mb")} if good else {"error": attempts[-1]["error"]})}
     res["pass"] = all(c["pass"] for c in res["checks"].values())
     path = Path(out)
     path = path if path.is_absolute() else REPO_ROOT / path
