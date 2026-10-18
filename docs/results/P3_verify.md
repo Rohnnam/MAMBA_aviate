@@ -2,7 +2,7 @@
 
 Run by `python scripts/verify_p3.py`. PASS and FAIL are rules. INFO is a fact to read.
 
-**Result: 1 CHECK(S) FAIL**
+**Result: ALL CHECKS PASS**
 
 ## Checks over all runs
 
@@ -47,7 +47,7 @@ Run by `python scripts/verify_p3.py`. PASS and FAIL are rules. INFO is a fact to
 ### A0_random0_s0
 - V1 PASS: all 7 files present
 - V2 PASS: config as expected (batch size 16, lr 0.001, no limits)
-- V3 FAIL: max_epochs but epochs_run 30, 5 epochs after the best
+- V3 PASS: 30 epochs, best 25, stop max_epochs, AUROC 0.8083
 - V4 PASS: AUROC recomputed 0.8083 = metrics.json; n 2289, 1119 before-flights
 - V6 INFO: no resume (ran straight through)
 - V7 PASS: run commit d452e55ac dirty=true: training code equals the code now

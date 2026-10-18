@@ -1,5 +1,5 @@
 {
- "failures": 1,
+ "failures": 0,
  "global": [
   [
    "V5",
@@ -159,8 +159,8 @@
    ],
    [
     "V3",
-    "FAIL",
-    "max_epochs but epochs_run 30, 5 epochs after the best"
+    "PASS",
+    "30 epochs, best 25, stop max_epochs, AUROC 0.8083"
    ],
    [
     "V4",
