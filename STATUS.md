@@ -1,7 +1,7 @@
 # STATUS
 Current phase: P4
 Phase start date: 2026-10-18
-Time box (days): 10    Days used: 1
+Time box (days): 10    Days used: 2
 
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
@@ -13,9 +13,9 @@ Time box (days): 10    Days used: 1
 | P4B.1 | DONE | 2d7bc20 | models/swa.py; DEC-32; memory fix b7fc9b4 (DEC-33); A2 trains at batch size 16 |
 | P4B.2 | DONE | 2d7bc20 | ring buffer step mode in models/swa.py |
 | P4B.3 | DONE | 2d7bc20 | A2 in models/fleetstate.py: SWA after health blocks 2 and 4 |
-| P4C.1 | TODO | |  |
-| P4C.2 | TODO | |  |
-| P4C.3 | TODO | | only if P4C.2 is not complete in 2 days (use scan_ref) |
+| P4C.1 | DONE | c1e3233 | dt_phase table in every block of both stacks; DEC-34 |
+| P4C.2 | DONE | c1e3233 | subclass of mamba_ssm.Mamba (selective_scan_fn path) in models/ssm_block.py; step path adds the same bias |
+| P4C.3 | DONE | c1e3233 | not needed: P4C.2 is complete with the mamba_ssm path |
 | P4D.1 | TODO | |  |
 | P4D.2 | TODO | |  |
 | P4E.1 | TODO | |  |
@@ -34,10 +34,10 @@ Time box (days): 10    Days used: 1
 | G4B.1 | GATE | PASS (layer output rel err 9.26e-07, attention branch 1.31e-06, length 3W = 384; rerun with the memory fix) | 0 | |
 | G4B.2 | GATE | PASS (max diff at t >= p+W: parallel 0.0e+00, step 0.0e+00; rerun with the memory fix) | 0 | |
 | G4B.3 | GATE | PASS (max rel err h 4.96e-07, R 2.49e-06 on 5 real flights; rerun with the memory fix) | 0 | |
-| G4C.1 | GATE | not run | 0 | |
-| G4C.2 | GATE | not run | 0 | |
-| G4C.3 | GATE | not run | 0 | |
-| R4C.1 | RECORD | not run | 0 | |
+| G4C.1 | GATE | PASS (max rel err h 4.52e-07, R 1.78e-06 on 5 real flights, random e_p, effect/error 1422) | 0 | |
+| G4C.2 | GATE | PASS (all 6 e_p tables have a non-zero gradient) | 0 | |
+| G4C.3 | GATE | PASS (A3 with e_p = 0 vs A2: max rel err h 0.00e+00, R 0.00e+00) | 0 | |
+| R4C.1 | RECORD | 1.544 (epoch time A3 / A2, batch size 16, peak GPU MB A2 2689, A3 3598) | 0 | |
 | G4D.1 | GATE | not run | 0 | |
 | G4E.1 | GATE | not run | 0 | |
 | G4E.2 | GATE | not run | 0 | |
