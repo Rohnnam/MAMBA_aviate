@@ -1,4 +1,4 @@
-"""P4 checks on real data and the real GPU.   python -m train.p4_checks --sub A     (or --sub B)
+"""P4 checks on real data and the real GPU.   python -m train.p4_checks --sub A     (or --sub B, --sub C)
 
 Sub-step A (two-stack partition, model "A1") writes docs/results/P4A_checks.json. The checks are:
     G4A.1  The heads get only health-stack tensors (forward hooks, on one real batch of DEV flights).
@@ -16,6 +16,16 @@ Sub-step B (sliding-window attention, model "A2") writes docs/results/P4B_checks
     G4B.3  The full model A2 (A1 + SWA): parallel output equals step output on the same real DEV flights as G4A.3 (the check of G4A.3).
     I4B.1  Record, not a gate: 20 training steps of A2 with train_ngafid.fit at the batch size of A0 (16), then 8, then 4 if it does not fit.
            It records the first batch size that fits, the loss and the peak GPU memory. An error is recorded, not raised.
+Sub-step C (phase-conditioned delta, model "A3" = A2 + e_p in every block of both stacks) writes docs/results/P4C_checks.json:
+    G4C.1  Parallel output equals step output with the phase input (fp32, relative error <= TOL_REL_EQUIV), on the same 5 real DEV flights as G4A.3.
+           Rule (fixed before the run): e_p is set to random values first (normal, sd 2.0, seed 0). With e_p = 0 the check would not test the phase path.
+           The output must also differ from the e_p = 0 output by more than 100 times the worst parallel-step error (the bias has an effect that
+           is far above the numerical error). The sd 2.0 and the factor 100 were chosen on synthetic data at init, before any real run.
+    G4C.2  After one backward pass on a real batch of 8 DEV flights (e_p = 0, fp32), every e_p table has a finite, non-zero gradient.
+    G4C.3  With e_p = 0 the output of A3 equals the output of A2 (same seed, so the same other weights), parallel mode, same 5 flights, <= TOL_REL_EQUIV.
+           A3 uses the custom path with the phase input. A2 uses the original fast path of mamba_ssm.
+    R4C.1  Record: epoch time of A3 divided by epoch time of A2. 20 training steps each (epochs 2 to 5, epoch 1 is warm-up), same flights, same batch size.
+    FB4C.1 Record: it applies only if A3 uses the pure-PyTorch scan (scan_ref) and R4C.1 > 4. A3 on the GPU uses selective_scan_fn of mamba_ssm.
 Flights are DEV flights only (the TRAIN part of DEV fold 0, numpy default_rng(0), sorted ids). HOLDOUT is never read (R14).
 The check functions below take a model and tensors, so tests can run them on synthetic data.
 """
@@ -166,6 +176,75 @@ def check_g4b2(swa, tol=G4B2_ABS, p=5, seed=0, batch=2):
     ok = d_par <= tol and d_step <= tol and c_par > tol and c_step > tol
     return {"pass": bool(ok), "tolerance": tol, "changed_step": p, "window": w, "max_diff_at_t_ge_p_plus_W_parallel": d_par,
             "max_diff_at_t_ge_p_plus_W_step": d_step, "control_max_diff_inside_window_parallel": c_par, "control_max_diff_inside_window_step": c_step}
+
+
+def _phase_tables(model):
+    return {n: p for n, p in model.named_parameters() if n.endswith("dt_phase")}
+
+
+EFFECT_OVER_ERROR = 100.0  # G4C.1: the effect of e_p must be at least this many times the worst parallel-step error
+E_P_SD = 2.0
+
+
+def check_g4c1(model, flights, tol, log=None, scale=E_P_SD, seed=0):
+    """Parallel equals step with the phase input, with a random e_p. The model is changed: its e_p stays random."""
+    dev = next(model.parameters()).device
+    g = torch.Generator().manual_seed(seed)
+    with torch.no_grad():
+        for p in _phase_tables(model).values():
+            p.zero_()
+        h0, _ = model.encode(flights[0])
+        for p in _phase_tables(model).values():
+            p.copy_((scale * torch.randn(p.shape, generator=g)).to(dev))
+        h1, _ = model.encode(flights[0])
+    res = check_g4a3(model, flights, tol, log=log, label="G4C.1")
+    effect = rel_err(h1, h0)
+    res["effect_rel_err"] = effect
+    res["e_p_sd"] = scale
+    res["phases_in_flights"] = sorted({int(v) for f in flights for v in torch.unique(f["phase"][f["length_mask"]]).tolist()})
+    worst = max(res["max_rel_err"].values())
+    res["effect_over_worst_error"] = effect / max(worst, 1e-12)
+    res["pass"] = bool(res["pass"] and effect > EFFECT_OVER_ERROR * worst)
+    return res
+
+
+def check_g4c2(model, inputs):
+    """One backward pass with e_p = 0. Every e_p table has a finite, non-zero gradient."""
+    was_training = model.training
+    model.train()
+    tables = _phase_tables(model)
+    with torch.no_grad():
+        for p in tables.values():
+            p.zero_()
+    model.zero_grad(set_to_none=True)
+    out = model(inputs)
+    (out["binary_logit"].sum() + out["issue_logits"].sum()).backward()
+    norms = {n: (float(p.grad.norm()) if p.grad is not None else None) for n, p in tables.items()}
+    present = sorted({int(v) for v in torch.unique(inputs["phase"][inputs["length_mask"]]).tolist()})
+    ok = bool(tables) and all(v is not None and math.isfinite(v) and v > 0.0 for v in norms.values())
+    model.zero_grad(set_to_none=True)
+    model.train(was_training)
+    return {"pass": bool(ok), "n_tables": len(tables), "grad_norms": norms, "phases_in_batch": present}
+
+
+def check_g4c3(model_without, model_with, flights, tol, log=None):
+    """With e_p = 0 the model with phase-delta equals the model without. The other weights must be equal (same seed)."""
+    pw, pp = dict(model_without.named_parameters()), dict(model_with.named_parameters())
+    weights_equal = all(n in pp and torch.equal(pw[n], pp[n]) for n in pw) and set(pp) - set(pw) == set(_phase_tables(model_with))
+    bias_zero = all(float(p.abs().sum()) == 0.0 for p in _phase_tables(model_with).values())
+    worst = {"h": 0.0, "R": 0.0, "binary_logit": 0.0, "issue_logits": 0.0}
+    for n, inp in enumerate(flights, 1):
+        if log:
+            log(f"G4C.3: flight {n} of {len(flights)}, {int(inp['length_mask'].sum())} steps")
+        with torch.no_grad():
+            h0, _ = model_without.encode(inp)
+            h1, _ = model_with.encode(inp)
+            o0, o1 = model_without(inp), model_with(inp)
+        worst["h"] = max(worst["h"], rel_err(h1, h0))
+        for k in ("R", "binary_logit", "issue_logits"):
+            worst[k] = max(worst[k], rel_err(o1[k], o0[k]))
+    ok = weights_equal and bias_zero and all(math.isfinite(v) and v <= tol for v in worst.values())
+    return {"pass": bool(ok), "tolerance": tol, "n_flights": len(flights), "weights_equal": bool(weights_equal), "bias_zero": bool(bias_zero), "max_rel_err": worst}
 
 
 def loss_decreases(losses, window=G4A4_WINDOW):
@@ -333,15 +412,120 @@ def run_sub_b(n_flights=5, out="docs/results/P4B_checks.json", device="auto"):
     return res
 
 
+SMOKE_EPOCH_SKIP = 1  # epoch 1 is warm-up. R4C.1 uses the mean time of epochs 2 to 5.
+
+
+def _smoke_fit(tt, build_model, RunLog, groups, sizes, backend, tr, dev, name, bs, tag):
+    from utils.seed import set_seed
+
+    cfg = tt.config_from_constants(bs, seed=0, max_steps=SMOKE_STEPS, max_epochs=SMOKE_STEPS)
+    log, run_id = _open_runlog(RunLog, tag, {"task": "R4C.1", "model": name, "flights": tr.ids, "fit_config": cfg.__dict__, "device": str(dev)})
+    set_seed(0)
+    model = build_model(name, sizes, backend=backend)
+    if dev.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(dev)
+    fit = tt.fit(model, tr, None, groups, cfg, log.dir, device=dev)
+    times = [r.get("train_seconds", r["seconds"]) for r in fit["history"]][SMOKE_EPOCH_SKIP:]
+    return {"model": name, "batch_size": bs, "steps": fit["steps"], "epochs_timed": len(times), "mean_epoch_seconds": float(np.mean(times)),
+            "losses_finite": bool(all(math.isfinite(v) for v in fit["step_losses"])), "peak_gpu_mb": fit["peak_gpu_mb"], "run_dir": run_id}
+
+
+def run_sub_c(n_flights=5, out="docs/results/P4C_checks.json", device="auto"):
+    from data import ngafid as ng
+    from data.datasets import channel_groups, fold_datasets, make_loader
+    from models.registry import build_model
+    from train import train_ngafid as tt
+    from train.batch_sizes import batch_size_for
+    from train.checks import assert_no_holdout, check_fold
+    from train.g31_overfit import pick_flights
+    from train.inputs import make_inputs
+    from utils.runlog import REPO_ROOT, RunLog
+    from utils.seed import set_seed
+
+    dev = torch.device("cuda" if (device == "auto" and torch.cuda.is_available()) else ("cpu" if device == "auto" else device))
+    backend = "auto" if dev.type == "cuda" else "ref"  # the fused mixer needs CUDA tensors
+    tol = tt.load_constants()["architecture"][REL_TOL_KEY]
+    store = ng.NgafidStore()
+    check_fold(store, "dev", 0)
+    groups = channel_groups(store)
+    sizes = {g: len(ix) for g, ix in groups.items()}
+    tr, _ = fold_datasets(store, "dev", 0)
+    all_train = list(tr.ids)
+    chosen = pick_flights(all_train, n=max(n_flights, 8), seed=0)
+    assert_no_holdout(chosen, store)
+
+    one = []
+    for fid in chosen[:n_flights]:
+        tr.ids = [fid]
+        one.append(make_inputs(next(iter(make_loader(tr, 1, shuffle=False))), groups, dev))
+    tr.ids = chosen[:8]
+    batch8 = make_inputs(next(iter(make_loader(tr, 8, shuffle=False))), groups, dev)
+    all_ph = [int(v) for f in one + [batch8] for v in torch.unique(f["phase"][f["length_mask"]]).tolist()]
+    if min(all_ph) < 0 or max(all_ph) >= 6:
+        raise RuntimeError(f"phase ids outside 0..5 in the check flights: {sorted(set(all_ph))}")
+
+    def fresh(name):
+        set_seed(0)
+        return build_model(name, sizes, backend=backend).to(dev).eval()
+
+    res = {"sub": "C", "model": "A3", "device": str(dev), "backend": fresh("A3").backend, "checks": {}, "records": {}}
+    m3 = fresh("A3")
+    res["n_params"] = m3.n_params
+    res["checks"]["G4C.1"] = check_g4c1(m3, one, tol, log=lambda m: print(m, flush=True))
+    res["checks"]["G4C.1"]["flight_ids"] = chosen[:n_flights]
+    print("G4C.1 done", flush=True)
+    res["checks"]["G4C.2"] = check_g4c2(fresh("A3"), batch8)
+    print("G4C.2 done", flush=True)
+    res["checks"]["G4C.3"] = check_g4c3(fresh("A2"), fresh("A3"), one, tol, log=lambda m: print(m, flush=True))
+    print("G4C.3 done", flush=True)
+    del m3
+    res["pass"] = all(c["pass"] for c in res["checks"].values())
+
+    # R4C.1 and FB4C.1. Records, not gates. Batch size of A0 first, then 8.
+    tr.ids = pick_flights(all_train, n=G4A4_FLIGHTS, seed=0)
+    assert_no_holdout(tr.ids, store)
+    attempts = []
+    for bs in [batch_size_for("A0"), 8]:
+        try:
+            a2 = _smoke_fit(tt, build_model, RunLog, groups, sizes, backend, tr, dev, "A2", bs, "P4C_time_A2")
+            a3 = _smoke_fit(tt, build_model, RunLog, groups, sizes, backend, tr, dev, "A3", bs, "P4C_time_A3")
+            ratio = a3["mean_epoch_seconds"] / a2["mean_epoch_seconds"]
+            res["records"]["R4C.1"] = {"epoch_time_ratio_A3_over_A2": ratio, "A2": a2, "A3": a3, "batch_size": bs, "attempts": attempts}
+            break
+        except Exception as e:  # a record. It does not change a gate.
+            attempts.append({"batch_size": bs, "error": f"{type(e).__name__}: {str(e)[:300]}"})
+            if dev.type == "cuda":
+                import gc
+
+                gc.collect()
+                torch.cuda.empty_cache()
+    else:
+        res["records"]["R4C.1"] = {"error": attempts[-1]["error"], "attempts": attempts}
+    uses_scan_ref = res["backend"] == "ref"
+    ratio = res["records"]["R4C.1"].get("epoch_time_ratio_A3_over_A2")
+    res["records"]["FB4C.1"] = {"uses_scan_ref": uses_scan_ref, "ratio": ratio, "trigger": bool(uses_scan_ref and ratio is not None and ratio > 4),
+                                "note": "applies only if A3 uses scan_ref and R4C.1 > 4"}
+    path = Path(out)
+    path = path if path.is_absolute() else REPO_ROOT / path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    for k, v in res["checks"].items():
+        print(f"{k}: {'PASS' if v['pass'] else 'FAIL'}  " + json.dumps({a: b for a, b in v.items() if a not in ('pass', 'flight_ids', 'lengths')}))
+    print("R4C.1 (record):", json.dumps(res["records"]["R4C.1"]))
+    print("FB4C.1 (record):", json.dumps(res["records"]["FB4C.1"]))
+    print("P4C:", "ALL PASS" if res["pass"] else "FAIL")
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--sub", required=True, choices=["A", "B"])
+    ap.add_argument("--sub", required=True, choices=["A", "B", "C"])
     ap.add_argument("--n-flights", type=int, default=5)
     ap.add_argument("--out", default=None)
     ap.add_argument("--device", default="auto")
     a = ap.parse_args(argv)
     out = a.out or f"docs/results/P4{a.sub}_checks.json"
-    res = (run_sub_a if a.sub == "A" else run_sub_b)(a.n_flights, out, a.device)
+    res = {"A": run_sub_a, "B": run_sub_b, "C": run_sub_c}[a.sub](a.n_flights, out, a.device)
     return 0 if res["pass"] else 3
 
 
