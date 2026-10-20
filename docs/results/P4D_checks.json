@@ -1,0 +1,123 @@
+{
+  "sub": "D",
+  "model": "A3_mamba2",
+  "device": "cuda",
+  "backend": "fused",
+  "n_params": 255108,
+  "mamba2": {
+    "ssm": "mamba2",
+    "d_state": 64,
+    "headdim": 16,
+    "d_model": 64,
+    "expand": 2,
+    "d_conv": 4
+  },
+  "checks": {
+    "G4D.1": {
+      "pass": false,
+      "tolerance": 0.001,
+      "n_flights": 5,
+      "max_rel_err": {
+        "h": 0.002913358621299267,
+        "R": 0.00024814880453050137,
+        "binary_logit": 0.0006289181183092296,
+        "issue_logits": 0.00028322244179435074
+      },
+      "lengths": [
+        4899,
+        6037,
+        5928,
+        3531,
+        2426
+      ],
+      "effect_rel_err": 0.7868309020996094,
+      "e_p_sd": 2.0,
+      "phases_in_flights": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effect_over_worst_error": 270.07691272443054,
+      "flight_ids": [
+        5638,
+        6140,
+        6792,
+        13620,
+        14296
+      ]
+    },
+    "G4D.2": {
+      "pass": true,
+      "ssm": "mamba2",
+      "nheads": 8,
+      "shapes_ok": true,
+      "n_tables": 6,
+      "grad_norms": {
+        "ctx_blocks.0.mixer.dt_phase": 0.08985698223114014,
+        "ctx_blocks.1.mixer.dt_phase": 0.051737040281295776,
+        "health_blocks.0.mixer.dt_phase": 0.04829874262213707,
+        "health_blocks.1.mixer.dt_phase": 0.03083166852593422,
+        "health_blocks.2.mixer.dt_phase": 0.030288491398096085,
+        "health_blocks.3.mixer.dt_phase": 0.03228328004479408
+      },
+      "phases_in_batch": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "G4D.3": {
+      "pass": true,
+      "tolerance": 0.001,
+      "n_flights": 5,
+      "weights_equal": true,
+      "bias_zero": true,
+      "max_rel_err": {
+        "h": 0.0,
+        "R": 0.0,
+        "binary_logit": 0.0,
+        "issue_logits": 0.0
+      }
+    }
+  },
+  "records": {
+    "I4D.1": {
+      "fits_at_batch_size": 16,
+      "steps": 20,
+      "losses_finite": true,
+      "peak_gpu_mb": 4170.2294921875,
+      "attempts": []
+    },
+    "R4D.1": {
+      "epoch_time_ratio_A3_mamba2_over_A3": 0.9548712649462037,
+      "A3": {
+        "model": "A3",
+        "batch_size": 16,
+        "steps": 20,
+        "epochs_timed": 4,
+        "mean_epoch_seconds": 3.6876431703567505,
+        "losses_finite": true,
+        "peak_gpu_mb": 3597.97705078125,
+        "run_dir": "P4D_time_A3"
+      },
+      "A3_mamba2": {
+        "model": "A3_mamba2",
+        "batch_size": 16,
+        "steps": 20,
+        "epochs_timed": 4,
+        "mean_epoch_seconds": 3.5212244987487793,
+        "losses_finite": true,
+        "peak_gpu_mb": 4170.2294921875,
+        "run_dir": "P4D_smoke_A3_mamba2"
+      },
+      "batch_size": 16
+    }
+  },
+  "pass": false
+}
