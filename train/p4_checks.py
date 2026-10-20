@@ -1,4 +1,4 @@
-"""P4 checks on real data and the real GPU.   python -m train.p4_checks --sub A     (or --sub B, --sub C)
+"""P4 checks on real data and the real GPU.   python -m train.p4_checks --sub A     (or --sub B, --sub C, --sub D)
 
 Sub-step A (two-stack partition, model "A1") writes docs/results/P4A_checks.json. The checks are:
     G4A.1  The heads get only health-stack tensors (forward hooks, on one real batch of DEV flights).
@@ -26,6 +26,16 @@ Sub-step C (phase-conditioned delta, model "A3" = A2 + e_p in every block of bot
            A3 uses the custom path with the phase input. A2 uses the original fast path of mamba_ssm.
     R4C.1  Record: epoch time of A3 divided by epoch time of A2. 20 training steps each (epochs 2 to 5, epoch 1 is warm-up), same flights, same batch size.
     FB4C.1 Record: it applies only if A3 uses the pure-PyTorch scan (scan_ref) and R4C.1 > 4. A3 on the GPU uses selective_scan_fn of mamba_ssm.
+Sub-step D (Mamba-2 option, `ssm: mamba2`, models "A2_mamba2" and "A3_mamba2") writes docs/results/P4D_checks.json:
+    G4D.1  The plan gate. A3_mamba2 (two-stack + SWA + phase-delta + Mamba-2 blocks): parallel output equals step output (fp32, relative error <= TOL_REL_EQUIV)
+           on the same 5 real DEV flights as G4A.3. The rule of G4C.1 applies unchanged: e_p random (sd 2.0, seed 0), and its effect above 100 times the
+           worst parallel-step error. Parallel mode is the fused Mamba-2 (Mamba2Phase) on a GPU. Step mode is the reference step path.
+    G4D.2  Own addition (PLAN P4D.2 says e_p has the size of the number of heads): every e_p table has shape (6, nheads) with nheads = d_inner / headdim,
+           and after one backward pass on a real batch of 8 DEV flights (e_p = 0, fp32) every table has a finite non-zero gradient (the rule of G4C.2).
+    G4D.3  Own addition (the rule of G4C.3 for Mamba-2): with e_p = 0, A3_mamba2 equals A2_mamba2 (same seed, same other weights), parallel mode, <= TOL_REL_EQUIV.
+    I4D.1  Record: 20 training steps of A3_mamba2 with train_ngafid.fit at batch size 16, then 8, then 4 if it does not fit. Peak GPU memory.
+    R4D.1  Record: epoch time of A3_mamba2 divided by epoch time of A3 (same rule as R4C.1), at the first batch size that fits both.
+G4D.2 and G4D.3 are not in the plan. They test what P4D.2 and P4C.1 imply for Mamba-2. If one fails, P4D is not done.
 Flights are DEV flights only (the TRAIN part of DEV fold 0, numpy default_rng(0), sorted ids). HOLDOUT is never read (R14).
 The check functions below take a model and tensors, so tests can run them on synthetic data.
 """
@@ -186,7 +196,7 @@ EFFECT_OVER_ERROR = 100.0  # G4C.1: the effect of e_p must be at least this many
 E_P_SD = 2.0
 
 
-def check_g4c1(model, flights, tol, log=None, scale=E_P_SD, seed=0):
+def check_g4c1(model, flights, tol, log=None, scale=E_P_SD, seed=0, label="G4C.1"):
     """Parallel equals step with the phase input, with a random e_p. The model is changed: its e_p stays random."""
     dev = next(model.parameters()).device
     g = torch.Generator().manual_seed(seed)
@@ -197,7 +207,7 @@ def check_g4c1(model, flights, tol, log=None, scale=E_P_SD, seed=0):
         for p in _phase_tables(model).values():
             p.copy_((scale * torch.randn(p.shape, generator=g)).to(dev))
         h1, _ = model.encode(flights[0])
-    res = check_g4a3(model, flights, tol, log=log, label="G4C.1")
+    res = check_g4a3(model, flights, tol, log=log, label=label)
     effect = rel_err(h1, h0)
     res["effect_rel_err"] = effect
     res["e_p_sd"] = scale
@@ -227,7 +237,7 @@ def check_g4c2(model, inputs):
     return {"pass": bool(ok), "n_tables": len(tables), "grad_norms": norms, "phases_in_batch": present}
 
 
-def check_g4c3(model_without, model_with, flights, tol, log=None):
+def check_g4c3(model_without, model_with, flights, tol, log=None, label="G4C.3"):
     """With e_p = 0 the model with phase-delta equals the model without. The other weights must be equal (same seed)."""
     pw, pp = dict(model_without.named_parameters()), dict(model_with.named_parameters())
     weights_equal = all(n in pp and torch.equal(pw[n], pp[n]) for n in pw) and set(pp) - set(pw) == set(_phase_tables(model_with))
@@ -235,7 +245,7 @@ def check_g4c3(model_without, model_with, flights, tol, log=None):
     worst = {"h": 0.0, "R": 0.0, "binary_logit": 0.0, "issue_logits": 0.0}
     for n, inp in enumerate(flights, 1):
         if log:
-            log(f"G4C.3: flight {n} of {len(flights)}, {int(inp['length_mask'].sum())} steps")
+            log(f"{label}: flight {n} of {len(flights)}, {int(inp['length_mask'].sum())} steps")
         with torch.no_grad():
             h0, _ = model_without.encode(inp)
             h1, _ = model_with.encode(inp)
@@ -245,6 +255,28 @@ def check_g4c3(model_without, model_with, flights, tol, log=None):
             worst[k] = max(worst[k], rel_err(o1[k], o0[k]))
     ok = weights_equal and bias_zero and all(math.isfinite(v) and v <= tol for v in worst.values())
     return {"pass": bool(ok), "tolerance": tol, "n_flights": len(flights), "weights_equal": bool(weights_equal), "bias_zero": bool(bias_zero), "max_rel_err": worst}
+
+
+def check_g4d1(model, flights, tol, log=None, scale=E_P_SD, seed=0):
+    """G4D.1. The rule of G4C.1 on the Mamba-2 model with all components."""
+    return check_g4c1(model, flights, tol, log=log, scale=scale, seed=seed, label="G4D.1")
+
+
+def check_g4d2(model, inputs):
+    """G4D.2. e_p has one entry per head (and per phase) in every block, and a non-zero gradient after one backward pass (the rule of G4C.2)."""
+    cfg = model.config
+    heads = (cfg["expand"] * cfg["d_model"]) // cfg["headdim"] if cfg["ssm"] == "mamba2" else None
+    tables = _phase_tables(model)
+    shapes = {n: list(p.shape) for n, p in tables.items()}
+    shape_ok = bool(tables) and heads is not None and all(sh == [cfg["n_phases"], heads] for sh in shapes.values())
+    grad = check_g4c2(model, inputs)
+    return {"pass": bool(shape_ok and grad["pass"]), "ssm": cfg["ssm"], "nheads": heads, "shapes_ok": bool(shape_ok),
+            "n_tables": grad["n_tables"], "grad_norms": grad["grad_norms"], "phases_in_batch": grad["phases_in_batch"]}
+
+
+def check_g4d3(model_without, model_with, flights, tol, log=None):
+    """G4D.3. The rule of G4C.3 on the Mamba-2 models."""
+    return check_g4c3(model_without, model_with, flights, tol, log=log, label="G4D.3")
 
 
 def loss_decreases(losses, window=G4A4_WINDOW):
@@ -415,11 +447,11 @@ def run_sub_b(n_flights=5, out="docs/results/P4B_checks.json", device="auto"):
 SMOKE_EPOCH_SKIP = 1  # epoch 1 is warm-up. R4C.1 uses the mean time of epochs 2 to 5.
 
 
-def _smoke_fit(tt, build_model, RunLog, groups, sizes, backend, tr, dev, name, bs, tag):
+def _smoke_fit(tt, build_model, RunLog, groups, sizes, backend, tr, dev, name, bs, tag, task="R4C.1"):
     from utils.seed import set_seed
 
     cfg = tt.config_from_constants(bs, seed=0, max_steps=SMOKE_STEPS, max_epochs=SMOKE_STEPS)
-    log, run_id = _open_runlog(RunLog, tag, {"task": "R4C.1", "model": name, "flights": tr.ids, "fit_config": cfg.__dict__, "device": str(dev)})
+    log, run_id = _open_runlog(RunLog, tag, {"task": task, "model": name, "flights": tr.ids, "fit_config": cfg.__dict__, "device": str(dev)})
     set_seed(0)
     model = build_model(name, sizes, backend=backend)
     if dev.type == "cuda":
@@ -517,15 +549,99 @@ def run_sub_c(n_flights=5, out="docs/results/P4C_checks.json", device="auto"):
     return res
 
 
+def run_sub_d(n_flights=5, out="docs/results/P4D_checks.json", device="auto"):
+    from data import ngafid as ng
+    from data.datasets import channel_groups, fold_datasets, make_loader
+    from models.registry import build_model
+    from train import train_ngafid as tt
+    from train.batch_sizes import batch_size_for
+    from train.checks import assert_no_holdout, check_fold
+    from train.g31_overfit import pick_flights
+    from train.inputs import make_inputs
+    from utils.runlog import REPO_ROOT, RunLog
+
+    dev = torch.device("cuda" if (device == "auto" and torch.cuda.is_available()) else ("cpu" if device == "auto" else device))
+    backend = "auto" if dev.type == "cuda" else "ref"  # the fused mixer needs CUDA tensors
+    tol = tt.load_constants()["architecture"][REL_TOL_KEY]
+    store = ng.NgafidStore()
+    check_fold(store, "dev", 0)
+    groups = channel_groups(store)
+    sizes = {g: len(ix) for g, ix in groups.items()}
+    tr, _ = fold_datasets(store, "dev", 0)
+    all_train = list(tr.ids)
+    chosen = pick_flights(all_train, n=max(n_flights, 8), seed=0)
+    assert_no_holdout(chosen, store)
+
+    one = []
+    for fid in chosen[:n_flights]:
+        tr.ids = [fid]
+        one.append(make_inputs(next(iter(make_loader(tr, 1, shuffle=False))), groups, dev))
+    tr.ids = chosen[:8]
+    batch8 = make_inputs(next(iter(make_loader(tr, 8, shuffle=False))), groups, dev)
+
+    def fresh(name):
+        from utils.seed import set_seed
+
+        set_seed(0)
+        return build_model(name, sizes, backend=backend).to(dev).eval()
+
+    m3 = fresh("A3_mamba2")
+    res = {"sub": "D", "model": "A3_mamba2", "device": str(dev), "backend": m3.backend, "n_params": m3.n_params,
+           "mamba2": {k: m3.config[k] for k in ("ssm", "d_state", "headdim", "d_model", "expand", "d_conv")}, "checks": {}, "records": {}}
+    res["checks"]["G4D.1"] = check_g4d1(m3, one, tol, log=lambda m: print(m, flush=True))
+    res["checks"]["G4D.1"]["flight_ids"] = chosen[:n_flights]
+    print("G4D.1 done", flush=True)
+    del m3
+    res["checks"]["G4D.2"] = check_g4d2(fresh("A3_mamba2"), batch8)
+    print("G4D.2 done", flush=True)
+    res["checks"]["G4D.3"] = check_g4d3(fresh("A2_mamba2"), fresh("A3_mamba2"), one, tol, log=lambda m: print(m, flush=True))
+    print("G4D.3 done", flush=True)
+    res["pass"] = all(c["pass"] for c in res["checks"].values())
+
+    # I4D.1 and R4D.1. Records, not gates. Batch size of A0 first, then 8, then 4.
+    tr.ids = pick_flights(all_train, n=G4A4_FLIGHTS, seed=0)
+    assert_no_holdout(tr.ids, store)
+    attempts = []
+    for bs in [batch_size_for("A0"), 8, 4]:
+        try:
+            a3 = _smoke_fit(tt, build_model, RunLog, groups, sizes, backend, tr, dev, "A3", bs, "P4D_time_A3", task="R4D.1")
+            m2 = _smoke_fit(tt, build_model, RunLog, groups, sizes, backend, tr, dev, "A3_mamba2", bs, "P4D_smoke_A3_mamba2", task="I4D.1")
+            ratio = m2["mean_epoch_seconds"] / a3["mean_epoch_seconds"]
+            res["records"]["I4D.1"] = {"fits_at_batch_size": bs, "steps": m2["steps"], "losses_finite": m2["losses_finite"], "peak_gpu_mb": m2["peak_gpu_mb"],
+                                       "attempts": attempts}
+            res["records"]["R4D.1"] = {"epoch_time_ratio_A3_mamba2_over_A3": ratio, "A3": a3, "A3_mamba2": m2, "batch_size": bs}
+            break
+        except Exception as e:  # a record. It does not change a gate.
+            attempts.append({"batch_size": bs, "error": f"{type(e).__name__}: {str(e)[:300]}"})
+            if dev.type == "cuda":
+                import gc
+
+                gc.collect()
+                torch.cuda.empty_cache()
+    else:
+        res["records"]["I4D.1"] = {"fits_at_batch_size": None, "error": attempts[-1]["error"], "attempts": attempts}
+        res["records"]["R4D.1"] = {"error": attempts[-1]["error"]}
+    path = Path(out)
+    path = path if path.is_absolute() else REPO_ROOT / path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    for k, v in res["checks"].items():
+        print(f"{k}: {'PASS' if v['pass'] else 'FAIL'}  " + json.dumps({a: b for a, b in v.items() if a not in ('pass', 'flight_ids', 'lengths')}))
+    print("I4D.1 (record):", json.dumps(res["records"]["I4D.1"]))
+    print("R4D.1 (record):", json.dumps(res["records"]["R4D.1"]))
+    print("P4D:", "ALL PASS" if res["pass"] else "FAIL")
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--sub", required=True, choices=["A", "B", "C"])
+    ap.add_argument("--sub", required=True, choices=["A", "B", "C", "D"])
     ap.add_argument("--n-flights", type=int, default=5)
     ap.add_argument("--out", default=None)
     ap.add_argument("--device", default="auto")
     a = ap.parse_args(argv)
     out = a.out or f"docs/results/P4{a.sub}_checks.json"
-    res = {"A": run_sub_a, "B": run_sub_b, "C": run_sub_c}[a.sub](a.n_flights, out, a.device)
+    res = {"A": run_sub_a, "B": run_sub_b, "C": run_sub_c, "D": run_sub_d}[a.sub](a.n_flights, out, a.device)
     return 0 if res["pass"] else 3
 
 

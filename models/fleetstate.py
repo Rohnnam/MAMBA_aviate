@@ -1,5 +1,7 @@
-"""P4A, P4B, P4C. FleetState, two-stack partition (PLAN P4A) with optional sliding-window attention (P4B) and phase-conditioned delta (P4C).
-Registered here as "A1" (two-stack only), "A2" (A1 + SWA after health blocks 2 and 4) and "A3" (A2 + phase-delta in every block). PLAN P5.4.
+"""P4A, P4B, P4C, P4D. FleetState, two-stack partition (PLAN P4A) with optional sliding-window attention (P4B), phase-conditioned delta (P4C)
+and a Mamba-2 option (P4D, config key `ssm`: "mamba1" or "mamba2").
+Registered here as "A1" (two-stack only), "A2" (A1 + SWA after health blocks 2 and 4), "A3" (A2 + phase-delta in every block) (PLAN P5.4),
+and "A2_mamba2", "A3_mamba2": A2 and A3 with Mamba-2 blocks (DEC-35).
 
 Context stack   L_C blocks. Input: the operational channels and their masks.
 Health stack    L_H blocks. Input at step t = concat(monitoring and mixed channels with their masks,
@@ -21,7 +23,7 @@ import torch
 from torch import nn
 
 from models.registry import load_constants, register
-from models.ssm_block import N_PHASES, SSMBlock
+from models.ssm_block import MAMBA2_D_STATE, MAMBA2_HEADDIM, N_PHASES, SSM_VARIANTS, SSMBlock
 from models.swa import SlidingWindowAttention
 from models.vanilla import GROUP_ORDER, N_ISSUE, A0, RMSNorm, resolve_backend
 
@@ -31,11 +33,13 @@ HEALTH_GROUPS = ("monitoring", "mixed")
 
 class FleetState(nn.Module):
     def __init__(self, group_sizes, d_model=64, l_c=2, l_h=4, d_state=16, d_conv=4, expand=2, n_issue=N_ISSUE, backend="ref",
-                 swa_after=(), swa_window=128, swa_heads=4, name="A1", phase_delta=False, n_phases=N_PHASES):
+                 swa_after=(), swa_window=128, swa_heads=4, name="A1", phase_delta=False, n_phases=N_PHASES, ssm="mamba1", headdim=MAMBA2_HEADDIM):
         super().__init__()
         missing = [g for g in GROUP_ORDER if g not in group_sizes]
         if missing:
             raise KeyError(f"group_sizes lacks the groups {missing}")
+        if ssm not in SSM_VARIANTS:
+            raise ValueError(f"ssm must be one of {SSM_VARIANTS}, not {ssm!r}")
         self.group_sizes = {g: int(group_sizes[g]) for g in GROUP_ORDER}
         self.backend = resolve_backend(backend)
         self.d_model = int(d_model)
@@ -45,6 +49,7 @@ class FleetState(nn.Module):
             "context_raw_groups": list(CONTEXT_GROUPS), "health_raw_groups": list(HEALTH_GROUPS),
             "swa": bool(swa_after), "swa_after": [int(i) for i in swa_after], "swa_window": int(swa_window), "swa_heads": int(swa_heads),
             "phase_delta": bool(phase_delta), "n_phases": int(n_phases) if phase_delta else 0,
+            "ssm": ssm, "headdim": int(headdim) if ssm == "mamba2" else None,
         }
         self.phase_delta = bool(phase_delta)
         nph = self.config["n_phases"]
@@ -57,11 +62,11 @@ class FleetState(nn.Module):
         n_ctx_in = 2 * sum(self.group_sizes[g] for g in CONTEXT_GROUPS)
         n_health_raw = 2 * sum(self.group_sizes[g] for g in HEALTH_GROUPS)
         self.ctx_in = nn.Linear(n_ctx_in, self.d_model)
-        self.ctx_blocks = nn.ModuleList([SSMBlock(self.d_model, d_state, d_conv, expand, self.backend, nph) for _ in range(int(l_c))])
+        self.ctx_blocks = nn.ModuleList([SSMBlock(self.d_model, d_state, d_conv, expand, self.backend, nph, ssm, headdim) for _ in range(int(l_c))])
         self.ctx_norm = RMSNorm(self.d_model)
         self.ctx_proj = nn.Linear(self.d_model, self.d_model)
         self.health_in = nn.Linear(n_health_raw + self.d_model, self.d_model)
-        self.health_blocks = nn.ModuleList([SSMBlock(self.d_model, d_state, d_conv, expand, self.backend, nph) for _ in range(int(l_h))])
+        self.health_blocks = nn.ModuleList([SSMBlock(self.d_model, d_state, d_conv, expand, self.backend, nph, ssm, headdim) for _ in range(int(l_h))])
         self.swa_layers = nn.ModuleList([SlidingWindowAttention(self.d_model, int(swa_heads), int(swa_window)) for _ in swa_after])
         self._swa_at = {b: i for i, b in enumerate(swa_after)}  # health block number (1-based) -> index in swa_layers
         self.health_norm = RMSNorm(self.d_model)
@@ -197,4 +202,28 @@ def _build_a3(group_sizes, backend):
         group_sizes, d_model=arch["A0"]["d_model"], l_c=arch["L_C"], l_h=arch["L_H"], d_state=arch["D_STATE"],
         d_conv=arch["D_CONV"], expand=arch["EXPAND"], backend=backend,
         swa_after=arch["SWA_POSITION"], swa_window=arch["SWA_W_START"], swa_heads=arch["SWA_HEADS"], name="A3", phase_delta=True,
+    )
+
+
+@register("A2_mamba2")
+def _build_a2_mamba2(group_sizes, backend):
+    """A2 with Mamba-2 blocks (P4D). State size MAMBA2_D_STATE, headdim MAMBA2_HEADDIM (DEC-35). The other values are those of A2."""
+    arch = load_constants()["architecture"]
+    return FleetState(
+        group_sizes, d_model=arch["A0"]["d_model"], l_c=arch["L_C"], l_h=arch["L_H"], d_state=MAMBA2_D_STATE,
+        d_conv=arch["D_CONV"], expand=arch["EXPAND"], backend=backend,
+        swa_after=arch["SWA_POSITION"], swa_window=arch["SWA_W_START"], swa_heads=arch["SWA_HEADS"], name="A2_mamba2",
+        ssm="mamba2", headdim=MAMBA2_HEADDIM,
+    )
+
+
+@register("A3_mamba2")
+def _build_a3_mamba2(group_sizes, backend):
+    """A3 with Mamba-2 blocks (P4D): two-stack + SWA + phase-delta (e_p of size nheads) + mamba2. This is the model of G4D.1."""
+    arch = load_constants()["architecture"]
+    return FleetState(
+        group_sizes, d_model=arch["A0"]["d_model"], l_c=arch["L_C"], l_h=arch["L_H"], d_state=MAMBA2_D_STATE,
+        d_conv=arch["D_CONV"], expand=arch["EXPAND"], backend=backend,
+        swa_after=arch["SWA_POSITION"], swa_window=arch["SWA_W_START"], swa_heads=arch["SWA_HEADS"], name="A3_mamba2", phase_delta=True,
+        ssm="mamba2", headdim=MAMBA2_HEADDIM,
     )
