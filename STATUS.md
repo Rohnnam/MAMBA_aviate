@@ -18,11 +18,11 @@ Time box (days): 10    Days used: 4
 | P4C.3 | DONE | c1e3233 | not needed: P4C.2 is complete with the mamba_ssm path |
 | P4D.1 | DONE | af21f60 | config key ssm: mamba1 | mamba2 (FleetState, SSMBlock); models A2_mamba2, A3_mamba2; DEC-35 |
 | P4D.2 | DONE | af21f60 | e_p of shape (6, nheads) in every block; headdim 16, state size 64; DEC-35 |
-| P4E.1 | TODO | |  |
-| P4E.2 | TODO | |  |
-| P4E.3 | TODO | |  |
-| P4E.4 | TODO | |  |
-| P4E.5 | TODO | |  |
+| P4E.1 | DONE | 521b548 | models/streaming.py: StateBundle (SSM and conv state, SWA ring buffers, running sum and count, phase machine state, model hash, step count); DEC-36 |
+| P4E.2 | DONE | 521b548 | StreamingModel.step(row, bundle) -> (output, bundle); phase made by PhaseMachine.step from raw AltMSL, IAS, VSpd |
+| P4E.3 | DONE | 521b548 | StreamingModel.finalize(bundle) -> R (running mean of the health-stack output) |
+| P4E.4 | DONE | 521b548 | serialize (torch.save to a byte buffer) and deserialize (weights_only, model hash, phase hash, shapes checked) |
+| P4E.5 | DONE | 521b548 | new_bundle() = the zero state; reset at the start of each flight (D1, D20) |
 
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
@@ -43,10 +43,10 @@ Time box (days): 10    Days used: 4
 | G4D.3 | GATE (own addition, DEC-35) | PASS (A3_mamba2 with e_p = 0 vs A2_mamba2: max rel err h 0.00e+00, R 0.00e+00) | 0 | |
 | I4D.1 | RECORD | A3_mamba2 trains 20 steps at batch size 16, peak GPU MB 4170 (first run, training settings) | 0 | |
 | R4D.1 | RECORD | 0.955 (epoch time A3_mamba2 / A3, batch size 16, peak GPU MB A3 3598, A3_mamba2 4170; first run) | 0 | |
-| G4E.1 | GATE | not run | 0 | |
-| G4E.2 | GATE | not run | 0 | |
-| G4E.3 | GATE | not run | 0 | |
-| R4E.1 | RECORD | not run | 0 | |
+| G4E.1 | GATE | PASS (A3, random e_p: max rel err R 1.78e-06, binary logit 1.05e-05, issue logits 1.73e-06 on 5 real DEV flights; phase ids equal to the training path: True) | 0 | P4E_checks.json |
+| G4E.2 | GATE | PASS (break at the middle of 5 real flights, serialize, deserialize, continue: final bundle and R bit for bit equal) | 0 | P4E_checks.json |
+| G4E.3 | GATE | PASS (serialized size 198162 bytes after 1,000, 5,000 and 20,000 steps; also the same at 0 steps: True) | 0 | P4E_checks.json |
+| R4E.1 | RECORD | serialized StateBundle bytes: A3_d64 198162, A3_d128 387858, A3_mamba2_d64 354898, A3_mamba2_d128 692050 | 0 | P4E_checks.json |
 
 ## Fallbacks applied
 - none
