@@ -1,0 +1,80 @@
+{
+  "sub": "E",
+  "model": "A3",
+  "device": "cuda",
+  "backend": "fused",
+  "n_params": 246996,
+  "checks": {
+    "G4E.1": {
+      "pass": true,
+      "tolerance": 0.001,
+      "n_flights": 5,
+      "max_rel_err": {
+        "R": 1.7845735555965803e-06,
+        "binary_logit": 1.050344781106105e-05,
+        "issue_logits": 1.7268479268750525e-06
+      },
+      "phases_equal_to_training_path": true,
+      "lengths": [
+        4899,
+        6037,
+        5928,
+        3531,
+        2426
+      ],
+      "flight_ids": [
+        5638,
+        6140,
+        6792,
+        13620,
+        14296
+      ]
+    },
+    "G4E.2": {
+      "pass": true,
+      "n_flights": 5,
+      "cut_steps": [
+        2449,
+        3018,
+        2964,
+        1765,
+        1213
+      ],
+      "serialized_bytes": [
+        198162,
+        198162,
+        198162,
+        198162,
+        198162
+      ],
+      "rule": "final bundle and R bit for bit equal"
+    },
+    "G4E.3": {
+      "pass": true,
+      "steps": [
+        1000,
+        5000,
+        20000
+      ],
+      "bytes": {
+        "0": 198162,
+        "1": 198162,
+        "1000": 198162,
+        "5000": 198162,
+        "20000": 198162
+      },
+      "same_as_zero_bundle": true,
+      "flight_steps": 4899
+    }
+  },
+  "records": {
+    "R4E.1_bytes_per_serialized_bundle": {
+      "A3_d64": 198162,
+      "A3_d128": 387858,
+      "A3_mamba2_d64": 354898,
+      "A3_mamba2_d128": 692050
+    }
+  },
+  "phase_logic_rev": 1,
+  "pass": true
+}
