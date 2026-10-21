@@ -35,6 +35,11 @@ Sub-step D (Mamba-2 option, `ssm: mamba2`, models "A2_mamba2" and "A3_mamba2") w
     G4D.3  Own addition (the rule of G4C.3 for Mamba-2): with e_p = 0, A3_mamba2 equals A2_mamba2 (same seed, same other weights), parallel mode, <= TOL_REL_EQUIV.
     I4D.1  Record: 20 training steps of A3_mamba2 with train_ngafid.fit at batch size 16, then 8, then 4 if it does not fit. Peak GPU memory.
     R4D.1  Record: epoch time of A3_mamba2 divided by epoch time of A3 (same rule as R4C.1), at the first batch size that fits both.
+           (Measured in the first run, with the default kernels. See the note on fp32 below.)
+fp32 in G4D: the Triton kernels of Mamba-2 (mamba_chunk_scan_combined) use TF32 for their matrix products by default on this GPU. That gives a relative error of about
+1.6e-3 against the reference scan in float32, with no error in the step path (probe, DEC-35). G4D runs with TRITON_F32_DEFAULT=ieee, so that the kernels
+compute in real fp32, as the gate says. `--sub D` refuses to run without it. The records I4D.1 and R4D.1 are not made in this run: they must be
+measured with the settings of training (default kernels, bf16), so they are taken from the first run (P4D_checks_run1.json).
 G4D.2 and G4D.3 are not in the plan. They test what P4D.2 and P4C.1 imply for Mamba-2. If one fails, P4D is not done.
 Flights are DEV flights only (the TRAIN part of DEV fold 0, numpy default_rng(0), sorted ids). HOLDOUT is never read (R14).
 The check functions below take a model and tensors, so tests can run them on synthetic data.
@@ -44,6 +49,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -549,16 +555,29 @@ def run_sub_c(n_flights=5, out="docs/results/P4C_checks.json", device="auto"):
     return res
 
 
+F32_ENV = "TRITON_F32_DEFAULT"
+F32_REQUIRED = "ieee"
+
+
+def require_fp32_kernels(environ=None):
+    """G4D compares fp32 paths. The Triton kernels of Mamba-2 must compute in real fp32, not TF32 (DEC-35). Set before the process starts."""
+    environ = os.environ if environ is None else environ
+    got = environ.get(F32_ENV)
+    if got != F32_REQUIRED:
+        raise RuntimeError(f"G4D needs {F32_ENV}={F32_REQUIRED} (real fp32 in the Triton kernels). It is {got!r}. "
+                           f"Run:  {F32_ENV}={F32_REQUIRED} python -m train.p4_checks --sub D")
+
+
 def run_sub_d(n_flights=5, out="docs/results/P4D_checks.json", device="auto"):
+    require_fp32_kernels()
     from data import ngafid as ng
     from data.datasets import channel_groups, fold_datasets, make_loader
     from models.registry import build_model
     from train import train_ngafid as tt
-    from train.batch_sizes import batch_size_for
     from train.checks import assert_no_holdout, check_fold
     from train.g31_overfit import pick_flights
     from train.inputs import make_inputs
-    from utils.runlog import REPO_ROOT, RunLog
+    from utils.runlog import REPO_ROOT
 
     dev = torch.device("cuda" if (device == "auto" and torch.cuda.is_available()) else ("cpu" if device == "auto" else device))
     backend = "auto" if dev.type == "cuda" else "ref"  # the fused mixer needs CUDA tensors
@@ -598,37 +617,15 @@ def run_sub_d(n_flights=5, out="docs/results/P4D_checks.json", device="auto"):
     print("G4D.3 done", flush=True)
     res["pass"] = all(c["pass"] for c in res["checks"].values())
 
-    # I4D.1 and R4D.1. Records, not gates. Batch size of A0 first, then 8, then 4.
-    tr.ids = pick_flights(all_train, n=G4A4_FLIGHTS, seed=0)
-    assert_no_holdout(tr.ids, store)
-    attempts = []
-    for bs in [batch_size_for("A0"), 8, 4]:
-        try:
-            a3 = _smoke_fit(tt, build_model, RunLog, groups, sizes, backend, tr, dev, "A3", bs, "P4D_time_A3", task="R4D.1")
-            m2 = _smoke_fit(tt, build_model, RunLog, groups, sizes, backend, tr, dev, "A3_mamba2", bs, "P4D_smoke_A3_mamba2", task="I4D.1")
-            ratio = m2["mean_epoch_seconds"] / a3["mean_epoch_seconds"]
-            res["records"]["I4D.1"] = {"fits_at_batch_size": bs, "steps": m2["steps"], "losses_finite": m2["losses_finite"], "peak_gpu_mb": m2["peak_gpu_mb"],
-                                       "attempts": attempts}
-            res["records"]["R4D.1"] = {"epoch_time_ratio_A3_mamba2_over_A3": ratio, "A3": a3, "A3_mamba2": m2, "batch_size": bs}
-            break
-        except Exception as e:  # a record. It does not change a gate.
-            attempts.append({"batch_size": bs, "error": f"{type(e).__name__}: {str(e)[:300]}"})
-            if dev.type == "cuda":
-                import gc
-
-                gc.collect()
-                torch.cuda.empty_cache()
-    else:
-        res["records"]["I4D.1"] = {"fits_at_batch_size": None, "error": attempts[-1]["error"], "attempts": attempts}
-        res["records"]["R4D.1"] = {"error": attempts[-1]["error"]}
+    # I4D.1 and R4D.1 are not made here. With real fp32 kernels the timing and the memory are not those of training. They are in P4D_checks_run1.json.
+    res["records"] = {"note": "I4D.1 and R4D.1 were measured in the first run (default kernels, bf16, as in training): docs/results/P4D_checks_run1.json"}
+    res["triton_f32_default"] = os.environ.get(F32_ENV)
     path = Path(out)
     path = path if path.is_absolute() else REPO_ROOT / path
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     for k, v in res["checks"].items():
         print(f"{k}: {'PASS' if v['pass'] else 'FAIL'}  " + json.dumps({a: b for a, b in v.items() if a not in ('pass', 'flight_ids', 'lengths')}))
-    print("I4D.1 (record):", json.dumps(res["records"]["I4D.1"]))
-    print("R4D.1 (record):", json.dumps(res["records"]["R4D.1"]))
     print("P4D:", "ALL PASS" if res["pass"] else "FAIL")
     return res
 
@@ -640,6 +637,12 @@ def main(argv=None):
     ap.add_argument("--out", default=None)
     ap.add_argument("--device", default="auto")
     a = ap.parse_args(argv)
+    if a.sub == "D":
+        try:
+            require_fp32_kernels()
+        except RuntimeError as e:
+            print("STOP: " + str(e))
+            return 2
     out = a.out or f"docs/results/P4{a.sub}_checks.json"
     res = {"A": run_sub_a, "B": run_sub_b, "C": run_sub_c, "D": run_sub_d}[a.sub](a.n_flights, out, a.device)
     return 0 if res["pass"] else 3

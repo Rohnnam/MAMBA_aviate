@@ -306,6 +306,22 @@ def test_the_label_of_the_d_checks_is_in_the_log(constants):
     assert lines[0].startswith("G4D.1:") and lines[1].startswith("G4D.3:")
 
 
+def test_g4d_needs_real_fp32_kernels():
+    with pytest.raises(RuntimeError, match="TRITON_F32_DEFAULT"):
+        chk.require_fp32_kernels({})
+    with pytest.raises(RuntimeError):
+        chk.require_fp32_kernels({"TRITON_F32_DEFAULT": "tf32"})
+    chk.require_fp32_kernels({"TRITON_F32_DEFAULT": "ieee"})  # no error
+
+
+def test_sub_d_refuses_to_run_without_ieee_kernels(monkeypatch, capsys):
+    monkeypatch.delenv("TRITON_F32_DEFAULT", raising=False)
+    assert chk.main(["--sub", "D"]) == 2
+    assert "STOP" in capsys.readouterr().out
+    with pytest.raises(RuntimeError):
+        chk.run_sub_d()
+
+
 # ---------------------------------------------------------------------------------------------- the fused Mamba-2 (laptop)
 @FUSED
 def test_fused_mamba2_has_the_same_weights_as_the_reference_with_the_same_seed():  # pragma: no cover. Laptop only.
