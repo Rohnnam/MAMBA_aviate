@@ -1,0 +1,11 @@
+{
+  "task": "G4A.4",
+  "pass": true,
+  "steps": 100,
+  "batch_size": 16,
+  "mean_first_10": 3.111202359199524,
+  "mean_last_10": 1.4716022729873657,
+  "rule": "mean of last 10 step losses < mean of first 10",
+  "seconds": 30.31428337097168,
+  "run_dir": "P4A_g4a4_A1"
+}
