@@ -1,4 +1,4 @@
-"""P4 checks on real data and the real GPU.   python -m train.p4_checks --sub A     (or --sub B, --sub C, --sub D)
+"""P4 checks on real data and the real GPU.   python -m train.p4_checks --sub A     (or --sub B, C, D, E)
 
 Sub-step A (two-stack partition, model "A1") writes docs/results/P4A_checks.json. The checks are:
     G4A.1  The heads get only health-stack tensors (forward hooks, on one real batch of DEV flights).
@@ -41,6 +41,15 @@ fp32 in G4D: the Triton kernels of Mamba-2 (mamba_chunk_scan_combined) use TF32 
 compute in real fp32, as the gate says. `--sub D` refuses to run without it. The records I4D.1 and R4D.1 are not made in this run: they must be
 measured with the settings of training (default kernels, bf16), so they are taken from the first run (P4D_checks_run1.json).
 G4D.2 and G4D.3 are not in the plan. They test what P4D.2 and P4C.1 imply for Mamba-2. If one fails, P4D is not done.
+Sub-step E (stream mode and state, models.streaming) writes docs/results/P4E_checks.json. Model A3 (two-stack + SWA + phase-delta, e_p random as in G4C.1, so the
+phase path matters), DEV flights as above. A bundle is the state of one flight: SSM and conv state per block, the SWA ring buffers, the running sum and count for R, and
+the state of the phase machine (data.phases.PhaseMachine). Rows come with the raw AltMSL, IAS, VSpd of the flight, and the phase of each step is made by PhaseMachine.step.
+    G4E.1  Stream equals parallel: R from the bundle after the last step equals the parallel R (fp32, relative error <= TOL_REL_EQUIV), and the last logits too,
+           on the same 5 real DEV flights. Also: the phase ids made while streaming are identical to the phase ids of the training path (exact).
+    G4E.2  Serialize, deserialize (into a second StreamingModel of the same model) in the middle of each flight, then continue: the final bundle and R are exactly
+           equal (bit for bit) to the run without the break.
+    G4E.3  The serialized size is the same after 1,000, 5,000 and 20,000 steps (the first flight, repeated to make 20,000 steps). Sizes at 0 and 1 step are recorded.
+    R4E.1  Record: the size in bytes of a serialized bundle for A3 at d_model 64 and 128, and for the Mamba-2 variants (state sizes only).
 Flights are DEV flights only (the TRAIN part of DEV fold 0, numpy default_rng(0), sorted ids). HOLDOUT is never read (R14).
 The check functions below take a model and tensors, so tests can run them on synthetic data.
 """
@@ -630,9 +639,194 @@ def run_sub_d(n_flights=5, out="docs/results/P4D_checks.json", device="auto"):
     return res
 
 
+# ---------------------------------------------------------------------------------------------- sub-step E: stream mode and state
+def _randomize_e_p(model, scale=E_P_SD, seed=0):
+    dev = next(model.parameters()).device
+    g = torch.Generator().manual_seed(seed)
+    with torch.no_grad():
+        for p in _phase_tables(model).values():
+            p.copy_((scale * torch.randn(p.shape, generator=g)).to(dev))
+
+
+def stream_flight(sm, inp, raw, bundle=None, start=0, stop=None, rows=None):
+    """Feed the steps start..stop-1 of one flight to a StreamingModel. inp: batch-1 input dict. raw: (T, 3) raw AltMSL, IAS, VSpd (NaN = missing).
+    Returns (bundle, last output, list of phase ids)."""
+    n = int(inp["length_mask"].sum())
+    stop = n if stop is None else stop
+    bundle = sm.new_bundle() if bundle is None else bundle
+    out, phases = None, []
+    for i in range(start, stop):
+        row = {k: v[:, i] for k, v in inp.items() if k.startswith(("x_", "m_"))}
+        row["raw_phase"] = torch.as_tensor(np.asarray(raw[i], dtype=np.float64))
+        out, bundle = sm.step(row, bundle)
+        phases.append(out["phase"])
+    return bundle, out, phases
+
+
+def check_g4e1(sm, flights, tol, log=None):
+    """flights: list of (inp, raw). The streamed R and the last logits against the parallel ones, and the streamed phases against inp['phase']."""
+    model = sm.model
+    worst = {"R": 0.0, "binary_logit": 0.0, "issue_logits": 0.0}
+    phases_equal = True
+    for n, (inp, raw) in enumerate(flights, 1):
+        if log:
+            log(f"G4E.1: flight {n} of {len(flights)}, {int(inp['length_mask'].sum())} steps")
+        with torch.no_grad():
+            par = model(inp)
+        bundle, out, phases = stream_flight(sm, inp, raw)
+        r = sm.finalize(bundle)
+        worst["R"] = max(worst["R"], rel_err(r, par["R"]))
+        for k in ("binary_logit", "issue_logits"):
+            worst[k] = max(worst[k], rel_err(out[k], par[k]))
+        if model.phase_delta:
+            want = inp["phase"][0, : len(phases)].cpu().tolist()
+            phases_equal = phases_equal and phases == want
+    ok = all(math.isfinite(v) and v <= tol for v in worst.values()) and phases_equal
+    return {"pass": bool(ok), "tolerance": tol, "n_flights": len(flights), "max_rel_err": worst, "phases_equal_to_training_path": bool(phases_equal),
+            "lengths": [int(f[0]["length_mask"].sum()) for f in flights]}
+
+
+def check_g4e2(sm, sm_other, flights, cut=0.5):
+    """Break each flight at the fraction `cut`: serialize, deserialize with sm_other (a second StreamingModel of the same model), continue.
+    The final bundle and R must be exactly equal to the run without the break."""
+    from models.streaming import same_bundle
+
+    exact, sizes, cuts = True, [], []
+    for inp, raw in flights:
+        n = int(inp["length_mask"].sum())
+        k = max(1, int(n * cut))
+        whole, _, _ = stream_flight(sm, inp, raw)
+        part, _, _ = stream_flight(sm, inp, raw, stop=k)
+        data = sm.serialize(part)
+        back = sm_other.deserialize(data)
+        rest, _, _ = stream_flight(sm_other, inp, raw, bundle=back, start=k)
+        same = same_bundle(whole, rest) and torch.equal(sm.finalize(whole).cpu(), sm_other.finalize(rest).cpu())
+        exact = exact and bool(same)
+        sizes.append(len(data))
+        cuts.append(k)
+    return {"pass": bool(exact), "n_flights": len(flights), "cut_steps": cuts, "serialized_bytes": sizes, "rule": "final bundle and R bit for bit equal"}
+
+
+G4E3_STEPS = (1000, 5000, 20000)
+
+
+def check_g4e3(sm, inp, raw, steps=G4E3_STEPS, log=None):
+    """One flight repeated until the longest step count. The serialized size at each count must be the same."""
+    n = int(inp["length_mask"].sum())
+    sizes = {0: len(sm.serialize(sm.new_bundle()))}
+    bundle = sm.new_bundle()
+    done = 0
+    for target in (1, *steps):
+        while done < target:
+            i = done % n
+            row = {k: v[:, i] for k, v in inp.items() if k.startswith(("x_", "m_"))}
+            row["raw_phase"] = torch.as_tensor(np.asarray(raw[i], dtype=np.float64))
+            _, bundle = sm.step(row, bundle)
+            done += 1
+        sizes[target] = len(sm.serialize(bundle))
+        if log:
+            log(f"G4E.3: {target} steps, {sizes[target]} bytes")
+    gated = [sizes[t] for t in steps]
+    return {"pass": bool(len(set(gated)) == 1), "steps": list(steps), "bytes": {str(k): v for k, v in sizes.items()},
+            "same_as_zero_bundle": bool(len(set(sizes.values())) == 1), "flight_steps": n}
+
+
+def variant_of(model, **changes):
+    """A new FleetState with the config of `model`, with some values changed (R4E.1: d_model 128)."""
+    from models.fleetstate import FleetState
+
+    c = model.config
+    kw = dict(group_sizes=c["group_sizes"], d_model=c["d_model"], l_c=c["l_c"], l_h=c["l_h"], d_state=c["d_state"], d_conv=c["d_conv"],
+              expand=c["expand"], n_issue=c["n_issue"], backend=c["backend"], swa_after=c["swa_after"], swa_window=c["swa_window"],
+              swa_heads=c["swa_heads"], name=c["model"], phase_delta=c["phase_delta"], ssm=c["ssm"])
+    if c["ssm"] == "mamba2":
+        kw["headdim"] = c["headdim"]
+    kw.update(changes)
+    return FleetState(**kw)
+
+
+def record_r4e1(models, phase_config):
+    """{label: bytes} of a serialized zero bundle. Every tensor of a bundle has a fixed shape (G4E.3), so this is the size at any step."""
+    from models.streaming import StreamingModel
+
+    out = {}
+    for label, m in models.items():
+        sm = StreamingModel(m, phase_config)
+        out[label] = len(sm.serialize(sm.new_bundle()))
+    return out
+
+
+def run_sub_e(n_flights=5, out="docs/results/P4E_checks.json", device="auto"):
+    from data import ngafid as ng
+    from data.datasets import channel_groups, fold_datasets, make_loader
+    from models.registry import build_model
+    from models.streaming import StreamingModel
+    from train import train_ngafid as tt
+    from train.checks import assert_no_holdout, check_fold
+    from train.g31_overfit import pick_flights
+    from train.inputs import make_inputs
+    from utils.runlog import REPO_ROOT
+    from utils.seed import set_seed
+
+    dev = torch.device("cuda" if (device == "auto" and torch.cuda.is_available()) else ("cpu" if device == "auto" else device))
+    backend = "auto" if dev.type == "cuda" else "ref"
+    tol = tt.load_constants()["architecture"][REL_TOL_KEY]
+    store = ng.NgafidStore()
+    check_fold(store, "dev", 0)
+    groups = channel_groups(store)
+    sizes = {g: len(ix) for g, ix in groups.items()}
+    tr, _ = fold_datasets(store, "dev", 0)
+    chosen = pick_flights(list(tr.ids), n=max(n_flights, 8), seed=0)
+    assert_no_holdout(chosen, store)
+
+    flights = []
+    for fid in chosen[:n_flights]:
+        tr.ids = [fid]
+        inp = make_inputs(next(iter(make_loader(tr, 1, shuffle=False))), groups, dev)
+        fl = store.load(fid)
+        raw = np.stack([np.where(fl.nan_mask[:, c], np.nan, fl.x[:, c]) for c in tr.phase_cols], axis=1).astype(np.float64)
+        if raw.shape[0] != int(inp["length_mask"].sum()):
+            raise ValueError(f"flight {fid}: the raw phase columns have {raw.shape[0]} rows, the model input {int(inp['length_mask'].sum())}")
+        flights.append((inp, raw))
+
+    set_seed(0)
+    model = build_model("A3", sizes, backend=backend).to(dev).eval()
+    _randomize_e_p(model)
+    sm = StreamingModel(model, tr.phase_config)
+    sm_other = StreamingModel(model, tr.phase_config)
+    log = lambda m: print(m, flush=True)  # noqa: E731
+    res = {"sub": "E", "model": "A3", "device": str(dev), "backend": model.backend, "n_params": model.n_params, "checks": {}, "records": {},
+           "phase_logic_rev": tr.phase_config.logic_rev}
+    res["checks"]["G4E.1"] = check_g4e1(sm, flights, tol, log=log)
+    res["checks"]["G4E.1"]["flight_ids"] = chosen[:n_flights]
+    print("G4E.1 done", flush=True)
+    res["checks"]["G4E.2"] = check_g4e2(sm, sm_other, flights)
+    print("G4E.2 done", flush=True)
+    res["checks"]["G4E.3"] = check_g4e3(sm, *flights[0], log=log)
+    print("G4E.3 done", flush=True)
+    res["pass"] = all(c["pass"] for c in res["checks"].values())
+
+    cases = {"A3_d64": model, "A3_d128": variant_of(model, d_model=128).to(dev).eval()}
+    try:
+        cases["A3_mamba2_d64"] = build_model("A3_mamba2", sizes, backend=backend).to(dev).eval()
+        cases["A3_mamba2_d128"] = variant_of(cases["A3_mamba2_d64"], d_model=128).to(dev).eval()
+    except Exception as e:  # a record, not a gate
+        res["records"]["mamba2_note"] = f"not measured: {type(e).__name__}: {e}"
+    res["records"]["R4E.1_bytes_per_serialized_bundle"] = record_r4e1(cases, tr.phase_config)
+    path = Path(out)
+    path = path if path.is_absolute() else REPO_ROOT / path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    for k, v in res["checks"].items():
+        print(f"{k}: {'PASS' if v['pass'] else 'FAIL'}  " + json.dumps({a: b for a, b in v.items() if a not in ('pass', 'flight_ids', 'lengths')}))
+    print("R4E.1:", json.dumps(res["records"]["R4E.1_bytes_per_serialized_bundle"]))
+    print("P4E:", "ALL PASS" if res["pass"] else "FAIL")
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--sub", required=True, choices=["A", "B", "C", "D"])
+    ap.add_argument("--sub", required=True, choices=["A", "B", "C", "D", "E"])
     ap.add_argument("--n-flights", type=int, default=5)
     ap.add_argument("--out", default=None)
     ap.add_argument("--device", default="auto")
@@ -644,7 +838,7 @@ def main(argv=None):
             print("STOP: " + str(e))
             return 2
     out = a.out or f"docs/results/P4{a.sub}_checks.json"
-    res = {"A": run_sub_a, "B": run_sub_b, "C": run_sub_c, "D": run_sub_d}[a.sub](a.n_flights, out, a.device)
+    res = {"A": run_sub_a, "B": run_sub_b, "C": run_sub_c, "D": run_sub_d, "E": run_sub_e}[a.sub](a.n_flights, out, a.device)
     return 0 if res["pass"] else 3
 
 
