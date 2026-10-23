@@ -1,12 +1,12 @@
 # STATUS
 Current phase: P5
 Phase start date: 2026-10-21
-Time box (days): 10    Days used: 0
+Time box (days): 10    Days used: 3
 
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
-| P5.1 | TODO | | |
+| P5.1 | IN_PROGRESS | 663bbd8 | model names for the grid (models/grid.py, DEC-37); preflight done (docs/results/P5_preflight.json); stage 1 runs not started |
 | P5.2 | TODO | | |
 | P5.3 | TODO | | |
 | P5.4 | TODO | | |
