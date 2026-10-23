@@ -6,7 +6,7 @@ Time box (days): 10    Days used: 3
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
-| P5.1 | IN_PROGRESS | 663bbd8 | model names for the grid (models/grid.py, DEC-37); preflight done (docs/results/P5_preflight.json); stage 1 runs not started |
+| P5.1 | IN_PROGRESS | b4adc3d | model names (DEC-37); preflight done; stage runner and Rule S ready (DEC-38); stage 1 runs not started |
 | P5.2 | TODO | | |
 | P5.3 | TODO | | |
 | P5.4 | TODO | | |
@@ -38,7 +38,7 @@ Time box (days): 10    Days used: 3
 - none
 
 ## Blockers
-- none
+- none. Budget: the projection is above 150 hours (DEC-38). Reductions of PLAN 5.7 wait for the real hours after stage 3. The third reduction conflicts with Rule I (raise with the user then).
 
 ## Backlog lines added this session
 - 0
