@@ -1,0 +1,336 @@
+{
+  "task": "P5 preflight (PLAN 5.7)",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "candidates": [
+    32,
+    16,
+    8,
+    4
+  ],
+  "longest_dev_flight": {
+    "master_index": 7681,
+    "length": 20679
+  },
+  "n_train_fold0": 6867,
+  "n_val_fold0": 2289,
+  "timing_steps": 40,
+  "warmup_steps": 5,
+  "val_batches": 8,
+  "epochs_a0_mean": 26.25,
+  "epochs_cap": 30,
+  "models": {
+    "A0": {
+      "batch_size": 32,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": true,
+          "peak_alloc_mb": 5594.47509765625,
+          "peak_reserved_mb": 5752.0,
+          "seconds_per_step": 0.6780481338500977,
+          "error": null
+        }
+      ],
+      "n_params": 135188,
+      "seconds_per_step": 0.4349144041538239,
+      "peak_train_mb": 5593.34130859375,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.1210709980555943,
+      "seconds_per_epoch": 102.22370875307492,
+      "hours_per_run_at_cap": 0.8518642396089576,
+      "hours_per_run_at_a0_epochs": 0.7453812096578379
+    },
+    "A1x_d64_m1": {
+      "batch_size": 16,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 7368.78759765625,
+          "peak_reserved_mb": 7516.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": true,
+          "peak_alloc_mb": 4034.15576171875,
+          "peak_reserved_mb": 4132.0,
+          "seconds_per_step": 0.47566401958465576,
+          "error": null
+        }
+      ],
+      "n_params": 208980,
+      "seconds_per_step": 0.22996118068695068,
+      "peak_train_mb": 2997.46923828125,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.06154860768999372,
+      "seconds_per_epoch": 107.74630720274789,
+      "hours_per_run_at_cap": 0.8978858933562324,
+      "hours_per_run_at_a0_epochs": 0.7856501566867033
+    },
+    "A2x_d64_w128_m1": {
+      "batch_size": 16,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 7536.58837890625,
+          "peak_reserved_mb": 7642.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": true,
+          "peak_alloc_mb": 4196.38427734375,
+          "peak_reserved_mb": 4686.0,
+          "seconds_per_step": 1.2095518112182617,
+          "error": null
+        }
+      ],
+      "n_params": 242388,
+      "seconds_per_step": 0.5099810302257538,
+      "peak_train_mb": 3148.1376953125,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.10744656835283552,
+      "seconds_per_epoch": 234.76414883988244,
+      "hours_per_run_at_cap": 1.9563679069990203,
+      "hours_per_run_at_a0_epochs": 1.7118219186241428
+    },
+    "A3x_d64_w128_m1": {
+      "batch_size": 16,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 7424.89892578125,
+          "peak_reserved_mb": 7574.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": true,
+          "peak_alloc_mb": 5652.7197265625,
+          "peak_reserved_mb": 6312.0,
+          "seconds_per_step": 2.322917342185974,
+          "error": null
+        }
+      ],
+      "n_params": 246996,
+      "seconds_per_step": 0.8270253598690033,
+      "peak_train_mb": 4226.09912109375,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.11741239683968681,
+      "seconds_per_epoch": 372.5282898885863,
+      "hours_per_run_at_cap": 3.1044024157382193,
+      "hours_per_run_at_a0_epochs": 2.716352113770942
+    },
+    "A3x_d128_w128_m1": {
+      "batch_size": 8,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 7122.14208984375,
+          "peak_reserved_mb": 7480.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": false,
+          "peak_alloc_mb": 7374.9169921875,
+          "peak_reserved_mb": 7556.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 8,
+          "ok": true,
+          "peak_alloc_mb": 5454.1064453125,
+          "peak_reserved_mb": 6064.0,
+          "seconds_per_step": 1.515135645866394,
+          "error": null
+        }
+      ],
+      "n_params": 883092,
+      "seconds_per_step": 0.5022361040115356,
+      "peak_train_mb": 4057.47509765625,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.07675130026681083,
+      "seconds_per_epoch": 453.4484365224838,
+      "hours_per_run_at_cap": 3.7787369710206984,
+      "hours_per_run_at_a0_epochs": 3.306394849643111
+    },
+    "A3x_d64_w512_m1": {
+      "batch_size": 8,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 7173.5947265625,
+          "peak_reserved_mb": 7572.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": false,
+          "peak_alloc_mb": 7094.41259765625,
+          "peak_reserved_mb": 7478.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 8,
+          "ok": true,
+          "peak_alloc_mb": 3826.65185546875,
+          "peak_reserved_mb": 4006.0,
+          "seconds_per_step": 1.800173044204712,
+          "error": null
+        }
+      ],
+      "n_params": 246996,
+      "seconds_per_step": 0.695719987154007,
+      "peak_train_mb": 3105.63916015625,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.12633575711931502,
+      "seconds_per_epoch": 633.8818312585354,
+      "hours_per_run_at_cap": 5.282348593821128,
+      "hours_per_run_at_a0_epochs": 4.622055019593487
+    },
+    "A3x_d128_w512_m1": {
+      "batch_size": 8,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 7122.14208984375,
+          "peak_reserved_mb": 7480.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": false,
+          "peak_alloc_mb": 6943.36767578125,
+          "peak_reserved_mb": 7556.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 8,
+          "ok": true,
+          "peak_alloc_mb": 6433.0302734375,
+          "peak_reserved_mb": 6754.0,
+          "seconds_per_step": 2.1554847955703735,
+          "error": null
+        }
+      ],
+      "n_params": 883092,
+      "seconds_per_step": 0.853967833518982,
+      "peak_train_mb": 5032.94287109375,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.1624640396663121,
+      "seconds_per_epoch": 780.1855483770371,
+      "hours_per_run_at_cap": 6.501546236475309,
+      "hours_per_run_at_a0_epochs": 5.688852956915895
+    },
+    "A3x_d64_w128_m2": {
+      "batch_size": 16,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 7434.365234375,
+          "peak_reserved_mb": 7638.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": true,
+          "peak_alloc_mb": 6666.18408203125,
+          "peak_reserved_mb": 7366.0,
+          "seconds_per_step": 1.5487359762191772,
+          "error": null
+        }
+      ],
+      "n_params": 255108,
+      "seconds_per_step": 0.6649693489074707,
+      "peak_train_mb": 4917.763671875,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.12999388149806432,
+      "seconds_per_epoch": 304.6559389659337,
+      "hours_per_run_at_cap": 2.5387994913827807,
+      "hours_per_run_at_a0_epochs": 2.221449554959933
+    },
+    "A3x_d128_w128_m2": {
+      "batch_size": 8,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 6596.60693359375,
+          "peak_reserved_mb": 7354.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": false,
+          "peak_alloc_mb": 7231.23388671875,
+          "peak_reserved_mb": 7408.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 8,
+          "ok": true,
+          "peak_alloc_mb": 5624.59521484375,
+          "peak_reserved_mb": 6352.0,
+          "seconds_per_step": 1.1172146797180176,
+          "error": null
+        }
+      ],
+      "n_params": 889332,
+      "seconds_per_step": 0.48067798018455504,
+      "peak_train_mb": 4101.048828125,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.0791687284197126,
+      "seconds_per_epoch": 435.6238100349903,
+      "hours_per_run_at_cap": 3.6301984169582524,
+      "hours_per_run_at_a0_epochs": 3.176423614838471
+    }
+  },
+  "complete": true,
+  "projection_at_a0_epochs": {
+    "runs": {
+      "F": 56,
+      "mamba2": 1,
+      "A0": 8
+    },
+    "conservative_p5_to_p10_hours": 327.7152388793913,
+    "expected_p5_to_p10_hours": 161.25519166327396,
+    "conservative_total": 352.1552388793913,
+    "expected_total": 185.69519166327396,
+    "p3_hours": 14.44,
+    "ncmapss_hours": 10.0
+  },
+  "projection_at_cap": {
+    "runs": {
+      "F": 56,
+      "mamba2": 1,
+      "A0": 8
+    },
+    "conservative_p5_to_p10_hours": 374.53170157644723,
+    "expected_p5_to_p10_hours": 184.29164761517018,
+    "conservative_total": 398.97170157644723,
+    "expected_total": 208.73164761517017,
+    "p3_hours": 14.44,
+    "ncmapss_hours": 10.0
+  }
+}
