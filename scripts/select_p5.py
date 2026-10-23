@@ -1,6 +1,6 @@
-"""P5.13. Rule S (selection) of PLAN P5, from the metrics of the runs. Rule I (inclusion) is added in P5.5.
+"""P5.13 (PLAN names it scripts/select.py; that name hides the standard module `select`, DEC-38). Rule S (selection) of PLAN P5, from the metrics of the runs. Rule I (inclusion) is added in P5.5.
 
-    python scripts/select.py --stage 1       # prints the table and writes docs/results/P5_stage1_selection.json
+    python scripts/select_p5.py --stage 1       # prints the table and writes docs/results/P5_stage1_selection.json
 
 Rule S: (1) the configuration with the highest VAL AUROC (the best epoch of the run, metrics.json val.auroc). (2) If the difference between the best and the second
 configuration is < TIE_MARGIN_AUROC, the one of those two with fewer parameters. (3) If the parameter counts are equal, the first in grid order.
@@ -8,18 +8,12 @@ The plan names only "the second configuration", so a third configuration within 
 """
 from __future__ import annotations
 
+import argparse
+import json
 import sys
 from pathlib import Path
 
-# The name of this file (PLAN P5.13) is also the name of a standard module. Run as a script, this folder is first on sys.path and would hide it.
-# Take the folder out before anything else is imported.
-_HERE = Path(__file__).resolve().parent
-sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != _HERE]
-
-import argparse  # noqa: E402
-import json  # noqa: E402
-
-REPO_ROOT = _HERE.parent
+REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 

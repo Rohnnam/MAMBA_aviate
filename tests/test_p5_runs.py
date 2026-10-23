@@ -9,16 +9,23 @@ import pytest
 
 from train import run_p5 as rp
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "select.py"
-_spec = importlib.util.spec_from_file_location("select_p5", SCRIPT)  # not `import select`: that is a standard module
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "select_p5.py"
+_spec = importlib.util.spec_from_file_location("select_p5", SCRIPT)
 sel = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sel)
 
 
-def test_the_script_runs_as_a_script_and_does_not_hide_the_standard_select(tmp_path):
+def test_no_script_has_the_name_of_a_standard_module():
+    """scripts/select.py hid the standard module `select` from every script in scripts/ (35 tests of the P1 card failed, DEC-38)."""
+    std = set(getattr(sys, "stdlib_module_names", ())) | set(sys.builtin_module_names)
+    names = {p.stem for p in SCRIPT.parent.glob("*.py")}
+    assert not (names & std), sorted(names & std)
+    assert "select" in std or not hasattr(sys, "stdlib_module_names")
+
+
+def test_the_script_runs_as_a_script(tmp_path):
     r = subprocess.run([sys.executable, str(SCRIPT), "--stage", "1", "--runs-root", str(tmp_path)], capture_output=True, text=True, cwd=SCRIPT.parents[1])
-    assert "FileNotFoundError" in r.stderr and "is missing" in r.stderr  # it got as far as the runs (imports of subprocess and selectors worked)
-    assert "AttributeError" not in r.stderr and "ImportError" not in r.stderr
+    assert "FileNotFoundError" in r.stderr and "is missing" in r.stderr  # it got as far as the runs
 
 
 def test_lr_tag_and_run_id():

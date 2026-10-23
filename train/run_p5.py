@@ -5,7 +5,7 @@
     python -m train.run_p5 --stage 1 --dry-run   # print the commands
 
 Stage 1 (P5.1): F-full = A3x_d<D>_w128_m1 (two-stack, SWA W = SWA_W_START, phase-delta, mamba1), LR_GRID x D_MODEL_GRID (learning rate outer, d_model inner),
-DEV fold 0, seed 0. 4 runs. Rule S selects (scripts/select.py).
+DEV fold 0, seed 0. 4 runs. Rule S selects (scripts/select_p5.py).
 Each run is a call of `python -m train.train_p5` with its run id <model>_lr<lr>_dev0_s0 and the batch size of that model from docs/results/P5_preflight.json
 (the rule of P3.7, DEC-26, DEC-37). A complete run (metrics.json) is skipped. A run that stopped half way resumes at its last finished epoch.
 The log of each run: runs/_logs/<run id>.log. The launcher stops at the first run that fails (exit code 1). It deletes nothing.
