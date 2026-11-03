@@ -1,6 +1,7 @@
 """P5 preflight (PLAN 5.7 and P3.7 applied to the P4 models, before any P5 run). A measurement. It trains nothing that is kept.
 
     python -m train.p5_preflight          # writes docs/results/P5_preflight.json
+    python -m train.p5_preflight --models A3x_d64_w64_m1 A3x_d64_w256_m1   # measures only these models, adds them to docs/results/P5_preflight_extra.json
 
 For each model of CONFIGS, on the DEV fold 0 data and the GPU:
   1. batch size: the rule of P3.7 (DEC-26). The largest of BATCH_SIZE_CANDIDATES (32, 16, 8, 4) that trains 3 steps without out-of-memory on B copies of the
@@ -37,6 +38,7 @@ F_RUNS = {"P5.1": 4, "P5.2": 3, "P5.4": 12, "P5.6": 4, "P5.7": 8, "P5.8": 4, "P8
 M2_RUNS = {"P5.3": 1}
 A0_RUNS = {"P5.7": 8}  # A0 seeds 1 and 2 on four folds
 OUT = "docs/results/P5_preflight.json"
+EXTRA_OUT = "docs/results/P5_preflight_extra.json"  # models measured after the first preflight (stage 2 needs W = 64 and 256). OUT is never rewritten by --models.
 
 
 def mean_a0_epochs(root=None):
@@ -190,18 +192,43 @@ def run(out=OUT, device="auto", configs=None, log=print):
     return res
 
 
+def merge_models(path, prior):
+    """Put the models of an earlier extra file (prior: dict name -> row) back into the file just written, unless the new file has the model."""
+    path = Path(path)
+    res = json.loads(path.read_text(encoding="utf-8"))
+    for n, row in prior.items():
+        res["models"].setdefault(n, row)
+    res["complete"] = all(r.get("batch_size") is not None for r in res["models"].values())
+    path.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--out", default=None)
     ap.add_argument("--device", default="auto")
+    ap.add_argument("--models", nargs="+", default=None, help="measure only these grid models; the result goes to the extra file")
     a = ap.parse_args(argv)
-    r = run(a.out, a.device)
+    if a.models:
+        import models.grid as grid
+
+        for m in a.models:
+            grid.parse_name(m)  # raises ValueError for a name that is not of the grid
+        out = a.out or EXTRA_OUT
+        if Path(out).name == Path(OUT).name:
+            raise SystemExit(f"STOP: --models never writes {OUT}. That file is the first preflight (DEC-38). Use the default {EXTRA_OUT}.")
+        p = Path(out) if Path(out).is_absolute() else REPO_ROOT / out
+        prior = json.loads(p.read_text(encoding="utf-8")).get("models", {}) if p.is_file() else {}
+        r = run(out, a.device, configs=a.models)
+        r = merge_models(p, prior)
+    else:
+        r = run(a.out or OUT, a.device)
     for n, row in r["models"].items():
         print(f"{n:<20} batch {row['batch_size']}  " + (f"{row['seconds_per_epoch']:.0f} s/epoch  {row['hours_per_run_at_cap']:.2f} h/run at cap  peak {row['peak_train_mb']:.0f} MB" if row["batch_size"] else "does not fit"))
     for k in ("projection_at_a0_epochs", "projection_at_cap"):
         if k in r:
-            p = r[k]
-            print(f"{k}: conservative {p['conservative_total']:.1f} h, expected {p['expected_total']:.1f} h (budget 150)")
+            p_ = r[k]
+            print(f"{k}: conservative {p_['conservative_total']:.1f} h, expected {p_['expected_total']:.1f} h (budget 150)")
     return 0 if r["complete"] else 2
 
 

@@ -1,4 +1,4 @@
-"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.3; the later stages are added when their inputs exist.)
+"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.3; stage 3 is added when its input exists.)
 
     python -m train.run_p5 --stage 1             # run what is not complete
     python -m train.run_p5 --stage 1 --status    # show the runs
@@ -6,6 +6,8 @@
 
 Stage 1 (P5.1): F-full = A3x_d<D>_w128_m1 (two-stack, SWA W = SWA_W_START, phase-delta, mamba1), LR_GRID x D_MODEL_GRID (learning rate outer, d_model inner),
 DEV fold 0, seed 0. 4 runs. Rule S selects (scripts/select_p5.py).
+Stage 2 (P5.2): the window W in SWA_W_GRID, with the d_model and the learning rate that stage 1 selected (docs/results/P5_stage1_selection.json). The run
+for W = SWA_W_START (128) is the run of stage 1: it has the same run id, so it is not run again and Rule S reads it. 3 new runs.
 Each run is a call of `python -m train.train_p5` with its run id <model>_lr<lr>_dev0_s0 and the batch size of that model from docs/results/P5_preflight.json
 (the rule of P3.7, DEC-26, DEC-37). A complete run (metrics.json) is skipped. A run that stopped half way resumes at its last finished epoch.
 The log of each run: runs/_logs/<run id>.log. The launcher stops at the first run that fails (exit code 1). It deletes nothing.
@@ -19,11 +21,13 @@ import sys
 import time
 from pathlib import Path
 
-from models.grid import grid_name
+from models.grid import grid_name, parse_name
 from models.registry import load_constants
 from utils.runlog import REPO_ROOT
 
 PREFLIGHT = "docs/results/P5_preflight.json"
+PREFLIGHT_EXTRA = "docs/results/P5_preflight_extra.json"  # models measured later (python -m train.p5_preflight --models ...). The first file is never rewritten.
+SELECTION = "docs/results/P5_stage{stage}_selection.json"
 KIND, FOLD, SEED = "dev", 0, 0
 
 
@@ -36,20 +40,42 @@ def run_id(model, lr, kind=KIND, fold=FOLD, seed=SEED):
 
 
 def batch_size_for(model, root=None):
-    p = Path(root or REPO_ROOT) / PREFLIGHT
+    """The batch size of a model: the rule of P3.7, measured by the preflight. Looks in the preflight file, then in the extra file."""
+    base = Path(root or REPO_ROOT)
+    p = base / PREFLIGHT
     if not p.is_file():
         raise FileNotFoundError(f"{p} is missing. Run the preflight first.")
-    row = json.loads(p.read_text(encoding="utf-8"))["models"].get(model)
-    if not row or not isinstance(row.get("batch_size"), int):
-        raise KeyError(f"no batch size for {model!r} in {p}. Add it to the preflight (a model that is not in it has not been measured).")
-    return row["batch_size"]
+    for name in (PREFLIGHT, PREFLIGHT_EXTRA):
+        f = base / name
+        if not f.is_file():
+            continue
+        row = json.loads(f.read_text(encoding="utf-8"))["models"].get(model)
+        if row and isinstance(row.get("batch_size"), int):
+            return row["batch_size"]
+    raise KeyError(f"no batch size for {model!r} in {PREFLIGHT} or {PREFLIGHT_EXTRA}. A model that is not in them has not been measured. "
+                   f"Measure it:  python -m train.p5_preflight --models {model}")
 
 
-def stage_runs(stage):
+def selected_run(stage, root=None):
+    """The configuration that Rule S selected in an earlier stage: (model name, learning rate). Read from the selection file of scripts/select_p5.py."""
+    f = Path(root or REPO_ROOT) / SELECTION.format(stage=stage)
+    if not f.is_file():
+        raise FileNotFoundError(f"{f} is missing. Finish stage {stage} and run:  python scripts/select_p5.py --stage {stage}")
+    sel = json.loads(f.read_text(encoding="utf-8"))["selected"]
+    return sel["model"], float(sel["lr"])
+
+
+def stage_runs(stage, root=None):
     arch = load_constants()["architecture"]
     if str(stage) == "1":
         w = arch["SWA_W_START"]
         return [dict(model=grid_name("A3x", d, w, "m1"), lr=float(lr), kind=KIND, fold=FOLD, seed=SEED) for lr in arch["LR_GRID"] for d in arch["D_MODEL_GRID"]]
+    if str(stage) == "2":
+        base, d, w, ssm = parse_name(selected_run(1, root)[0])
+        lr = selected_run(1, root)[1]
+        if w != arch["SWA_W_START"] or ssm != "m1":
+            raise ValueError(f"the stage 1 selection {base}_d{d}_w{w}_{ssm} is not a model of stage 1")
+        return [dict(model=grid_name(base, d, win, ssm), lr=lr, kind=KIND, fold=FOLD, seed=SEED) for win in arch["SWA_W_GRID"]]
     raise ValueError(f"stage {stage!r} is not defined yet")
 
 
@@ -96,6 +122,17 @@ def main(argv=None):
     if a.status:
         print_status(root, runs)
         return 0
+    missing = []
+    for r in runs:
+        if run_state(root, run_id(r["model"], r["lr"], r["kind"], r["fold"], r["seed"])) == "complete":
+            continue
+        try:
+            batch_size_for(r["model"])
+        except KeyError:
+            missing.append(r["model"])
+    if missing:
+        print(f"STOP: no measured batch size for: {' '.join(missing)}\nMeasure them first (a few minutes):  python -m train.p5_preflight --models {' '.join(missing)}", flush=True)
+        return 2
     logs = root / "_logs"
     logs.mkdir(parents=True, exist_ok=True)
     t_all = time.time()

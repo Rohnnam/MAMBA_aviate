@@ -121,3 +121,106 @@ def test_stage_rows_needs_complete_runs(tmp_path):
         (d / "metrics.json").write_text(json.dumps({"val": {"auroc": 0.8}, "n_params": 5, "best_epoch": 3, "epochs_run": 8, "stop_reason": "early_stop", "train_gpu_hours": 1.0}))
     rows = sel.stage_rows(1, tmp_path)
     assert len(rows) == 4 and rows[0]["model"] == "A3x_d64_w128_m1"
+
+
+# ---------------------------------------------------------------------------------------------- stage 2 (P5.2), the extra preflight, the progress script
+def _selection(tmp_path, model="A3x_d64_w128_m1", lr=1.0e-3, stage=1):
+    d = tmp_path / "docs" / "results"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"P5_stage{stage}_selection.json").write_text(json.dumps({"stage": str(stage), "selected": {"id": rp.run_id(model, lr), "model": model, "lr": lr}}))
+
+
+def test_stage2_is_the_window_grid_at_the_stage1_values(tmp_path):
+    _selection(tmp_path)
+    r = rp.stage_runs(2, tmp_path)
+    assert [x["model"] for x in r] == ["A3x_d64_w64_m1", "A3x_d64_w128_m1", "A3x_d64_w256_m1", "A3x_d64_w512_m1"]
+    assert all(x["lr"] == 1.0e-3 and (x["kind"], x["fold"], x["seed"]) == ("dev", 0, 0) for x in r)
+
+
+def test_stage2_reuses_the_stage1_run_for_w128(tmp_path):
+    _selection(tmp_path, "A3x_d128_w128_m1", 3.0e-4)
+    ids = [rp.run_id(x["model"], x["lr"], x["kind"], x["fold"], x["seed"]) for x in rp.stage_runs(2, tmp_path)]
+    assert "A3x_d128_w128_m1_lr3e-4_dev0_s0" in ids  # the id of the stage 1 run: it is complete, so the runner skips it
+    assert sum(1 for i in ids if "_w128_" in i) == 1 and len(ids) == 4
+
+
+def test_stage2_needs_the_stage1_selection(tmp_path):
+    with pytest.raises(FileNotFoundError, match="select_p5.py --stage 1"):
+        rp.stage_runs(2, tmp_path)
+
+
+def test_stage2_refuses_a_selection_that_is_not_a_stage1_model(tmp_path):
+    _selection(tmp_path, "A3x_d64_w256_m1")
+    with pytest.raises(ValueError):
+        rp.stage_runs(2, tmp_path)
+    _selection(tmp_path, "A3x_d64_w128_m2")
+    with pytest.raises(ValueError):
+        rp.stage_runs(2, tmp_path)
+
+
+def test_batch_size_looks_in_the_extra_file_but_the_first_file_wins(tmp_path):
+    d = tmp_path / "docs" / "results"
+    d.mkdir(parents=True)
+    (d / "P5_preflight.json").write_text(json.dumps({"models": {"A3x_d64_w128_m1": {"batch_size": 16}}}))
+    (d / "P5_preflight_extra.json").write_text(json.dumps({"models": {"A3x_d64_w256_m1": {"batch_size": 8}, "A3x_d64_w128_m1": {"batch_size": 4}}}))
+    assert rp.batch_size_for("A3x_d64_w256_m1", tmp_path) == 8
+    assert rp.batch_size_for("A3x_d64_w128_m1", tmp_path) == 16
+    with pytest.raises(KeyError, match="p5_preflight --models A3x_d64_w64_m1"):
+        rp.batch_size_for("A3x_d64_w64_m1", tmp_path)
+
+
+def test_preflight_models_never_writes_the_first_file(tmp_path):
+    from train import p5_preflight as pf
+
+    with pytest.raises(SystemExit, match="never writes"):
+        pf.main(["--models", "A3x_d64_w64_m1", "--out", "docs/results/P5_preflight.json"])
+    with pytest.raises(ValueError):
+        pf.main(["--models", "not_a_model"])
+
+
+def test_merge_models_keeps_the_earlier_rows(tmp_path):
+    from train import p5_preflight as pf
+
+    f = tmp_path / "extra.json"
+    f.write_text(json.dumps({"complete": True, "models": {"new": {"batch_size": 8}}}))
+    res = pf.merge_models(f, {"old": {"batch_size": 16}, "new": {"batch_size": 99}})
+    assert res["models"]["old"]["batch_size"] == 16 and res["models"]["new"]["batch_size"] == 8  # the new measurement wins
+    assert res["complete"] is True
+    res = pf.merge_models(f, {"bad": {"batch_size": None}})
+    assert res["complete"] is False
+
+
+def test_progress_script_describes_a_run(tmp_path):
+    spec = importlib.util.spec_from_file_location("p5_progress", Path(__file__).resolve().parents[1] / "scripts" / "p5_progress.py")
+    pp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pp)
+    hist = [{"epoch": i + 1, "val_auroc": 0.5 + 0.01 * i, "seconds": 480.0} for i in range(7)]
+    lines = pp.describe("RID", {"epoch": 7, "best_auroc": 0.56, "best_epoch": 7, "bad": 0, "history": hist}, 30, 5, now=0.0)
+    text = "\n".join(lines)
+    assert "epoch 7/30" in text and "best 0.5600" in text and "no-improve 0/5" in text and "8.0 min per epoch" in text
+    done = pp.describe("RID", {"epoch": 30, "best_auroc": 0.7, "best_epoch": 28, "bad": 2, "history": hist}, 30, 5)
+    assert "latest finish" not in "\n".join(done)
+
+
+def test_progress_script_runs_on_a_fake_checkpoint(tmp_path):
+    torch = pytest.importorskip("torch")
+    d = tmp_path / "runs" / "A3x_d64_w64_m1_lr1e-3_dev0_s0"
+    d.mkdir(parents=True)
+    hist = [{"epoch": 1, "val_auroc": 0.6, "seconds": 400.0}]
+    torch.save({"state": {"epoch": 1, "best_auroc": 0.6, "best_epoch": 1, "bad": 0, "history": hist}}, d / "last.pt")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "p5_progress.py"
+    r = subprocess.run([sys.executable, str(script), "--runs-root", str(tmp_path / "runs")], capture_output=True, text=True)
+    assert r.returncode == 0 and "training now:" in r.stdout and "epoch 1/" in r.stdout, r.stdout + r.stderr
+
+
+def test_main_stops_before_a_run_whose_batch_size_is_not_measured(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
+    _selection(tmp_path)
+    d = tmp_path / "docs" / "results"
+    (d / "P5_preflight.json").write_text(json.dumps({"models": {"A3x_d64_w128_m1": {"batch_size": 16}, "A3x_d64_w512_m1": {"batch_size": 8}}}))
+    code = rp.main(["--stage", "2", "--runs-root", str(tmp_path / "runs"), "--dry-run"])
+    out = capsys.readouterr().out
+    assert code == 2 and "STOP" in out and "A3x_d64_w64_m1" in out and "A3x_d64_w256_m1" in out and "A3x_d64_w512_m1" not in out
+    assert "p5_preflight --models" in out
+    (d / "P5_preflight_extra.json").write_text(json.dumps({"models": {"A3x_d64_w64_m1": {"batch_size": 16}, "A3x_d64_w256_m1": {"batch_size": 8}}}))
+    assert rp.main(["--stage", "2", "--runs-root", str(tmp_path / "runs"), "--dry-run"]) == 0
