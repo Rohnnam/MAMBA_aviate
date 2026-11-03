@@ -6,8 +6,8 @@ Time box (days): 10    Days used: 3
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
-| P5.1 | IN_PROGRESS | b4adc3d | model names (DEC-37); preflight done; stage runner and Rule S ready (DEC-38); stage 1 runs not started |
-| P5.2 | TODO | | |
+| P5.1 | DONE | 3693d14 | stage 1: A3x_d64_w128_m1_lr1e-3_dev0_s0 selected by Rule S (DEC-39) |
+| P5.2 | IN_PROGRESS | 3693d14 | stage 2 runner ready; batch sizes of W 64 and 256 to be measured (P5_preflight_extra.json); runs not started |
 | P5.3 | TODO | | |
 | P5.4 | TODO | | |
 | P5.5 | TODO | | |
