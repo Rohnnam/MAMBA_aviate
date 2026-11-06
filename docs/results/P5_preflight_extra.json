@@ -1,0 +1,83 @@
+{
+  "task": "P5 preflight (PLAN 5.7)",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "candidates": [
+    32,
+    16,
+    8,
+    4
+  ],
+  "longest_dev_flight": {
+    "master_index": 7681,
+    "length": 20679
+  },
+  "n_train_fold0": 6867,
+  "n_val_fold0": 2289,
+  "timing_steps": 40,
+  "warmup_steps": 5,
+  "val_batches": 8,
+  "epochs_a0_mean": 26.25,
+  "epochs_cap": 30,
+  "models": {
+    "A3x_d64_w64_m1": {
+      "batch_size": 16,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 7491.984375,
+          "peak_reserved_mb": 7660.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": true,
+          "peak_alloc_mb": 5601.970703125,
+          "peak_reserved_mb": 5906.0,
+          "seconds_per_step": 2.3502663373947144,
+          "error": null
+        }
+      ],
+      "n_params": 246996,
+      "seconds_per_step": 0.7742858171463013,
+      "peak_train_mb": 4155.52490234375,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.09118274280003139,
+      "seconds_per_epoch": 346.07321633611406,
+      "hours_per_run_at_cap": 2.883943469467617,
+      "hours_per_run_at_a0_epochs": 2.523450535784165
+    },
+    "A3x_d64_w256_m1": {
+      "batch_size": 16,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 7329.08154296875,
+          "peak_reserved_mb": 7572.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": true,
+          "peak_alloc_mb": 6046.5654296875,
+          "peak_reserved_mb": 6552.0,
+          "seconds_per_step": 2.784272313117981,
+          "error": null
+        }
+      ],
+      "n_params": 246996,
+      "seconds_per_step": 1.0895092904567718,
+      "peak_train_mb": 4616.89697265625,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.18437610353742326,
+      "seconds_per_epoch": 495.0391538058008,
+      "hours_per_run_at_cap": 4.125326281715006,
+      "hours_per_run_at_a0_epochs": 3.609660496500631
+    }
+  },
+  "complete": true
+}

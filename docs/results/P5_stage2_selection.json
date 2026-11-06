@@ -1,0 +1,62 @@
+{
+  "stage": "2",
+  "tie_margin": 0.005,
+  "rows": [
+    {
+      "id": "A3x_d64_w64_m1_lr1e-3_dev0_s0",
+      "model": "A3x_d64_w64_m1",
+      "lr": 0.001,
+      "auroc": 0.8135060767455464,
+      "n_params": 246996,
+      "best_epoch": 19,
+      "epochs_run": 24,
+      "stop_reason": "early_stop",
+      "hours": 2.709461400707563
+    },
+    {
+      "id": "A3x_d64_w128_m1_lr1e-3_dev0_s0",
+      "model": "A3x_d64_w128_m1",
+      "lr": 0.001,
+      "auroc": 0.7961139987383707,
+      "n_params": 246996,
+      "best_epoch": 19,
+      "epochs_run": 24,
+      "stop_reason": "early_stop",
+      "hours": 2.8918925688001846
+    },
+    {
+      "id": "A3x_d64_w256_m1_lr1e-3_dev0_s0",
+      "model": "A3x_d64_w256_m1",
+      "lr": 0.001,
+      "auroc": 0.8016794484267056,
+      "n_params": 246996,
+      "best_epoch": 17,
+      "epochs_run": 22,
+      "stop_reason": "early_stop",
+      "hours": 3.42624542163478
+    },
+    {
+      "id": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+      "model": "A3x_d64_w512_m1",
+      "lr": 0.001,
+      "auroc": 0.8241871579587267,
+      "n_params": 246996,
+      "best_epoch": 16,
+      "epochs_run": 21,
+      "stop_reason": "early_stop",
+      "hours": 3.892129823764165
+    }
+  ],
+  "selected": {
+    "id": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+    "model": "A3x_d64_w512_m1",
+    "lr": 0.001,
+    "auroc": 0.8241871579587267,
+    "n_params": 246996,
+    "best_epoch": 16,
+    "epochs_run": 21,
+    "stop_reason": "early_stop",
+    "hours": 3.892129823764165
+  },
+  "reason": "highest VAL AUROC, difference to the second 0.0107 >= 0.005"
+}
