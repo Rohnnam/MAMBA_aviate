@@ -224,3 +224,54 @@ def test_main_stops_before_a_run_whose_batch_size_is_not_measured(tmp_path, monk
     assert "p5_preflight --models" in out
     (d / "P5_preflight_extra.json").write_text(json.dumps({"models": {"A3x_d64_w64_m1": {"batch_size": 16}, "A3x_d64_w256_m1": {"batch_size": 8}}}))
     assert rp.main(["--stage", "2", "--runs-root", str(tmp_path / "runs"), "--dry-run"]) == 0
+
+
+# ---------------------------------------------------------------------------------------------- stage 3 (P5.3)
+def test_stage3_is_the_stage2_winner_and_its_mamba2_twin(tmp_path):
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=2)
+    r = rp.stage_runs(3, tmp_path)
+    assert [x["model"] for x in r] == ["A3x_d64_w512_m1", "A3x_d64_w512_m2"]
+    assert all(x["lr"] == 1.0e-3 and (x["kind"], x["fold"], x["seed"]) == ("dev", 0, 0) for x in r)
+
+
+def test_stage3_needs_the_stage2_selection_and_a_mamba1_model(tmp_path):
+    with pytest.raises(FileNotFoundError, match="select_p5.py --stage 2"):
+        rp.stage_runs(3, tmp_path)
+    _selection(tmp_path, "A3x_d64_w512_m2", 1.0e-3, stage=2)
+    with pytest.raises(ValueError):
+        rp.stage_runs(3, tmp_path)
+
+
+def test_rule_s_stage3_tie_goes_to_mamba1_whatever_the_parameters():
+    rows = [{"id": "m1", "auroc": 0.8200, "n_params": 300}, {"id": "m2", "auroc": 0.8230, "n_params": 100}]
+    s, why = sel.rule_s(rows, 0.005)
+    assert s["id"] == "m2" and "fewer parameters" in why  # the general rule would pick the smaller model
+    s, why = sel.rule_s(rows, 0.005, tie_prefer="m1")
+    assert s["id"] == "m1" and "mamba1" in why
+    s, _ = sel.rule_s(rows, 0.005, tie_prefer="m1")
+    rows[1]["auroc"] = 0.8300  # no tie: the higher AUROC wins, also when it is mamba2
+    s, why = sel.rule_s(rows, 0.005, tie_prefer="m1")
+    assert s["id"] == "m2" and "highest" in why
+    rows[1]["auroc"] = 0.8100  # mamba1 higher, tie or not
+    assert sel.rule_s(rows, 0.005, tie_prefer="m1")[0]["id"] == "m1"
+
+
+def test_stage3_selection_script_applies_the_tie_rule(tmp_path):
+    import yaml  # noqa: F401  (the script reads plan_constants.yaml)
+
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=2)
+    for model, a, p in (("A3x_d64_w512_m1", 0.8200, 300), ("A3x_d64_w512_m2", 0.8230, 100)):
+        d = tmp_path / "runs" / rp.run_id(model, 1.0e-3)
+        d.mkdir(parents=True)
+        (d / "metrics.json").write_text(json.dumps({"val": {"auroc": a}, "n_params": p, "best_epoch": 5, "epochs_run": 9, "stop_reason": "early_stop", "train_gpu_hours": 1.0}))
+    import train.run_p5 as mod
+
+    old = mod.REPO_ROOT
+    mod.REPO_ROOT = tmp_path
+    try:
+        out = tmp_path / "out.json"
+        assert sel.main(["--stage", "3", "--runs-root", str(tmp_path / "runs"), "--out", str(out)]) == 0
+    finally:
+        mod.REPO_ROOT = old
+    res = json.loads(out.read_text())
+    assert res["selected"]["model"] == "A3x_d64_w512_m1" and "mamba1" in res["reason"]

@@ -1,4 +1,4 @@
-"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.3; stage 3 is added when its input exists.)
+"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.3.)
 
     python -m train.run_p5 --stage 1             # run what is not complete
     python -m train.run_p5 --stage 1 --status    # show the runs
@@ -8,6 +8,8 @@ Stage 1 (P5.1): F-full = A3x_d<D>_w128_m1 (two-stack, SWA W = SWA_W_START, phase
 DEV fold 0, seed 0. 4 runs. Rule S selects (scripts/select_p5.py).
 Stage 2 (P5.2): the window W in SWA_W_GRID, with the d_model and the learning rate that stage 1 selected (docs/results/P5_stage1_selection.json). The run
 for W = SWA_W_START (128) is the run of stage 1: it has the same run id, so it is not run again and Rule S reads it. 3 new runs.
+Stage 3 (P5.3): the same d_model, window and learning rate that stage 2 selected, with mamba2 (m2). 1 new run. The list has two runs: the stage 2 winner (mamba1,
+complete, so it is skipped) and the mamba2 run. Rule S selects between them. A tie goes to mamba1 (PLAN P5.3).
 Each run is a call of `python -m train.train_p5` with its run id <model>_lr<lr>_dev0_s0 and the batch size of that model from docs/results/P5_preflight.json
 (the rule of P3.7, DEC-26, DEC-37). A complete run (metrics.json) is skipped. A run that stopped half way resumes at its last finished epoch.
 The log of each run: runs/_logs/<run id>.log. The launcher stops at the first run that fails (exit code 1). It deletes nothing.
@@ -76,6 +78,12 @@ def stage_runs(stage, root=None):
         if w != arch["SWA_W_START"] or ssm != "m1":
             raise ValueError(f"the stage 1 selection {base}_d{d}_w{w}_{ssm} is not a model of stage 1")
         return [dict(model=grid_name(base, d, win, ssm), lr=lr, kind=KIND, fold=FOLD, seed=SEED) for win in arch["SWA_W_GRID"]]
+    if str(stage) == "3":
+        model, lr = selected_run(2, root)
+        base, d, w, ssm = parse_name(model)
+        if ssm != "m1" or w not in arch["SWA_W_GRID"]:
+            raise ValueError(f"the stage 2 selection {model} is not a mamba1 model of the window grid")
+        return [dict(model=model, lr=lr, kind=KIND, fold=FOLD, seed=SEED), dict(model=grid_name(base, d, w, "m2"), lr=lr, kind=KIND, fold=FOLD, seed=SEED)]
     raise ValueError(f"stage {stage!r} is not defined yet")
 
 
