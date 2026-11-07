@@ -1,0 +1,40 @@
+{
+  "stage": "3",
+  "tie_margin": 0.005,
+  "rows": [
+    {
+      "id": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+      "model": "A3x_d64_w512_m1",
+      "lr": 0.001,
+      "auroc": 0.8241871579587267,
+      "n_params": 246996,
+      "best_epoch": 16,
+      "epochs_run": 21,
+      "stop_reason": "early_stop",
+      "hours": 3.892129823764165
+    },
+    {
+      "id": "A3x_d64_w512_m2_lr1e-3_dev0_s0",
+      "model": "A3x_d64_w512_m2",
+      "lr": 0.001,
+      "auroc": 0.7596516162142265,
+      "n_params": 255108,
+      "best_epoch": 23,
+      "epochs_run": 28,
+      "stop_reason": "early_stop",
+      "hours": 4.786238549484147
+    }
+  ],
+  "selected": {
+    "id": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+    "model": "A3x_d64_w512_m1",
+    "lr": 0.001,
+    "auroc": 0.8241871579587267,
+    "n_params": 246996,
+    "best_epoch": 16,
+    "epochs_run": 21,
+    "stop_reason": "early_stop",
+    "hours": 3.892129823764165
+  },
+  "reason": "highest VAL AUROC, difference to the second 0.0645 >= 0.005"
+}

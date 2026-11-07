@@ -20,6 +20,43 @@
   "epochs_a0_mean": 26.25,
   "epochs_cap": 30,
   "models": {
+    "A3x_d64_w512_m2": {
+      "batch_size": 8,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 6858.59814453125,
+          "peak_reserved_mb": 7110.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": false,
+          "peak_alloc_mb": 7031.49951171875,
+          "peak_reserved_mb": 7552.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 8,
+          "ok": true,
+          "peak_alloc_mb": 3997.71240234375,
+          "peak_reserved_mb": 4162.0,
+          "seconds_per_step": 1.448734998703003,
+          "error": null
+        }
+      ],
+      "n_params": 255108,
+      "seconds_per_step": 0.6872281551361084,
+      "peak_train_mb": 3233.61865234375,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.13056976454598562,
+      "seconds_per_epoch": 627.802507686615,
+      "hours_per_run_at_cap": 5.231687564055125,
+      "hours_per_run_at_a0_epochs": 4.577726618548234
+    },
     "A3x_d64_w64_m1": {
       "batch_size": 16,
       "trials": [
