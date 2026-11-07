@@ -66,6 +66,9 @@ def main(argv=None):
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     margin = float(load_constants()["architecture"]["TIE_MARGIN_AUROC"])
+    if str(a.stage) == "4":
+        print("Stage 4 is the ablation (P5.4). Rule S does not apply to it. Rule I (P5.5) is added after the 11 runs are complete.")
+        return 2
     rows = stage_rows(a.stage, a.runs_root)
     prefer = rows[0]["id"] if str(a.stage) == "3" else None  # stage 3: the first row is the mamba1 run of stage 2 (PLAN P5.3: a tie goes to mamba1)
     sel, why = rule_s(rows, margin, prefer)

@@ -275,3 +275,77 @@ def test_stage3_selection_script_applies_the_tie_rule(tmp_path):
         mod.REPO_ROOT = old
     res = json.loads(out.read_text())
     assert res["selected"]["model"] == "A3x_d64_w512_m1" and "mamba1" in res["reason"]
+
+
+# ---------------------------------------------------------------------------------------------- stage 4, the ablation (P5.4)
+def test_stage4_is_a1_a2_a3_on_dev_folds_0_to_3_in_fold_order(tmp_path):
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    r = rp.stage_runs(4, tmp_path)
+    assert len(r) == 12
+    assert [x["model"] for x in r[:3]] == ["A1x_d64_m1", "A2x_d64_w512_m1", "A3x_d64_w512_m1"]
+    assert [x["fold"] for x in r] == [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3]
+    assert all(x["lr"] == 1.0e-3 and x["kind"] == "dev" and x["seed"] == 0 for x in r)
+    assert [x["model"] for x in r[3:6]] == [x["model"] for x in r[:3]]
+
+
+def test_stage4_reuses_the_stage3_run_for_a3_on_fold_0(tmp_path):
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    a3 = [x for x in rp.stage_runs(4, tmp_path) if x["model"].startswith("A3x") and x["fold"] == 0][0]
+    assert rp.run_id(a3["model"], a3["lr"], a3["kind"], a3["fold"], a3["seed"]) == "A3x_d64_w512_m1_lr1e-3_dev0_s0"
+
+
+def test_stage4_follows_the_stage3_selection_also_when_it_is_mamba2(tmp_path):
+    _selection(tmp_path, "A3x_d64_w512_m2", 1.0e-3, stage=3)
+    assert [x["model"] for x in rp.stage_runs(4, tmp_path)[:3]] == ["A1x_d64_m2", "A2x_d64_w512_m2", "A3x_d64_w512_m2"]
+
+
+def test_stage4_needs_the_stage3_selection_and_an_a3_model(tmp_path):
+    with pytest.raises(FileNotFoundError, match="select_p5.py --stage 3"):
+        rp.stage_runs(4, tmp_path)
+    _selection(tmp_path, "A2x_d64_w512_m1", 1.0e-3, stage=3)
+    with pytest.raises(ValueError):
+        rp.stage_runs(4, tmp_path)
+
+
+def test_stage4_new_runs_dry_run_skips_the_complete_a3_fold_0(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    done = tmp_path / "runs" / "A3x_d64_w512_m1_lr1e-3_dev0_s0"
+    done.mkdir(parents=True)
+    (done / "metrics.json").write_text("{}")
+    d = tmp_path / "docs" / "results"
+    (d / "P5_preflight.json").write_text(json.dumps({"models": {"A1x_d64_m1": {"batch_size": 16}, "A3x_d64_w512_m1": {"batch_size": 8}}}))
+    code = rp.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--dry-run"])
+    out = capsys.readouterr().out
+    assert code == 2 and "STOP" in out and "A2x_d64_w512_m1" in out and "A1x_d64_m1" not in out.split("STOP")[1].split("\n")[0]  # only the A2 model is unmeasured
+    (d / "P5_preflight_extra.json").write_text(json.dumps({"models": {"A2x_d64_w512_m1": {"batch_size": 8}}}))
+    assert rp.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "A3x_d64_w512_m1_lr1e-3_dev0_s0: complete. Skipped." in out
+    assert out.count("-m train.train_p5") == 11
+
+
+def test_select_script_says_that_stage4_is_not_rule_s(tmp_path, capsys):
+    assert sel.main(["--stage", "4", "--runs-root", str(tmp_path)]) == 2
+    assert "Rule I" in capsys.readouterr().out
+
+
+def test_progress_script_sees_ablation_runs_and_counts_a_stage(tmp_path, capsys, monkeypatch):
+    torch = pytest.importorskip("torch")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "p5_progress.py"
+    spec = importlib.util.spec_from_file_location("p5_progress", script)
+    prog = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(prog)
+    d = tmp_path / "runs" / "A1x_d64_m1_lr1e-3_dev2_s0"
+    d.mkdir(parents=True)
+    torch.save({"state": {"epoch": 3, "best_auroc": 0.7, "best_epoch": 2, "bad": 1, "history": [{"epoch": 3, "val_auroc": 0.7, "seconds": 100.0}]}}, d / "last.pt")
+    assert prog.main(["--runs-root", str(tmp_path / "runs")]) == 0
+    out = capsys.readouterr().out
+    assert "A1x_d64_m1_lr1e-3_dev2_s0" in out and "epoch 3/" in out
+    monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
+    assert prog.stage_line("4", tmp_path / "runs").startswith("stage 4: not counted")  # no stage 3 selection file in tmp_path
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    done = tmp_path / "runs" / "A3x_d64_w512_m1_lr1e-3_dev0_s0"
+    done.mkdir(parents=True)
+    (done / "metrics.json").write_text("{}")
+    assert prog.stage_line("4", tmp_path / "runs") == "stage 4: 1 of 12 runs complete (8 %)\n"

@@ -1,4 +1,4 @@
-"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.3.)
+"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.4.)
 
     python -m train.run_p5 --stage 1             # run what is not complete
     python -m train.run_p5 --stage 1 --status    # show the runs
@@ -10,6 +10,9 @@ Stage 2 (P5.2): the window W in SWA_W_GRID, with the d_model and the learning ra
 for W = SWA_W_START (128) is the run of stage 1: it has the same run id, so it is not run again and Rule S reads it. 3 new runs.
 Stage 3 (P5.3): the same d_model, window and learning rate that stage 2 selected, with mamba2 (m2). 1 new run. The list has two runs: the stage 2 winner (mamba1,
 complete, so it is skipped) and the mamba2 run. Rule S selects between them. A tie goes to mamba1 (PLAN P5.3).
+Stage 4 (P5.4, the ablation): the model of stage 3 (d_model, window, learning rate and ssm that Rule S selected) as A3, with A2 (no phase-delta) and A1 (no SWA, no phase-delta)
+at the same values, on DEV folds 0 to 3, seed 0. 12 runs in the order fold 0 (A1, A2, A3), fold 1 (A1, A2, A3), and so on. The A3 run of fold 0 is the stage 3 run (same run id), so
+it is not run again. 11 new runs. The three reductions of PLAN 5.7 do not change this list (DEC-43: DEV folds 0 and 1 only is NOT applied, Rule I needs 4 folds).
 Each run is a call of `python -m train.train_p5` with its run id <model>_lr<lr>_dev0_s0 and the batch size of that model from docs/results/P5_preflight.json
 (the rule of P3.7, DEC-26, DEC-37). A complete run (metrics.json) is skipped. A run that stopped half way resumes at its last finished epoch.
 The log of each run: runs/_logs/<run id>.log. The launcher stops at the first run that fails (exit code 1). It deletes nothing.
@@ -31,6 +34,7 @@ PREFLIGHT = "docs/results/P5_preflight.json"
 PREFLIGHT_EXTRA = "docs/results/P5_preflight_extra.json"  # models measured later (python -m train.p5_preflight --models ...). The first file is never rewritten.
 SELECTION = "docs/results/P5_stage{stage}_selection.json"
 KIND, FOLD, SEED = "dev", 0, 0
+ABLATION_FOLDS = (0, 1, 2, 3)  # PLAN P5.4: DEV folds 0-3
 
 
 def lr_tag(lr):
@@ -84,6 +88,13 @@ def stage_runs(stage, root=None):
         if ssm != "m1" or w not in arch["SWA_W_GRID"]:
             raise ValueError(f"the stage 2 selection {model} is not a mamba1 model of the window grid")
         return [dict(model=model, lr=lr, kind=KIND, fold=FOLD, seed=SEED), dict(model=grid_name(base, d, w, "m2"), lr=lr, kind=KIND, fold=FOLD, seed=SEED)]
+    if str(stage) == "4":
+        model, lr = selected_run(3, root)
+        base, d, w, ssm = parse_name(model)
+        if base != "A3x" or w not in arch["SWA_W_GRID"]:
+            raise ValueError(f"the stage 3 selection {model} is not an A3x model of the window grid")
+        names = (grid_name("A1x", d, None, ssm), grid_name("A2x", d, w, ssm), model)  # A1, A2, A3
+        return [dict(model=m, lr=lr, kind=KIND, fold=f, seed=SEED) for f in ABLATION_FOLDS for m in names]
     raise ValueError(f"stage {stage!r} is not defined yet")
 
 
