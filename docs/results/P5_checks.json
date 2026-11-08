@@ -1,0 +1,257 @@
+{
+  "phase": "P5",
+  "checks": {
+    "G5.1": {
+      "pass": true,
+      "expected_counts": {
+        "ngafid_p5": 17,
+        "a0_dev": 4,
+        "ncmapss": 6
+      },
+      "counts": {
+        "ngafid_p5": 17,
+        "a0_dev": 4,
+        "ncmapss": 6
+      },
+      "n_complete": 27,
+      "n_planned": 27,
+      "missing": [],
+      "run_ids": {
+        "ngafid_p5": [
+          "A3x_d64_w128_m1_lr3e-4_dev0_s0",
+          "A3x_d128_w128_m1_lr3e-4_dev0_s0",
+          "A3x_d64_w128_m1_lr1e-3_dev0_s0",
+          "A3x_d128_w128_m1_lr1e-3_dev0_s0",
+          "A3x_d64_w64_m1_lr1e-3_dev0_s0",
+          "A3x_d64_w256_m1_lr1e-3_dev0_s0",
+          "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+          "A3x_d64_w512_m2_lr1e-3_dev0_s0",
+          "A1x_d64_m1_lr1e-3_dev0_s0",
+          "A1px_d64_m1_lr1e-3_dev0_s0",
+          "A1x_d64_m1_lr1e-3_dev1_s0",
+          "A1px_d64_m1_lr1e-3_dev1_s0",
+          "A1x_d64_m1_lr1e-3_dev2_s0",
+          "A1x_d64_m1_lr1e-3_dev3_s0",
+          "A1x_d64_m1_lr1e-3_dev0_s1",
+          "A1x_d64_m1_lr1e-3_dev0_s2",
+          "A2x_d64_w512_m1_lr1e-3_dev0_s0"
+        ],
+        "a0_dev": [
+          "A0_dev0_s0",
+          "A0_dev1_s0",
+          "A0_dev2_s0",
+          "A0_dev3_s0"
+        ],
+        "ncmapss": [
+          "FstarN_ds02_s0",
+          "A0N_ds02_s0",
+          "FstarN_ds02_s1",
+          "A0N_ds02_s1",
+          "FstarN_ds02_s2",
+          "A0N_ds02_s2"
+        ]
+      },
+      "rule": "17 NGAFID P5 runs (DEC-44, DEC-45, DEC-46) + 4 A0 DEV runs (P3) + 6 N-CMAPSS runs (DEC-47), each complete"
+    },
+    "G5.2": {
+      "pass": true,
+      "stages": {
+        "1": {
+          "stage": "1",
+          "record": "DEC-39",
+          "selected_now": "A3x_d64_w128_m1_lr1e-3_dev0_s0",
+          "selected_saved": "A3x_d64_w128_m1_lr1e-3_dev0_s0",
+          "selected_in_record": "A3x_d64_w128_m1_lr1e-3_dev0_s0",
+          "rows_equal_saved": true,
+          "reason_now": "highest VAL AUROC, difference to the second 0.0150 >= 0.005",
+          "pass": true
+        },
+        "2": {
+          "stage": "2",
+          "record": "DEC-40",
+          "selected_now": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+          "selected_saved": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+          "selected_in_record": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+          "rows_equal_saved": true,
+          "reason_now": "highest VAL AUROC, difference to the second 0.0107 >= 0.005",
+          "pass": true
+        },
+        "3": {
+          "stage": "3",
+          "record": "DEC-42",
+          "selected_now": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+          "selected_saved": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+          "selected_in_record": "A3x_d64_w512_m1_lr1e-3_dev0_s0",
+          "rows_equal_saved": true,
+          "reason_now": "highest VAL AUROC, difference to the second 0.0645 >= 0.005",
+          "pass": true
+        },
+        "4": {
+          "stage": "4",
+          "record": "DEC-46",
+          "swa_keep_now": false,
+          "swa_keep_saved": false,
+          "swa_keep_in_record": false,
+          "phase_delta_keep_now": false,
+          "phase_delta_keep_saved": false,
+          "phase_delta_keep_in_record": false,
+          "fstar_now": "A1x_d64_m1",
+          "fstar_saved": "A1x_d64_m1",
+          "fstar_in_record": "A1x_d64_m1",
+          "mean_gain_now": {
+            "swa": -0.0019207006471578802,
+            "phase_delta": -0.0019262200165701127
+          },
+          "mean_gain_in_record": {
+            "swa": -0.0019,
+            "phase_delta": -0.0019
+          },
+          "auroc_equal_saved": true,
+          "gains_equal_record_at_4_decimals": true,
+          "pass": true
+        }
+      },
+      "fstar_yaml_model": "A1x_d64_m1",
+      "fstar_yaml_equals_rule_i": true,
+      "problems": [],
+      "rule": "scripts/select_p5.py run again on the run metrics equals its saved output and the records of docs/decisions.md"
+    },
+    "G5.3": {
+      "pass": true,
+      "tolerance": 0.001,
+      "n_flights": 10,
+      "max_rel_err": {
+        "R": 1.537953721708618e-05,
+        "binary_logit": 2.466336081852205e-05,
+        "issue_logits": 1.400398923578905e-05
+      },
+      "phases_equal_to_training_path": true,
+      "lengths": [
+        4899,
+        6037,
+        5928,
+        9412,
+        3531,
+        2426,
+        4886,
+        6217,
+        5149,
+        10333
+      ],
+      "weights": {
+        "file": "best.pt",
+        "run": "A1x_d64_m1_lr1e-3_dev0_s0",
+        "sha256": "97f70835b2edfd07b3f5a56970093a3b187fbe961eb4fdbd245e707131488c10",
+        "model": "A1x_d64_m1",
+        "n_params": 208980,
+        "phase_delta": false
+      },
+      "rule": "stream R and last logits equal parallel R and logits, relative error <= TOL_REL_EQUIV (fp32), trained weights",
+      "flight_ids": [
+        5638,
+        6140,
+        6792,
+        11851,
+        13620,
+        14296,
+        19935,
+        22523,
+        26176,
+        28108
+      ],
+      "device": "cuda",
+      "backend": "auto",
+      "fold": 0,
+      "split": "TRAIN part of DEV fold 0 (DEV only, R14)"
+    },
+    "G5.4": {
+      "pass": true,
+      "runs": {
+        "FstarN_ds02_s0": {
+          "saved_check": true,
+          "n_w": 4,
+          "n_x_s": 14
+        },
+        "A0N_ds02_s0": {
+          "saved_check": true,
+          "n_w": 4,
+          "n_x_s": 14
+        },
+        "FstarN_ds02_s1": {
+          "saved_check": true,
+          "n_w": 4,
+          "n_x_s": 14
+        },
+        "A0N_ds02_s1": {
+          "saved_check": true,
+          "n_w": 4,
+          "n_x_s": 14
+        },
+        "FstarN_ds02_s2": {
+          "saved_check": true,
+          "n_w": 4,
+          "n_x_s": 14
+        },
+        "A0N_ds02_s2": {
+          "saved_check": true,
+          "n_w": 4,
+          "n_x_s": 14
+        }
+      },
+      "live": {
+        "model_file_channels": [
+          "alt",
+          "Mach",
+          "TRA",
+          "T2",
+          "T24",
+          "T30",
+          "T48",
+          "T50",
+          "P15",
+          "P2",
+          "P21",
+          "P24",
+          "Ps30",
+          "P40",
+          "P50",
+          "Nf",
+          "Nc",
+          "Wf"
+        ],
+        "theta_or_xv_channels": [],
+        "input_keys": [
+          "x_operational",
+          "m_operational",
+          "x_monitoring",
+          "m_monitoring",
+          "x_mixed",
+          "m_mixed",
+          "length_mask",
+          "length"
+        ],
+        "keys_equal_allowed_list": true,
+        "widths": {
+          "x_operational": 4,
+          "m_operational": 4,
+          "x_monitoring": 14,
+          "m_monitoring": 14,
+          "x_mixed": 0,
+          "m_mixed": 0
+        },
+        "widths_ok": true,
+        "batch_segments": 4,
+        "pass": true
+      },
+      "rule": "no theta and no X_v channel in the model file or the model input; every run saved the check; W 4 and X_s 14 channels"
+    }
+  },
+  "records": {
+    "R5.1": "Table E1: docs/results/E1.md (scripts/make_e1.py)",
+    "R5.2": "reduced by DEC-44: F* seed 0 on 4 folds, seeds 1 and 2 on fold 0; A0 seed 0 only (DEC-43). In docs/results/E1.md",
+    "R5.3": "not produced: the F* RANDOM leakage runs were removed by DEC-43 (reduction 2)",
+    "R5.4": "Table E2: docs/results/E2.md (scripts/make_e2.py)",
+    "R5.5": "Table E3: docs/results/E3.md (python -m train.p5_e3)"
+  },
+  "pass": true
+}

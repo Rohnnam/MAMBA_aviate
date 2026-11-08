@@ -1,0 +1,164 @@
+{
+  "latency": {
+    "F*": {
+      "cpu": {
+        "n_steps": 1000,
+        "mean_ms": 0.6817751369999999,
+        "median_ms": 0.6737705,
+        "p95_ms": 0.7495421,
+        "p99_ms": 0.78398012,
+        "max_ms": 0.86229,
+        "mean_first_100_ms": 0.6765002699999998,
+        "mean_last_100_ms": 0.6830668400000001,
+        "steps_per_second": 1466.7592666993958
+      },
+      "cuda": {
+        "n_steps": 1000,
+        "mean_ms": 1.546154585,
+        "median_ms": 1.527314,
+        "p95_ms": 1.6539081,
+        "p99_ms": 1.6800938699999999,
+        "max_ms": 1.805001,
+        "mean_first_100_ms": 1.53602015,
+        "mean_last_100_ms": 1.5476387600000001,
+        "steps_per_second": 646.7658600902445
+      }
+    },
+    "transformer": {
+      "cpu": {
+        "n_steps": 1000,
+        "mean_ms": 0.386044996,
+        "median_ms": 0.3850285,
+        "p95_ms": 0.40640414999999996,
+        "p99_ms": 0.4369518,
+        "max_ms": 0.457029,
+        "mean_first_100_ms": 0.37422153999999996,
+        "mean_last_100_ms": 0.39724714999999994,
+        "steps_per_second": 2590.3716156445143
+      },
+      "cuda": {
+        "n_steps": 1000,
+        "mean_ms": 0.778832316,
+        "median_ms": 0.7676719999999999,
+        "p95_ms": 0.8575777499999998,
+        "p99_ms": 0.90701011,
+        "max_ms": 0.924216,
+        "mean_first_100_ms": 0.7834603900000002,
+        "mean_last_100_ms": 0.77314224,
+        "steps_per_second": 1283.9734297825412
+      }
+    }
+  },
+  "memory": {
+    "F*": [
+      {
+        "length": 1000,
+        "peak_above_baseline_mb": 0.146484375,
+        "peak_total_mb": 15.2216796875,
+        "baseline_mb": 15.0751953125,
+        "mean_ms_per_step": 1.5166238009987865,
+        "serialized_bytes_at_step_0": 65066,
+        "serialized_bytes": 65066,
+        "tensor_bytes": 59284
+      },
+      {
+        "length": 4000,
+        "peak_above_baseline_mb": 0.146484375,
+        "peak_total_mb": 15.2216796875,
+        "baseline_mb": 15.0751953125,
+        "mean_ms_per_step": 1.537856774500142,
+        "serialized_bytes_at_step_0": 65066,
+        "serialized_bytes": 65066,
+        "tensor_bytes": 59284
+      },
+      {
+        "length": 16000,
+        "peak_above_baseline_mb": 0.146484375,
+        "peak_total_mb": 15.2216796875,
+        "baseline_mb": 15.0751953125,
+        "mean_ms_per_step": 1.5291113448124634,
+        "serialized_bytes_at_step_0": 65066,
+        "serialized_bytes": 65066,
+        "tensor_bytes": 59284
+      }
+    ],
+    "transformer": [
+      {
+        "length": 1000,
+        "peak_above_baseline_mb": 1.95703125,
+        "peak_total_mb": 15.138671875,
+        "baseline_mb": 13.181640625,
+        "mean_ms_per_step": 0.7571923219984455,
+        "serialized_bytes_at_step_0": 2048008,
+        "serialized_bytes": 2048008,
+        "tensor_bytes": 2048008
+      },
+      {
+        "length": 4000,
+        "peak_above_baseline_mb": 7.81640625,
+        "peak_total_mb": 20.998046875,
+        "baseline_mb": 13.181640625,
+        "mean_ms_per_step": 1.080843569499848,
+        "serialized_bytes_at_step_0": 8192008,
+        "serialized_bytes": 8192008,
+        "tensor_bytes": 8192008
+      },
+      {
+        "length": 16000,
+        "peak_above_baseline_mb": 32.00390625,
+        "peak_total_mb": 45.185546875,
+        "baseline_mb": 13.181640625,
+        "mean_ms_per_step": 3.38233212037494,
+        "serialized_bytes_at_step_0": 32768008,
+        "serialized_bytes": 32768008,
+        "tensor_bytes": 32768008
+      }
+    ]
+  },
+  "params": {
+    "fstar": 208980,
+    "transformer": 202496
+  },
+  "devices": {
+    "cpu": {
+      "fstar_backend": "ref",
+      "name": "x86_64",
+      "torch_threads": 8
+    },
+    "cuda": {
+      "fstar_backend": "fused",
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch_threads": null
+    }
+  },
+  "settings": {
+    "latency_steps": 1000,
+    "warmup_steps": 50,
+    "lengths": [
+      1000,
+      4000,
+      16000
+    ],
+    "batch": 1,
+    "dtype": "float32",
+    "baseline": {
+      "layers": 4,
+      "heads": 4,
+      "ffn_mult": 4,
+      "d_model": 64
+    }
+  },
+  "fstar_state_bytes_at_step_0": {
+    "serialized_bytes": 65066,
+    "tensor_bytes": 59284
+  },
+  "fstar": {
+    "model": "A1x_d64_m1",
+    "d_model": 64,
+    "group_sizes": {
+      "monitoring": 16,
+      "mixed": 2,
+      "operational": 5
+    }
+  }
+}
