@@ -1,0 +1,43 @@
+{
+  "schema": "p5n_preflight/1",
+  "task": "P5.11",
+  "date": "2026-11-08 20:40:14",
+  "device": "cuda",
+  "n_train": 301,
+  "n_val": 145,
+  "train_steps_per_segment": {
+    "min": 432,
+    "mean": 1178.3554817275747,
+    "max": 1817
+  },
+  "models": {
+    "fstar": {
+      "batch_size": 16,
+      "n_params": 207105,
+      "peak_mb_worst_case_batch": 373.27978515625,
+      "gpu_total_mb": 7799.125,
+      "seconds_per_step": 0.033295202499857623,
+      "val_seconds": 0.0778570820002642,
+      "steps_per_epoch": 19,
+      "epoch_seconds": 0.710465929497559,
+      "hours_per_run_30_epochs": 0.005920549412479659,
+      "longest_batch_steps": 1817,
+      "backend": "fused"
+    },
+    "a0": {
+      "batch_size": 16,
+      "n_params": 133313,
+      "peak_mb_worst_case_batch": 263.30322265625,
+      "gpu_total_mb": 7799.125,
+      "seconds_per_step": 0.021577258375145902,
+      "val_seconds": 0.054081180000139284,
+      "steps_per_epoch": 19,
+      "epoch_seconds": 0.46404908912791143,
+      "hours_per_run_30_epochs": 0.0038670757427325952,
+      "longest_batch_steps": 1817,
+      "backend": "fused"
+    }
+  },
+  "six_runs_hours_upper_bound_30_epochs": 0.029362875465636762,
+  "note": "upper bound: 30 epochs for every run; an early stop makes a run shorter. EVAL units were not read."
+}

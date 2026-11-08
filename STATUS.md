@@ -14,12 +14,12 @@ Time box (days): 10    Days used: 19 (calendar days since 2026-10-21; DEC-41)
 | P5.6 | TODO |  | stage 5: F* seed 0 on DEV folds 2 and 3 (bash scripts/run_p5.sh 56 runs stages 5 and 6) |
 | P5.7 | TODO |  | stage 6: F* seeds 1 and 2 on DEV fold 0; A0 seeds removed (DEC-43) |
 | P5.8 | TODO |  | removed by DEC-43 (reduction 2) |
-| P5.9 | TODO | | |
-| P5.10 | TODO | | |
-| P5.11 | TODO | | |
+| P5.9 | DONE | 852ce30 | train/train_ncmapss.py: RUL regression, MSE on raw Y, early stop on VAL RMSE (DEC-47) |
+| P5.10 | DONE | 852ce30 | models/ncmapss_models.py: F*-N (F* architecture, W to context stack, X_s to health stack) and A0-N (DEC-47) |
+| P5.11 | TODO |  | 6 runs: bash scripts/run_p5n.sh. Preflight: batch 16 / 16, upper bound 0.03 h |
 | P5.12 | TODO | | |
 | P5.13 | TODO | | |
-| P5.14 | TODO | | |
+| P5.14 | TODO |  | E2: python scripts/make_e2.py after the six runs (written, tested on synthetic runs). E1 and E3 still to do |
 
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
