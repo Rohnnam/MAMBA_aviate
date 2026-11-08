@@ -1,4 +1,4 @@
-"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.7, with the changes of DEC-44.)
+"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.7, with the changes of DEC-44 and DEC-45.)
 
     python -m train.run_p5 --stage 1             # run what is not complete
     python -m train.run_p5 --stage 1 --status    # show the runs
@@ -10,9 +10,9 @@ Stage 2 (P5.2): the window W in SWA_W_GRID, with the d_model and the learning ra
 for W = SWA_W_START (128) is the run of stage 1: it has the same run id, so it is not run again and Rule S reads it. 3 new runs.
 Stage 3 (P5.3): the same d_model, window and learning rate that stage 2 selected, with mamba2 (m2). 1 new run. The list has two runs: the stage 2 winner (mamba1,
 complete, so it is skipped) and the mamba2 run. Rule S selects between them. A tie goes to mamba1 (PLAN P5.3).
-Stage 4 (P5.4, the ablation): the model of stage 3 (d_model, window, learning rate and ssm that Rule S selected) as A3, with A2 (no phase-delta) and A1 (no SWA, no phase-delta)
-at the same values, on DEV folds 0 and 1, seed 0 (DEC-44: the user cut the ablation from the 4 folds of PLAN P5.4 to 2). 6 runs in the order fold 0 (A1, A2, A3), fold 1 (A1, A2, A3).
-The A3 run of fold 0 is the stage 3 run (same run id), so it is not run again.
+Stage 4 (P5.4, the ablation, changed by DEC-44 and DEC-45): the model of stage 3 gives d_model, learning rate and ssm. The runs are A1 (two stacks) and A1p (A1 + phase-delta, no SWA, model
+name A1px_d<D>_<m>) on DEV folds 0 and 1, seed 0, in the order fold 0 (A1, A1p), fold 1 (A1, A1p). 4 runs. SWA (A2 against A1) is decided by the A2 runs that exist (A2 fold 0 is lower than A1: Rule I
+cannot be met, DEC-45), so A2 on fold 1 and A3 on fold 1 do not run. Phase-delta is A1p against A1 (DEC-45 changes PLAN P5 Rule I item 3, which says A3 against A2).
 Stage 5 (P5.6, changed by DEC-44): F* (the model that Rule I chose, docs/results/P5_stage4_ruleI.json) with seed 0 on DEV folds 2 and 3, the folds that the ablation does not cover. 2 runs.
 Stage 6 (P5.7, changed by DEC-44): F* with seeds 1 and 2 on DEV fold 0 only. 2 runs (PLAN P5.7 has 16 runs: F* and A0, folds 0-3, seeds 1 and 2).
 `--num-workers N` (any stage) loads the batches in N worker processes. The default 0 is the setting of every earlier run. The order and the content of the batches do not depend on N.
@@ -38,6 +38,7 @@ PREFLIGHT_EXTRA = "docs/results/P5_preflight_extra.json"  # models measured late
 SELECTION = "docs/results/P5_stage{stage}_selection.json"
 KIND, FOLD, SEED = "dev", 0, 0
 ABLATION_FOLDS = (0, 1)  # DEC-44: DEV folds 0 and 1 (PLAN P5.4 says 0-3; the user approved the cut on 2026-11-08)
+ABLATION_BASES = ("A1x", "A1px")  # DEC-45: the ablation runs are A1 and A1p (A2 and A3 only where they already exist)
 FSTAR_FOLDS = (2, 3)  # DEC-44: F* seed 0 on the folds that the ablation does not cover
 FSTAR_SEEDS = (1, 2)  # DEC-44: F* seeds 1 and 2 on DEV fold 0 only (PLAN P5.7: folds 0-3)
 RULE_I = "docs/results/P5_stage4_ruleI.json"
@@ -110,7 +111,7 @@ def stage_runs(stage, root=None):
         base, d, w, ssm = parse_name(model)
         if base != "A3x" or w not in arch["SWA_W_GRID"]:
             raise ValueError(f"the stage 3 selection {model} is not an A3x model of the window grid")
-        names = (grid_name("A1x", d, None, ssm), grid_name("A2x", d, w, ssm), model)  # A1, A2, A3
+        names = [grid_name(b, d, None, ssm) for b in ABLATION_BASES]  # A1, A1p
         return [dict(model=m, lr=lr, kind=KIND, fold=f, seed=SEED) for f in ABLATION_FOLDS for m in names]
     if str(stage) in ("5", "6"):
         model, lr = fstar_model(root)
@@ -175,6 +176,7 @@ def main(argv=None):
             batch_size_for(r["model"])
         except KeyError:
             missing.append(r["model"])
+    missing = list(dict.fromkeys(missing))
     if missing:
         print(f"STOP: no measured batch size for: {' '.join(missing)}\nMeasure them first (a few minutes):  python -m train.p5_preflight --models {' '.join(missing)}", flush=True)
         return 2

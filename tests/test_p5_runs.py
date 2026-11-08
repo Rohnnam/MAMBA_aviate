@@ -277,26 +277,24 @@ def test_stage3_selection_script_applies_the_tie_rule(tmp_path):
     assert res["selected"]["model"] == "A3x_d64_w512_m1" and "mamba1" in res["reason"]
 
 
-# ---------------------------------------------------------------------------------------------- stage 4, the ablation (P5.4)
-def test_stage4_is_a1_a2_a3_on_dev_folds_0_and_1_in_fold_order(tmp_path):
+# ---------------------------------------------------------------------------------------------- stage 4, the ablation (P5.4, DEC-44, DEC-45)
+def test_stage4_is_a1_and_a1p_on_dev_folds_0_and_1_in_fold_order(tmp_path):
     _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
     r = rp.stage_runs(4, tmp_path)
-    assert len(r) == 6
-    assert [x["model"] for x in r[:3]] == ["A1x_d64_m1", "A2x_d64_w512_m1", "A3x_d64_w512_m1"]
-    assert [x["fold"] for x in r] == [0, 0, 0, 1, 1, 1]  # DEC-44: 2 folds
+    assert [(x["model"], x["fold"]) for x in r] == [("A1x_d64_m1", 0), ("A1px_d64_m1", 0), ("A1x_d64_m1", 1), ("A1px_d64_m1", 1)]  # DEC-45: A1 and A1p, 2 folds
     assert all(x["lr"] == 1.0e-3 and x["kind"] == "dev" and x["seed"] == 0 for x in r)
-    assert [x["model"] for x in r[3:6]] == [x["model"] for x in r[:3]]
+    assert not any(x["model"].startswith(("A2x", "A3x")) for x in r)  # A2 and A3 on fold 1 do not run
 
 
-def test_stage4_reuses_the_stage3_run_for_a3_on_fold_0(tmp_path):
+def test_stage4_run_ids(tmp_path):
     _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
-    a3 = [x for x in rp.stage_runs(4, tmp_path) if x["model"].startswith("A3x") and x["fold"] == 0][0]
-    assert rp.run_id(a3["model"], a3["lr"], a3["kind"], a3["fold"], a3["seed"]) == "A3x_d64_w512_m1_lr1e-3_dev0_s0"
+    ids = [rp.run_id(x["model"], x["lr"], x["kind"], x["fold"], x["seed"]) for x in rp.stage_runs(4, tmp_path)]
+    assert ids == ["A1x_d64_m1_lr1e-3_dev0_s0", "A1px_d64_m1_lr1e-3_dev0_s0", "A1x_d64_m1_lr1e-3_dev1_s0", "A1px_d64_m1_lr1e-3_dev1_s0"]
 
 
 def test_stage4_follows_the_stage3_selection_also_when_it_is_mamba2(tmp_path):
     _selection(tmp_path, "A3x_d64_w512_m2", 1.0e-3, stage=3)
-    assert [x["model"] for x in rp.stage_runs(4, tmp_path)[:3]] == ["A1x_d64_m2", "A2x_d64_w512_m2", "A3x_d64_w512_m2"]
+    assert [x["model"] for x in rp.stage_runs(4, tmp_path)[:2]] == ["A1x_d64_m2", "A1px_d64_m2"]
 
 
 def test_stage4_needs_the_stage3_selection_and_an_a3_model(tmp_path):
@@ -307,22 +305,23 @@ def test_stage4_needs_the_stage3_selection_and_an_a3_model(tmp_path):
         rp.stage_runs(4, tmp_path)
 
 
-def test_stage4_new_runs_dry_run_skips_the_complete_a3_fold_0(tmp_path, monkeypatch, capsys):
+def test_stage4_new_runs_dry_run_skips_the_complete_a1_runs_and_asks_for_the_a1p_preflight(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
     _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
-    done = tmp_path / "runs" / "A3x_d64_w512_m1_lr1e-3_dev0_s0"
-    done.mkdir(parents=True)
-    (done / "metrics.json").write_text("{}")
+    for rid in ("A1x_d64_m1_lr1e-3_dev0_s0", "A1x_d64_m1_lr1e-3_dev1_s0"):
+        done = tmp_path / "runs" / rid
+        done.mkdir(parents=True)
+        (done / "metrics.json").write_text("{}")
     d = tmp_path / "docs" / "results"
     (d / "P5_preflight.json").write_text(json.dumps({"models": {"A1x_d64_m1": {"batch_size": 16}, "A3x_d64_w512_m1": {"batch_size": 8}}}))
     code = rp.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--dry-run"])
     out = capsys.readouterr().out
-    assert code == 2 and "STOP" in out and "A2x_d64_w512_m1" in out and "A1x_d64_m1" not in out.split("STOP")[1].split("\n")[0]  # only the A2 model is unmeasured
-    (d / "P5_preflight_extra.json").write_text(json.dumps({"models": {"A2x_d64_w512_m1": {"batch_size": 8}}}))
+    assert code == 2 and "STOP" in out and "A1px_d64_m1" in out.split("STOP")[1].split("\n")[0] and "p5_preflight --models A1px_d64_m1" in out
+    (d / "P5_preflight_extra.json").write_text(json.dumps({"models": {"A1px_d64_m1": {"batch_size": 16}}}))
     assert rp.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--dry-run"]) == 0
     out = capsys.readouterr().out
-    assert "A3x_d64_w512_m1_lr1e-3_dev0_s0: complete. Skipped." in out
-    assert out.count("-m train.train_p5") == 5
+    assert "A1x_d64_m1_lr1e-3_dev0_s0: complete. Skipped." in out
+    assert out.count("-m train.train_p5") == 2 and "--model A1px_d64_m1 --kind dev --fold 0" in out and "--model A1px_d64_m1 --kind dev --fold 1" in out
 
 
 def test_progress_script_sees_ablation_runs_and_counts_a_stage(tmp_path, capsys, monkeypatch):
@@ -331,19 +330,20 @@ def test_progress_script_sees_ablation_runs_and_counts_a_stage(tmp_path, capsys,
     spec = importlib.util.spec_from_file_location("p5_progress", script)
     prog = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(prog)
-    d = tmp_path / "runs" / "A1x_d64_m1_lr1e-3_dev2_s0"
-    d.mkdir(parents=True)
-    torch.save({"state": {"epoch": 3, "best_auroc": 0.7, "best_epoch": 2, "bad": 1, "history": [{"epoch": 3, "val_auroc": 0.7, "seconds": 100.0}]}}, d / "last.pt")
+    for name in ("A1x_d64_m1_lr1e-3_dev2_s0", "A1px_d64_m1_lr1e-3_dev0_s0"):
+        d = tmp_path / "runs" / name
+        d.mkdir(parents=True)
+        torch.save({"state": {"epoch": 3, "best_auroc": 0.7, "best_epoch": 2, "bad": 1, "history": [{"epoch": 3, "val_auroc": 0.7, "seconds": 100.0}]}}, d / "last.pt")
     assert prog.main(["--runs-root", str(tmp_path / "runs")]) == 0
     out = capsys.readouterr().out
-    assert "A1x_d64_m1_lr1e-3_dev2_s0" in out and "epoch 3/" in out
+    assert "A1x_d64_m1_lr1e-3_dev2_s0" in out and "A1px_d64_m1_lr1e-3_dev0_s0" in out and "epoch 3/" in out
     monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
     assert prog.stage_line("4", tmp_path / "runs").startswith("stage 4: not counted")  # no stage 3 selection file in tmp_path
     _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
-    done = tmp_path / "runs" / "A3x_d64_w512_m1_lr1e-3_dev0_s0"
+    done = tmp_path / "runs" / "A1x_d64_m1_lr1e-3_dev0_s0"
     done.mkdir(parents=True)
     (done / "metrics.json").write_text("{}")
-    assert prog.stage_line("4", tmp_path / "runs") == "stage 4: 1 of 6 runs complete (16 %)\n"
+    assert prog.stage_line("4", tmp_path / "runs") == "stage 4: 1 of 4 runs complete (25 %)\n"
 
 
 # ---------------------------------------------------------------------------------------------- Rule I (P5.5)
@@ -368,38 +368,80 @@ def test_rule_i_edges():
         sel.rule_i([], [], 0.005, 3)
 
 
-def test_fstar_from_the_two_decisions():
-    rows = [{"model": m} for m in ("A1x_d64_m1", "A2x_d64_w512_m1", "A3x_d64_w512_m1")]
-    assert sel.fstar_from(True, True, rows)[0] == "A3x_d64_w512_m1"
-    assert sel.fstar_from(True, False, rows)[0] == "A2x_d64_w512_m1"
+def test_fstar_from_the_decisions():
+    rows = [{"model": m} for m in ("A1x_d64_m1", "A1px_d64_m1")]
     assert sel.fstar_from(False, False, rows)[0] == "A1x_d64_m1"
-    name, text = sel.fstar_from(False, True, rows)
-    assert name is None and "P5.6" in text
+    assert sel.fstar_from(False, True, rows) == ("A1px_d64_m1", "A1p (two stacks + phase-delta, no SWA)")
+    name, text = sel.fstar_from(True, True, rows)  # cannot happen with the runs of this project; it must not guess
+    assert name is None and "Ask Claude" in text
 
 
-def _ablation_runs(tmp_path, monkeypatch, a1, a2, a3):
+def test_rule_i_partial_decides_early_when_a_fold_is_not_higher():
+    r = sel.rule_i_partial({0: 0.8094}, {0: 0.8113, 1: 0.8467}, (0, 1), 0.005)  # DEC-45: the real SWA numbers of fold 0
+    assert r["keep"] is False and r["decided_early"] and r["not_higher_in"] == [0] and r["min_folds"] == 2
+    assert not sel.rule_i_partial({0: 0.8113}, {0: 0.8113, 1: 0.8}, (0, 1), 0.005)["keep"]  # equal is not higher
+
+
+def test_rule_i_partial_refuses_to_decide_when_the_missing_fold_could_change_the_result():
+    with pytest.raises(ValueError, match="not decided"):
+        sel.rule_i_partial({0: 0.82}, {0: 0.81, 1: 0.80}, (0, 1), 0.005)
+
+
+def test_rule_i_partial_with_all_folds_is_rule_i_with_all_folds():
+    r = sel.rule_i_partial({0: 0.82, 1: 0.83}, {0: 0.81, 1: 0.82}, (0, 1), 0.005)
+    assert r["keep"] and not r["decided_early"]
+    assert not sel.rule_i_partial({0: 0.82, 1: 0.8}, {0: 0.81, 1: 0.82}, (0, 1), 0.005)["keep"]
+
+
+def _metrics(tmp_path, model, fold, auroc, lr=1.0e-3):
+    d = tmp_path / "runs" / rp.run_id(model, lr, "dev", fold, 0)
+    d.mkdir(parents=True)
+    (d / "metrics.json").write_text(json.dumps({"val": {"auroc": auroc}, "n_params": 1, "best_epoch": 5, "epochs_run": 9, "stop_reason": "early_stop", "train_gpu_hours": 1.0}))
+
+
+def _ablation_runs(tmp_path, monkeypatch, a1, a1p, a2=None, a3=None):
     monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
     _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
     for f in range(len(rp.ABLATION_FOLDS)):
-        for model, a in (("A1x_d64_m1", a1[f]), ("A2x_d64_w512_m1", a2[f]), ("A3x_d64_w512_m1", a3[f])):
-            d = tmp_path / "runs" / rp.run_id(model, 1.0e-3, "dev", f, 0)
-            d.mkdir(parents=True)
-            (d / "metrics.json").write_text(json.dumps({"val": {"auroc": a}, "n_params": 1, "best_epoch": 5, "epochs_run": 9, "stop_reason": "early_stop", "train_gpu_hours": 1.0}))
+        _metrics(tmp_path, "A1x_d64_m1", f, a1[f])
+        _metrics(tmp_path, "A1px_d64_m1", f, a1p[f])
+    for model, vals in (("A2x_d64_w512_m1", a2 or {}), ("A3x_d64_w512_m1", a3 or {})):
+        for f, v in vals.items():
+            _metrics(tmp_path, model, f, v)
 
 
-def test_stage4_selection_script_applies_rule_i(tmp_path, monkeypatch, capsys):
+def test_stage4_selection_script_applies_rule_i_with_the_real_numbers_of_dec_45(tmp_path, monkeypatch, capsys):
     pytest.importorskip("yaml")
-    _ablation_runs(tmp_path, monkeypatch, a1=[0.81, 0.85], a2=[0.809, 0.84], a3=[0.82, 0.86])  # SWA does not help, phase-delta does (higher in both folds, mean +0.0125)
+    # SWA: A2 fold 0 0.8094 < A1 fold 0 0.8113 (A2 fold 1 never ran). Phase-delta: A1p higher in both folds, mean +0.0125.
+    _ablation_runs(tmp_path, monkeypatch, a1=[0.8113, 0.8467], a1p=[0.8238, 0.8592], a2={0: 0.8094}, a3={0: 0.8242})
     out = tmp_path / "ruleI.json"
     assert sel.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--out", str(out)]) == 0
     res = json.loads(out.read_text())
-    assert res["swa"]["keep"] is False and res["phase_delta"]["keep"] is True and res["fstar_model"] is None
+    assert res["swa"]["keep"] is False and res["swa"]["decided_early"] is True and res["phase_delta"]["keep"] is True
+    assert res["fstar_model"] == "A1px_d64_m1" and res["min_folds"] == 2 and res["folds"] == [0, 1] and len(res["rows"]) == 4
+    assert res["auroc_other"] == {"A2": {"0": 0.8094}, "A3": {"0": 0.8242}}
     text = capsys.readouterr().out
-    assert "SWA (A2 vs A1)" in text and "REMOVE" in text and "KEEP" in text and "P5.6" in text
-    assert res["mean"]["A1"] == pytest.approx(0.83) and res["min_folds"] == 2 and res["folds"] == [0, 1] and len(res["rows"]) == 6
+    assert "SWA (A2 vs A1)" in text and "REMOVE" in text and "KEEP" in text and "decided early" in text and "A1p" in text
 
 
-def test_stage4_selection_script_needs_all_6_runs(tmp_path, monkeypatch):
+def test_stage4_selection_script_phase_delta_not_kept_gives_a1(tmp_path, monkeypatch):
+    pytest.importorskip("yaml")
+    _ablation_runs(tmp_path, monkeypatch, a1=[0.81, 0.85], a1p=[0.82, 0.84], a2={0: 0.80})  # higher in one fold only
+    out = tmp_path / "ruleI.json"
+    assert sel.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["fstar_model"] == "A1x_d64_m1"
+
+
+def test_stage4_selection_script_uses_a2_on_both_folds_when_it_exists(tmp_path, monkeypatch):
+    pytest.importorskip("yaml")
+    _ablation_runs(tmp_path, monkeypatch, a1=[0.81, 0.85], a1p=[0.81, 0.85], a2={0: 0.82, 1: 0.86})  # SWA higher in both folds, +0.01
+    out = tmp_path / "ruleI.json"
+    sel.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--out", str(out)])
+    res = json.loads(out.read_text())
+    assert res["swa"]["keep"] is True and res["swa"]["decided_early"] is False and res["fstar_model"] is None  # no name for SWA: it asks
+
+
+def test_stage4_selection_script_needs_a2_and_all_4_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
     _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
     with pytest.raises(FileNotFoundError, match="is missing"):

@@ -2,7 +2,7 @@
 
     python scripts/p5_progress.py            # the run that is training now (the newest last.pt), and a line for every other P5 grid run
     python scripts/p5_progress.py --run A3x_d64_w64_m1_lr1e-3_dev0_s0
-    python scripts/p5_progress.py --stage 4  # also: how many runs of that stage are complete (the ablation has 12, one of them is the stage 3 run)
+    python scripts/p5_progress.py --stage 4  # also: how many runs of that stage are complete
 
 It prints: epoch of MAX_EPOCHS, best validation AUROC, the patience counter, the last five AUROC values, minutes per epoch, and the latest finish time
 (the run can end earlier by early stop). Nothing is written.
@@ -76,7 +76,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = Path(a.runs_root)
     max_epochs, patience = constants()
-    files = sorted({f for pat in ("A1x_*_dev[0-9]_s0", "A2x_*_dev[0-9]_s0", "A3x_*_dev[0-9]_s0") for f in glob.glob(str(root / pat / "last.pt"))}, key=os.path.getmtime)
+    files = sorted({f for pat in ("A1x_*_dev[0-9]_s0", "A1px_*_dev[0-9]_s0", "A2x_*_dev[0-9]_s0", "A3x_*_dev[0-9]_s0") for f in glob.glob(str(root / pat / "last.pt"))}, key=os.path.getmtime)
     if a.stage:
         print(stage_line(a.stage, root))
     if a.run:

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # P5. Start the runs of one stage in the background. Run from the repo root:  bash scripts/run_p5.sh 1
 # The laptop must stay on, plugged in, with the lid open. This script asks the system not to sleep.
-# Optional second argument: batch loading processes, for example  bash scripts/run_p5.sh 4 3  (default 0, as in every earlier run).
+# Optional second argument: batch loading processes, for example  bash scripts/run_p5.sh 4 3  (default 2 since DEC-45: the timing check of 2026-11-08 found 2 the best on this laptop;
+# 0 is the setting of every run before that, and gives the same batches).
 # Safe to run again after a stop: complete runs are skipped, a half-done run resumes.
 set -u
 STAGE="${1:?usage: bash scripts/run_p5.sh <stage> [workers]}"
-WORKERS="${2:-0}"
+WORKERS="${2:-2}"
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 PY="${FLEETSTATE_PY:-/opt/conda-envs/fleetstate/bin/python}"
 [ -x "$PY" ] || PY="$(command -v python)"

@@ -25,7 +25,7 @@ def test_every_grid_combination_has_a_name():
     arch = load_constants()["architecture"]
     names = grid.grid_names()
     n_d, n_w = len(arch["D_MODEL_GRID"]), len(arch["SWA_W_GRID"])
-    assert len(names) == len(set(names)) == 2 * n_d * (1 + 2 * n_w)
+    assert len(names) == len(set(names)) == 2 * n_d * (2 + 2 * n_w)  # A1, A1p, and A2, A3 for every window
     assert set(names) <= set(model_names())
     for d in arch["D_MODEL_GRID"]:
         for w in arch["SWA_W_GRID"]:
@@ -53,6 +53,38 @@ def test_the_values_of_a_name_are_in_the_config():
     assert not m.config["swa"] and not m.config["phase_delta"] and m.d_model == 128
 
 
+def test_a1p_is_a1_with_phase_delta_and_no_swa():
+    p, a = build("A1px_d64_m1", seed=3), build("A1x_d64_m1", seed=3)
+    c = p.config
+    assert (c["d_model"], c["phase_delta"], c["swa"], c["ssm"], c["model"]) == (64, True, False, "mamba1", "A1px_d64_m1")
+    assert not any("swa" in n for n, _ in p.named_parameters()) and any(n.endswith("dt_phase") for n, _ in p.named_parameters())
+    assert p.n_params > a.n_params and set(dict(a.named_parameters())) <= set(dict(p.named_parameters()))  # the phase tables are the only addition
+    m2 = build("A1px_d64_m2")
+    assert m2.config["ssm"] == "mamba2" and m2.config["phase_delta"]
+    b3 = build("A3x_d64_w128_m1", seed=3)
+    assert b3.n_params > p.n_params  # A3 = A1p + SWA
+
+
+def test_a1p_step_mode_equals_parallel_mode_with_phase_input(rel_err, constants):
+    """G4C.1 for the model of DEC-45 (phase-delta without SWA): the stream gives the same R as the parallel pass."""
+    from tests.test_p3_models import make_inputs
+    from tests.test_p4a_fleetstate import randomize
+    from tests.test_p4c_phase import set_phase_bias
+
+    tol = constants["TOL_REL_EQUIV"]
+    m = set_phase_bias(randomize(build("A1px_d64_m1", seed=2))).eval()
+    lengths = [20, 7, 13]
+    inp = make_inputs(lengths)
+    with torch.no_grad():
+        h_par, _ = m.encode(inp)
+        out_par = m(inp)
+        h_str, out_str = m.run_stream(inp)
+    for i, n in enumerate(lengths):
+        assert rel_err(h_str[i, :n], h_par[i, :n]) <= tol
+    for k in ("R", "binary_logit", "issue_logits"):
+        assert rel_err(out_str[k], out_par[k]) <= tol
+
+
 def test_models_are_different_when_the_name_is_different():
     assert build("A3x_d128_w128_m1").n_params > build("A3x_d64_w128_m1").n_params
     assert build("A3x_d64_w128_m2").n_params != build("A3x_d64_w128_m1").n_params
@@ -64,7 +96,7 @@ def test_parse_name_roundtrip_and_errors():
     for n in grid.grid_names():
         base, d, w, s = grid.parse_name(n)
         assert grid.grid_name(base, d, w, s) == n
-    for bad in ("A3x_d64_m1", "A1x_d64_w128_m1", "A3x_64_w128_m1", "A3x_d64_w128_m3", "B3x_d64_w128_m1", "A3x_d64_w128", ""):
+    for bad in ("A3x_d64_m1", "A1x_d64_w128_m1", "A1px_d64_w128_m1", "A1px_64_m1", "A3x_64_w128_m1", "A3x_d64_w128_m3", "B3x_d64_w128_m1", "A3x_d64_w128", ""):
         with pytest.raises(ValueError):
             grid.parse_name(bad)
     with pytest.raises(KeyError):
