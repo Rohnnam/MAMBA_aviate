@@ -1,0 +1,88 @@
+task: P5.9-P5.11
+model: A0-N
+subset: ds02
+seed: 2
+fit_config:
+  lr: 0.001
+  batch_size: 16
+  seed: 2
+  weight_decay: 0.01
+  warmup_fraction: 0.05
+  grad_clip: 1.0
+  max_epochs: 30
+  patience: 5
+  precision: bf16
+  w_binary: 1.0
+  w_issue: 1.0
+  num_workers: 0
+  max_steps: null
+note: RUL regression, MSE on raw Y (no cap), early stop on VAL RMSE, phase-delta off.
+  FitConfig w_binary and w_issue are not used.
+model_config:
+  model: A0-N
+  backbone:
+    model: A0
+    group_sizes:
+      operational: 4
+      monitoring: 14
+      mixed: 0
+    d_model: 64
+    n_blocks: 4
+    d_state: 16
+    d_conv: 4
+    expand: 2
+    n_issue: 19
+    backend: fused
+  head: linear d_model -> 1, float32, RUL = y_mean + y_std * head(R)
+  y_mean: 37.611295681063126
+  y_std: 22.584762569364464
+  input_groups:
+    operational: 4
+    monitoring: 14
+    mixed: 0
+n_params: 133313
+n_train: 301
+n_val: 145
+n_eval: 202
+y_mean: 37.611295681063126
+y_std: 22.584762569364464
+units:
+  train:
+  - 2
+  - 5
+  - 18
+  - 20
+  val:
+  - 10
+  - 16
+  eval:
+  - 11
+  - 14
+  - 15
+g5_4:
+  channels:
+  - alt
+  - Mach
+  - TRA
+  - T2
+  - T24
+  - T30
+  - T48
+  - T50
+  - P15
+  - P2
+  - P21
+  - P24
+  - Ps30
+  - P40
+  - P50
+  - Nf
+  - Nc
+  - Wf
+  n_w: 4
+  n_x_s: 14
+  theta_or_xv_channels: []
+limits:
+  train: null
+  val: null
+device: cuda

@@ -1,0 +1,64 @@
+task: P3.3
+model: A3x_d64_w512_m1
+kind: dev
+fold: 0
+fit_config:
+  lr: 0.001
+  batch_size: 8
+  seed: 0
+  weight_decay: 0.01
+  warmup_fraction: 0.05
+  grad_clip: 1.0
+  max_epochs: 30
+  patience: 5
+  precision: bf16
+  w_binary: 1.0
+  w_issue: 1.0
+  num_workers: 0
+  max_steps: null
+model_config:
+  model: A3x_d64_w512_m1
+  group_sizes:
+    operational: 5
+    monitoring: 16
+    mixed: 2
+  d_model: 64
+  l_c: 2
+  l_h: 4
+  d_state: 16
+  d_conv: 4
+  expand: 2
+  n_issue: 19
+  backend: fused
+  context_raw_groups:
+  - operational
+  health_raw_groups:
+  - monitoring
+  - mixed
+  swa: true
+  swa_after:
+  - 2
+  - 4
+  swa_window: 512
+  swa_heads: 4
+  phase_delta: true
+  n_phases: 6
+  ssm: mamba1
+  headdim: null
+n_train: 6867
+n_val: 2289
+limits:
+  train: null
+  val: null
+g3_4:
+  kind: dev
+  fold: 0
+  n_train: 6867
+  n_val: 2289
+  train_groups:
+  - 2
+  - 3
+  - 4
+  val_groups:
+  - 1
+device: cuda
