@@ -1,7 +1,7 @@
 # STATUS
 Current phase: P5
 Phase start date: 2026-10-21
-Time box (days): 10    Days used: 18 (calendar days since 2026-10-21; DEC-41)
+Time box (days): 10    Days used: 19 (calendar days since 2026-10-21; DEC-41)
 
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
@@ -9,11 +9,11 @@ Time box (days): 10    Days used: 18 (calendar days since 2026-10-21; DEC-41)
 | P5.1 | DONE | 3693d14 | stage 1: A3x_d64_w128_m1_lr1e-3_dev0_s0 selected by Rule S (DEC-39) |
 | P5.2 | DONE | c2be3fe | stage 2: A3x_d64_w512_m1_lr1e-3_dev0_s0 selected by Rule S (DEC-40) |
 | P5.3 | DONE | c2be3fe | stage 3: A3x_d64_w512_m1_lr1e-3_dev0_s0 selected by Rule S (DEC-42) |
-| P5.4 | IN_PROGRESS | 32dc570 | stage 4 runner ready (A1, A2, A3 x DEV folds 0-3, 11 new runs); batch size of A2x_d64_w512_m1 to be measured; runs not started |
-| P5.5 | TODO | | |
-| P5.6 | TODO | | |
-| P5.7 | TODO | | |
-| P5.8 | TODO | | |
+| P5.4 | IN_PROGRESS | 9376de1 | ablation on DEV folds 0 and 1 only, 6 runs (DEC-44) |
+| P5.5 | TODO |  | Rule I for 2 folds (DEC-44): select_p5.py --stage 4 |
+| P5.6 | TODO |  | changed by DEC-44: stage 5, F* seed 0 on DEV folds 2 and 3 |
+| P5.7 | TODO |  | changed by DEC-44: stage 6, F* seeds 1 and 2 on DEV fold 0; A0 seeds removed (DEC-43) |
+| P5.8 | TODO |  | removed by DEC-43 (reduction 2) |
 | P5.9 | TODO | | |
 | P5.10 | TODO | | |
 | P5.11 | TODO | | |
@@ -38,7 +38,7 @@ Time box (days): 10    Days used: 18 (calendar days since 2026-10-21; DEC-41)
 - none
 
 ## Blockers
-- none. Time box of P5 is over: the user said to continue on 2026-11-06 (DEC-41). Compute budget: the projection is above GPU_BUDGET_HOURS even after reductions 1 and 2, reduction 3 not applied (DEC-43).
+- none. Time box of P5 is over: the user said to continue on 2026-11-06 (DEC-41). Compute budget: the projection is above GPU_BUDGET_HOURS even after reductions 1 and 2, reduction 3 not applied (DEC-43). Plan changes of the user on 2026-11-08: ablation on 2 folds, fewer seed runs (DEC-44).
 
 ## Backlog lines added this session
 - 0
