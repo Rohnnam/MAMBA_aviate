@@ -9,8 +9,8 @@ Time box (days): 10    Days used: 19 (calendar days since 2026-10-21; DEC-41)
 | P5.1 | DONE | 3693d14 | stage 1: A3x_d64_w128_m1_lr1e-3_dev0_s0 selected by Rule S (DEC-39) |
 | P5.2 | DONE | c2be3fe | stage 2: A3x_d64_w512_m1_lr1e-3_dev0_s0 selected by Rule S (DEC-40) |
 | P5.3 | DONE | c2be3fe | stage 3: A3x_d64_w512_m1_lr1e-3_dev0_s0 selected by Rule S (DEC-42) |
-| P5.4 | IN_PROGRESS | 9376de1 | ablation on DEV folds 0 and 1 only, 6 runs (DEC-44) |
-| P5.5 | TODO |  | Rule I for 2 folds (DEC-44): select_p5.py --stage 4 |
+| P5.4 | IN_PROGRESS | 8247a70 | ablation: A1 and A1p on DEV folds 0 and 1 (DEC-45); SWA fails Rule I on fold 0, A2 and A3 fold 1 do not run |
+| P5.5 | TODO |  | Rule I (DEC-45): SWA by the existing A2 runs, phase-delta as A1p against A1: select_p5.py --stage 4 |
 | P5.6 | TODO |  | changed by DEC-44: stage 5, F* seed 0 on DEV folds 2 and 3 |
 | P5.7 | TODO |  | changed by DEC-44: stage 6, F* seeds 1 and 2 on DEV fold 0; A0 seeds removed (DEC-43) |
 | P5.8 | TODO |  | removed by DEC-43 (reduction 2) |
@@ -38,7 +38,7 @@ Time box (days): 10    Days used: 19 (calendar days since 2026-10-21; DEC-41)
 - none
 
 ## Blockers
-- none. Time box of P5 is over: the user said to continue on 2026-11-06 (DEC-41). Compute budget: the projection is above GPU_BUDGET_HOURS even after reductions 1 and 2, reduction 3 not applied (DEC-43). Plan changes of the user on 2026-11-08: ablation on 2 folds, fewer seed runs (DEC-44).
+- none. Time box of P5 is over: the user said to continue on 2026-11-06 (DEC-41). Compute budget: the projection is above GPU_BUDGET_HOURS even after reductions 1 and 2, reduction 3 not applied (DEC-43). Plan changes of the user on 2026-11-08: ablation on 2 folds, fewer seed runs (DEC-44). Phase-delta tested as A1p, P8 controls on 2 folds, P10 with seed 0 only (DEC-45).
 
 ## Backlog lines added this session
 - 0
