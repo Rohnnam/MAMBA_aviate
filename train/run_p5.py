@@ -1,4 +1,4 @@
-"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.4.)
+"""P5. The runs of one grid stage, one after another. Resumable. (PLAN P5.1 to P5.7, with the changes of DEC-44.)
 
     python -m train.run_p5 --stage 1             # run what is not complete
     python -m train.run_p5 --stage 1 --status    # show the runs
@@ -11,8 +11,11 @@ for W = SWA_W_START (128) is the run of stage 1: it has the same run id, so it i
 Stage 3 (P5.3): the same d_model, window and learning rate that stage 2 selected, with mamba2 (m2). 1 new run. The list has two runs: the stage 2 winner (mamba1,
 complete, so it is skipped) and the mamba2 run. Rule S selects between them. A tie goes to mamba1 (PLAN P5.3).
 Stage 4 (P5.4, the ablation): the model of stage 3 (d_model, window, learning rate and ssm that Rule S selected) as A3, with A2 (no phase-delta) and A1 (no SWA, no phase-delta)
-at the same values, on DEV folds 0 to 3, seed 0. 12 runs in the order fold 0 (A1, A2, A3), fold 1 (A1, A2, A3), and so on. The A3 run of fold 0 is the stage 3 run (same run id), so
-it is not run again. 11 new runs. The three reductions of PLAN 5.7 do not change this list (DEC-43: DEV folds 0 and 1 only is NOT applied, Rule I needs 4 folds).
+at the same values, on DEV folds 0 and 1, seed 0 (DEC-44: the user cut the ablation from the 4 folds of PLAN P5.4 to 2). 6 runs in the order fold 0 (A1, A2, A3), fold 1 (A1, A2, A3).
+The A3 run of fold 0 is the stage 3 run (same run id), so it is not run again.
+Stage 5 (P5.6, changed by DEC-44): F* (the model that Rule I chose, docs/results/P5_stage4_ruleI.json) with seed 0 on DEV folds 2 and 3, the folds that the ablation does not cover. 2 runs.
+Stage 6 (P5.7, changed by DEC-44): F* with seeds 1 and 2 on DEV fold 0 only. 2 runs (PLAN P5.7 has 16 runs: F* and A0, folds 0-3, seeds 1 and 2).
+`--num-workers N` (any stage) loads the batches in N worker processes. The default 0 is the setting of every earlier run. The order and the content of the batches do not depend on N.
 Each run is a call of `python -m train.train_p5` with its run id <model>_lr<lr>_dev0_s0 and the batch size of that model from docs/results/P5_preflight.json
 (the rule of P3.7, DEC-26, DEC-37). A complete run (metrics.json) is skipped. A run that stopped half way resumes at its last finished epoch.
 The log of each run: runs/_logs/<run id>.log. The launcher stops at the first run that fails (exit code 1). It deletes nothing.
@@ -34,7 +37,10 @@ PREFLIGHT = "docs/results/P5_preflight.json"
 PREFLIGHT_EXTRA = "docs/results/P5_preflight_extra.json"  # models measured later (python -m train.p5_preflight --models ...). The first file is never rewritten.
 SELECTION = "docs/results/P5_stage{stage}_selection.json"
 KIND, FOLD, SEED = "dev", 0, 0
-ABLATION_FOLDS = (0, 1, 2, 3)  # PLAN P5.4: DEV folds 0-3
+ABLATION_FOLDS = (0, 1)  # DEC-44: DEV folds 0 and 1 (PLAN P5.4 says 0-3; the user approved the cut on 2026-11-08)
+FSTAR_FOLDS = (2, 3)  # DEC-44: F* seed 0 on the folds that the ablation does not cover
+FSTAR_SEEDS = (1, 2)  # DEC-44: F* seeds 1 and 2 on DEV fold 0 only (PLAN P5.7: folds 0-3)
+RULE_I = "docs/results/P5_stage4_ruleI.json"
 
 
 def lr_tag(lr):
@@ -71,6 +77,17 @@ def selected_run(stage, root=None):
     return sel["model"], float(sel["lr"])
 
 
+def fstar_model(root=None):
+    """(model name, learning rate) of F*, from the Rule I output of scripts/select_p5.py --stage 4. The learning rate is the one of stage 3."""
+    f = Path(root or REPO_ROOT) / RULE_I
+    if not f.is_file():
+        raise FileNotFoundError(f"{f} is missing. Finish stage 4 and run:  python scripts/select_p5.py --stage 4")
+    res = json.loads(f.read_text(encoding="utf-8"))
+    if not res.get("fstar_model"):
+        raise ValueError(f"Rule I chose a model that has no name yet ({res.get('fstar')}). P5.6 needs it built first. Ask Claude.")
+    return res["fstar_model"], selected_run(3, root)[1]
+
+
 def stage_runs(stage, root=None):
     arch = load_constants()["architecture"]
     if str(stage) == "1":
@@ -95,6 +112,11 @@ def stage_runs(stage, root=None):
             raise ValueError(f"the stage 3 selection {model} is not an A3x model of the window grid")
         names = (grid_name("A1x", d, None, ssm), grid_name("A2x", d, w, ssm), model)  # A1, A2, A3
         return [dict(model=m, lr=lr, kind=KIND, fold=f, seed=SEED) for f in ABLATION_FOLDS for m in names]
+    if str(stage) in ("5", "6"):
+        model, lr = fstar_model(root)
+        if str(stage) == "5":
+            return [dict(model=model, lr=lr, kind=KIND, fold=f, seed=SEED) for f in FSTAR_FOLDS]
+        return [dict(model=model, lr=lr, kind=KIND, fold=FOLD, seed=sd) for sd in FSTAR_SEEDS]
     raise ValueError(f"stage {stage!r} is not defined yet")
 
 
@@ -122,10 +144,13 @@ def print_status(root, runs):
     return done
 
 
-def command(r, root, python=None):
+def command(r, root, python=None, workers=0):
     rid = run_id(r["model"], r["lr"], r["kind"], r["fold"], r["seed"])
-    return [python or sys.executable, "-m", "train.train_p5", "--model", r["model"], "--kind", r["kind"], "--fold", str(r["fold"]), "--seed", str(r["seed"]),
-            "--batch-size", str(batch_size_for(r["model"])), "--lr", str(r["lr"]), "--run-id", rid, "--runs-root", str(root)]
+    cmd = [python or sys.executable, "-m", "train.train_p5", "--model", r["model"], "--kind", r["kind"], "--fold", str(r["fold"]), "--seed", str(r["seed"]),
+           "--batch-size", str(batch_size_for(r["model"])), "--lr", str(r["lr"]), "--run-id", rid, "--runs-root", str(root)]
+    if int(workers) > 0:
+        cmd += ["--num-workers", str(int(workers))]  # the argument already exists in train.train_ngafid (locked); the default 0 is what every earlier run used
+    return cmd
 
 
 def main(argv=None):
@@ -134,6 +159,7 @@ def main(argv=None):
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--runs-root", default="runs")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--num-workers", type=int, default=0, help="batch loading processes (default 0, as in every earlier run)")
     a = ap.parse_args(argv)
     root = Path(a.runs_root)
     root = root if root.is_absolute() else REPO_ROOT / root
@@ -160,7 +186,7 @@ def main(argv=None):
         if run_state(root, rid) == "complete":
             print(f"{rid}: complete. Skipped.", flush=True)
             continue
-        cmd = command(r, root)
+        cmd = command(r, root, workers=a.num_workers)
         if a.dry_run:
             print(" ".join(cmd))
             continue

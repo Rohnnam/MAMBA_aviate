@@ -278,12 +278,12 @@ def test_stage3_selection_script_applies_the_tie_rule(tmp_path):
 
 
 # ---------------------------------------------------------------------------------------------- stage 4, the ablation (P5.4)
-def test_stage4_is_a1_a2_a3_on_dev_folds_0_to_3_in_fold_order(tmp_path):
+def test_stage4_is_a1_a2_a3_on_dev_folds_0_and_1_in_fold_order(tmp_path):
     _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
     r = rp.stage_runs(4, tmp_path)
-    assert len(r) == 12
+    assert len(r) == 6
     assert [x["model"] for x in r[:3]] == ["A1x_d64_m1", "A2x_d64_w512_m1", "A3x_d64_w512_m1"]
-    assert [x["fold"] for x in r] == [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3]
+    assert [x["fold"] for x in r] == [0, 0, 0, 1, 1, 1]  # DEC-44: 2 folds
     assert all(x["lr"] == 1.0e-3 and x["kind"] == "dev" and x["seed"] == 0 for x in r)
     assert [x["model"] for x in r[3:6]] == [x["model"] for x in r[:3]]
 
@@ -322,12 +322,7 @@ def test_stage4_new_runs_dry_run_skips_the_complete_a3_fold_0(tmp_path, monkeypa
     assert rp.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--dry-run"]) == 0
     out = capsys.readouterr().out
     assert "A3x_d64_w512_m1_lr1e-3_dev0_s0: complete. Skipped." in out
-    assert out.count("-m train.train_p5") == 11
-
-
-def test_select_script_says_that_stage4_is_not_rule_s(tmp_path, capsys):
-    assert sel.main(["--stage", "4", "--runs-root", str(tmp_path)]) == 2
-    assert "Rule I" in capsys.readouterr().out
+    assert out.count("-m train.train_p5") == 5
 
 
 def test_progress_script_sees_ablation_runs_and_counts_a_stage(tmp_path, capsys, monkeypatch):
@@ -348,4 +343,153 @@ def test_progress_script_sees_ablation_runs_and_counts_a_stage(tmp_path, capsys,
     done = tmp_path / "runs" / "A3x_d64_w512_m1_lr1e-3_dev0_s0"
     done.mkdir(parents=True)
     (done / "metrics.json").write_text("{}")
-    assert prog.stage_line("4", tmp_path / "runs") == "stage 4: 1 of 12 runs complete (8 %)\n"
+    assert prog.stage_line("4", tmp_path / "runs") == "stage 4: 1 of 6 runs complete (16 %)\n"
+
+
+# ---------------------------------------------------------------------------------------------- Rule I (P5.5)
+def test_rule_i_keeps_a_component_with_enough_mean_and_enough_folds():
+    r = sel.rule_i([0.82, 0.83, 0.81, 0.80], [0.81, 0.82, 0.80, 0.80], 0.005, 3)  # +0.01 +0.01 +0.01 0.0: mean 0.0075, higher in 3 folds
+    assert r["keep"] and r["folds_higher"] == 3 and abs(r["mean_diff"] - 0.0075) < 1e-12
+
+
+def test_rule_i_needs_both_conditions():
+    assert not sel.rule_i([0.90, 0.80, 0.80, 0.80], [0.80, 0.805, 0.805, 0.805], 0.005, 3)["keep"]  # big mean, higher in 1 fold
+    assert not sel.rule_i([0.801, 0.801, 0.801, 0.801], [0.80, 0.80, 0.80, 0.80], 0.005, 3)["keep"]  # higher in 4 folds, mean 0.001
+    assert not sel.rule_i([0.81, 0.81, 0.79, 0.79], [0.80, 0.80, 0.80, 0.80], 0.005, 3)["keep"]  # mean 0, 2 folds
+
+
+def test_rule_i_edges():
+    assert sel.rule_i([0.805] * 4, [0.80] * 4, 0.005, 3)["keep"]  # a mean gain of exactly 0.005 counts (>=), floating point noise included
+    assert sel.rule_i([0.80] * 4, [0.80] * 4, 0.005, 3)["folds_higher"] == 0  # equal is not higher
+    assert sel.rule_i([0.81, 0.81, 0.80, 0.80], [0.80] * 4, 0.0, 3)["folds_higher"] == 2
+    with pytest.raises(ValueError):
+        sel.rule_i([0.8], [0.8, 0.8], 0.005, 3)
+    with pytest.raises(ValueError):
+        sel.rule_i([], [], 0.005, 3)
+
+
+def test_fstar_from_the_two_decisions():
+    rows = [{"model": m} for m in ("A1x_d64_m1", "A2x_d64_w512_m1", "A3x_d64_w512_m1")]
+    assert sel.fstar_from(True, True, rows)[0] == "A3x_d64_w512_m1"
+    assert sel.fstar_from(True, False, rows)[0] == "A2x_d64_w512_m1"
+    assert sel.fstar_from(False, False, rows)[0] == "A1x_d64_m1"
+    name, text = sel.fstar_from(False, True, rows)
+    assert name is None and "P5.6" in text
+
+
+def _ablation_runs(tmp_path, monkeypatch, a1, a2, a3):
+    monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    for f in range(len(rp.ABLATION_FOLDS)):
+        for model, a in (("A1x_d64_m1", a1[f]), ("A2x_d64_w512_m1", a2[f]), ("A3x_d64_w512_m1", a3[f])):
+            d = tmp_path / "runs" / rp.run_id(model, 1.0e-3, "dev", f, 0)
+            d.mkdir(parents=True)
+            (d / "metrics.json").write_text(json.dumps({"val": {"auroc": a}, "n_params": 1, "best_epoch": 5, "epochs_run": 9, "stop_reason": "early_stop", "train_gpu_hours": 1.0}))
+
+
+def test_stage4_selection_script_applies_rule_i(tmp_path, monkeypatch, capsys):
+    pytest.importorskip("yaml")
+    _ablation_runs(tmp_path, monkeypatch, a1=[0.81, 0.85], a2=[0.809, 0.84], a3=[0.82, 0.86])  # SWA does not help, phase-delta does (higher in both folds, mean +0.0125)
+    out = tmp_path / "ruleI.json"
+    assert sel.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--out", str(out)]) == 0
+    res = json.loads(out.read_text())
+    assert res["swa"]["keep"] is False and res["phase_delta"]["keep"] is True and res["fstar_model"] is None
+    text = capsys.readouterr().out
+    assert "SWA (A2 vs A1)" in text and "REMOVE" in text and "KEEP" in text and "P5.6" in text
+    assert res["mean"]["A1"] == pytest.approx(0.83) and res["min_folds"] == 2 and res["folds"] == [0, 1] and len(res["rows"]) == 6
+
+
+def test_stage4_selection_script_needs_all_6_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    with pytest.raises(FileNotFoundError, match="is missing"):
+        sel.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--out", str(tmp_path / "x.json")])
+
+
+def test_progress_describe_a_finished_run_has_no_finish_time():
+    import importlib.util as iu
+
+    spec = iu.spec_from_file_location("p5_progress", Path(__file__).resolve().parents[1] / "scripts" / "p5_progress.py")
+    prog = iu.module_from_spec(spec)
+    spec.loader.exec_module(prog)
+    state = {"epoch": 28, "best_auroc": 0.76, "best_epoch": 23, "bad": 5, "history": [{"epoch": 28, "val_auroc": 0.75, "seconds": 600.0}]}
+    assert any("latest finish" in x for x in prog.describe("r", state, 30, 5))
+    out = prog.describe("r", state, 30, 5, finished=True)
+    assert not any("latest finish" in x for x in out) and any("finished at epoch 28" in x for x in out)
+
+
+# ---------------------------------------------------------------------------------------------- DEC-44: 2 folds, stages 5 and 6, workers
+def test_min_folds_for_two_folds_is_both_and_for_four_folds_is_the_plan_value():
+    assert sel.min_folds_for(2, 3) == 2 and sel.min_folds_for(4, 3) == 3
+
+
+def test_rule_i_with_two_folds_needs_both_folds(tmp_path):
+    assert sel.rule_i([0.82, 0.81], [0.81, 0.80], 0.005, 2)["keep"]  # +0.01 in both
+    assert not sel.rule_i([0.83, 0.80], [0.80, 0.80], 0.005, 2)["keep"]  # mean +0.015 but only one fold higher
+    assert not sel.rule_i([0.801, 0.801], [0.80, 0.80], 0.005, 2)["keep"]  # both folds higher, mean too small
+
+
+def _ruleI(tmp_path, fstar="A3x_d64_w512_m1", text="A3"):
+    d = tmp_path / "docs" / "results"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "P5_stage4_ruleI.json").write_text(json.dumps({"fstar_model": fstar, "fstar": text}))
+
+
+def test_stage5_is_fstar_seed0_on_the_folds_the_ablation_does_not_cover(tmp_path):
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    _ruleI(tmp_path, "A2x_d64_w512_m1", "A2")
+    r = rp.stage_runs(5, tmp_path)
+    assert [(x["model"], x["fold"], x["seed"], x["lr"]) for x in r] == [("A2x_d64_w512_m1", 2, 0, 1.0e-3), ("A2x_d64_w512_m1", 3, 0, 1.0e-3)]
+
+
+def test_stage6_is_fstar_seeds_1_and_2_on_fold_0(tmp_path):
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    _ruleI(tmp_path)
+    r = rp.stage_runs(6, tmp_path)
+    assert [(x["model"], x["fold"], x["seed"]) for x in r] == [("A3x_d64_w512_m1", 0, 1), ("A3x_d64_w512_m1", 0, 2)]
+    assert rp.run_id(r[0]["model"], r[0]["lr"], r[0]["kind"], r[0]["fold"], r[0]["seed"]) == "A3x_d64_w512_m1_lr1e-3_dev0_s1"
+
+
+def test_stages_5_and_6_need_the_rule_i_output_and_a_named_model(tmp_path):
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    with pytest.raises(FileNotFoundError, match="select_p5.py --stage 4"):
+        rp.stage_runs(5, tmp_path)
+    _ruleI(tmp_path, None, "two stacks + phase-delta without SWA")
+    for st in (5, 6):
+        with pytest.raises(ValueError, match="no name yet"):
+            rp.stage_runs(st, tmp_path)
+
+
+def test_command_adds_num_workers_only_when_asked(tmp_path, monkeypatch):
+    monkeypatch.setattr(rp, "batch_size_for", lambda m, root=None: 8)
+    r = rp.stage_runs(1)[0]
+    assert "--num-workers" not in rp.command(r, tmp_path, python="py")  # the command of every earlier run is unchanged
+    c = rp.command(r, tmp_path, python="py", workers=3)
+    assert c[c.index("--num-workers") + 1] == "3"
+
+
+def test_the_loader_gives_the_same_batches_with_workers():  # a toy dataset: the real flights are not needed to show that workers keep the order
+    """The order comes from a seeded generator in the main process, and the batch is built from the items alone, so workers change nothing."""
+    torch = pytest.importorskip("torch")
+    import numpy as np
+    from torch.utils.data import Dataset
+
+    from data.datasets import make_loader
+
+    class Toy(Dataset):
+        def __len__(self):
+            return 23
+
+        def __getitem__(self, i):
+            return {"x": np.full((3 + i % 5, 2), float(i), dtype=np.float32), "y": float(i)}
+
+    def toy_collate(items):
+        return {"x": torch.cat([torch.from_numpy(it["x"]).sum(0, keepdim=True) for it in items]), "y": torch.tensor([it["y"] for it in items])}
+
+    def batches(w):
+        loader = make_loader(Toy(), 4, shuffle=True, seed=7, num_workers=w)
+        loader.collate_fn = toy_collate
+        return [(b["x"].clone(), b["y"].clone()) for b in loader]
+
+    a, b = batches(0), batches(2)
+    assert len(a) == len(b) and all(torch.equal(x[0], y[0]) and torch.equal(x[1], y[1]) for x, y in zip(a, b))

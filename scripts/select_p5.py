@@ -5,6 +5,10 @@
 Rule S: (1) the configuration with the highest VAL AUROC (the best epoch of the run, metrics.json val.auroc). (2) If the difference between the best and the second
 configuration is < TIE_MARGIN_AUROC, the one of those two with fewer parameters. (3) If the parameter counts are equal, the first in grid order.
 The plan names only "the second configuration", so a third configuration within the margin does not count (DEC-38). Read-only on the runs.
+Stage 4 (PLAN P5.5, Rule I): `python scripts/select_p5.py --stage 4` reads the ablation runs (A1, A2, A3 on the DEV folds of train.run_p5.ABLATION_FOLDS) and applies Rule I: SWA is A2
+against A1, phase-delta is A3 against A2 (PLAN P5 Rule I item 3). A component is kept if the mean AUROC gain over the folds is >= INCLUDE_MIN_DELTA_AUROC AND the AUROC is higher
+with the component in >= INCLUDE_MIN_FOLDS of 4 folds ("higher" is strict: equal is not higher). DEC-44: the ablation has 2 folds, so the second condition is "higher in both folds"
+(min_folds_for). It writes docs/results/P5_stage4_ruleI.json. The two-stack partition always stays.
 Stage 3 (PLAN P5.3): the two configurations are the mamba1 run of stage 2 and the mamba2 run. A tie goes to mamba1, whatever the parameter counts.
 """
 from __future__ import annotations
@@ -42,6 +46,53 @@ def rule_s(rows, tie_margin, tie_prefer=None):
     return pick, f"tie (difference {diff:.4f} < {tie_margin}) and equal parameters: first in grid order"
 
 
+def rule_i(with_c, without_c, min_delta, min_folds):
+    """Rule I for one component. with_c, without_c: VAL AUROC per fold (same order). Returns a dict with the per-fold differences, the mean difference,
+    the number of folds with a higher AUROC with the component, and keep (True/False)."""
+    if len(with_c) != len(without_c) or not with_c:
+        raise ValueError("Rule I needs the same, non-empty list of folds for both sides")
+    diffs = [a - b for a, b in zip(with_c, without_c)]
+    mean = sum(diffs) / len(diffs)
+    higher = sum(d > 0 for d in diffs)
+    keep = round(mean, 12) >= min_delta and higher >= min_folds
+    return {"diffs": diffs, "mean_diff": mean, "folds_higher": higher, "n_folds": len(diffs), "min_delta": min_delta, "min_folds": min_folds, "keep": keep}
+
+
+def min_folds_for(n_folds, plan_min_folds):
+    """INCLUDE_MIN_FOLDS (3) is for 4 folds. With fewer folds the component must be higher in every fold (DEC-44: 2 folds, higher in both)."""
+    return int(plan_min_folds) if n_folds >= 4 else int(n_folds)
+
+
+def ablation_table(rows, n_folds):
+    """rows: the stage 4 rows (stage_rows(4)). Returns {'A1': [auroc per fold], 'A2': [...], 'A3': [...]} in fold order."""
+    from models.grid import parse_name
+
+    by = {}
+    for r in rows:
+        base = parse_name(r["model"])[0]
+        by.setdefault({"A1x": "A1", "A2x": "A2", "A3x": "A3"}[base], []).append(r["auroc"])
+    if {k: len(v) for k, v in by.items()} != {"A1": n_folds, "A2": n_folds, "A3": n_folds}:
+        raise ValueError(f"the ablation needs {n_folds} folds of A1, A2 and A3: {({k: len(v) for k, v in by.items()})}")
+    return by
+
+
+def fstar_from(swa_keep, pd_keep, rows):
+    """The F* of Rule I as (name of the existing model or None, text). SWA kept + phase-delta kept = A3; SWA only = A2; neither = A1.
+    Phase-delta without SWA has no grid name: P5.6 would need a new model (it is not built before it is needed)."""
+    names = {}
+    for r in rows:
+        from models.grid import parse_name
+
+        names[{"A1x": "A1", "A2x": "A2", "A3x": "A3"}[parse_name(r["model"])[0]]] = r["model"]
+    if swa_keep and pd_keep:
+        return names["A3"], "A3 (two stacks + SWA + phase-delta)"
+    if swa_keep:
+        return names["A2"], "A2 (two stacks + SWA)"
+    if not pd_keep:
+        return names["A1"], "A1 (two stacks only)"
+    return None, "two stacks + phase-delta without SWA: this is none of A1, A2, A3, so P5.6 trains it on DEV folds 0-3 and it needs a model name first"
+
+
 def stage_rows(stage, root):
     from train.run_p5 import run_id, stage_runs
 
@@ -57,6 +108,34 @@ def stage_rows(stage, root):
     return rows
 
 
+def ablation_main(rows, a):
+    import statistics
+
+    from models.registry import load_constants
+    from train.run_p5 import ABLATION_FOLDS
+
+    arch = load_constants()["architecture"]
+    n = len(ABLATION_FOLDS)
+    dmin, fmin = float(arch["INCLUDE_MIN_DELTA_AUROC"]), min_folds_for(n, arch["INCLUDE_MIN_FOLDS"])
+    t = ablation_table(rows, n)
+    swa = rule_i(t["A2"], t["A1"], dmin, fmin)
+    pd = rule_i(t["A3"], t["A2"], dmin, fmin)
+    print(f"{'fold':<6}{'A1':>9}{'A2':>9}{'A3':>9}{'A2-A1':>10}{'A3-A2':>10}")
+    for i, f in enumerate(ABLATION_FOLDS):
+        print(f"{f:<6}{t['A1'][i]:>9.4f}{t['A2'][i]:>9.4f}{t['A3'][i]:>9.4f}{swa['diffs'][i]:>+10.4f}{pd['diffs'][i]:>+10.4f}")
+    print(f"{'mean':<6}{statistics.mean(t['A1']):>9.4f}{statistics.mean(t['A2']):>9.4f}{statistics.mean(t['A3']):>9.4f}{swa['mean_diff']:>+10.4f}{pd['mean_diff']:>+10.4f}")
+    for name, res in (("SWA (A2 vs A1)", swa), ("phase-delta (A3 vs A2)", pd)):
+        print(f"{name}: mean gain {res['mean_diff']:+.4f} (needs >= {dmin}), higher in {res['folds_higher']} of {res['n_folds']} folds (needs >= {fmin}) -> {'KEEP' if res['keep'] else 'REMOVE'}")
+    fname, ftext = fstar_from(swa["keep"], pd["keep"], rows)
+    print(f"F* = {ftext}" + (f"  [{fname}]" if fname else ""))
+    out = Path(a.out or REPO_ROOT / "docs/results/P5_stage4_ruleI.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"stage": "4", "folds": list(ABLATION_FOLDS), "min_delta": dmin, "min_folds": fmin, "auroc": t, "swa": swa, "phase_delta": pd, "fstar_model": fname, "fstar": ftext,
+                               "mean": {k: statistics.mean(v) for k, v in t.items()}, "sd": {k: statistics.stdev(v) for k, v in t.items()}, "rows": rows}, indent=2) + "\n", encoding="utf-8")
+    print(f"written: {out}")
+    return 0
+
+
 def main(argv=None):
     from models.registry import load_constants
 
@@ -66,10 +145,9 @@ def main(argv=None):
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     margin = float(load_constants()["architecture"]["TIE_MARGIN_AUROC"])
-    if str(a.stage) == "4":
-        print("Stage 4 is the ablation (P5.4). Rule S does not apply to it. Rule I (P5.5) is added after the 11 runs are complete.")
-        return 2
     rows = stage_rows(a.stage, a.runs_root)
+    if str(a.stage) == "4":
+        return ablation_main(rows, a)
     prefer = rows[0]["id"] if str(a.stage) == "3" else None  # stage 3: the first row is the mamba1 run of stage 2 (PLAN P5.3: a tie goes to mamba1)
     sel, why = rule_s(rows, margin, prefer)
     for r in rows:

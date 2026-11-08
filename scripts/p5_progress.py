@@ -38,7 +38,7 @@ def constants():
         return MAX_EPOCHS, PATIENCE
 
 
-def describe(rid, state, max_epochs, patience, now=None):
+def describe(rid, state, max_epochs, patience, now=None, finished=False):
     """Lines of text for one run. state: the 'state' dict of last.pt."""
     h = state["history"]
     last = h[-5:]
@@ -48,7 +48,9 @@ def describe(rid, state, max_epochs, patience, now=None):
     lines = [rid,
              f"  epoch {state['epoch']}/{max_epochs}  best {state['best_auroc']:.4f} (epoch {state['best_epoch']})  no-improve {state['bad']}/{patience}",
              f"  last val_auroc: {[round(x['val_auroc'], 3) for x in last]}"]
-    if left:
+    if finished:
+        lines.append(f"  finished at epoch {state['epoch']} ({sec / 60:.1f} min per epoch)")
+    elif left:
         lines.append(f"  {sec / 60:.1f} min per epoch; latest finish {time.strftime('%d %b %H:%M', time.localtime(eta))} (earlier if early stop)")
     return lines
 
@@ -90,7 +92,7 @@ def main(argv=None):
     rid = Path(newest).parent.name
     done = (Path(newest).parent / "metrics.json").exists()
     print("last finished run:" if done else "training now:")
-    print("\n".join(describe(rid, load_state(newest), max_epochs, patience)))
+    print("\n".join(describe(rid, load_state(newest), max_epochs, patience, finished=done)))
     others = [f for f in files[:-1]] if not a.run else []
     if others:
         print("\nother P5 grid runs:")
