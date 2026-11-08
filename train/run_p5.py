@@ -13,6 +13,7 @@ complete, so it is skipped) and the mamba2 run. Rule S selects between them. A t
 Stage 4 (P5.4, the ablation, changed by DEC-44 and DEC-45): the model of stage 3 gives d_model, learning rate and ssm. The runs are A1 (two stacks) and A1p (A1 + phase-delta, no SWA, model
 name A1px_d<D>_<m>) on DEV folds 0 and 1, seed 0, in the order fold 0 (A1, A1p), fold 1 (A1, A1p). 4 runs. SWA (A2 against A1) is decided by the A2 runs that exist (A2 fold 0 is lower than A1: Rule I
 cannot be met, DEC-45), so A2 on fold 1 and A3 on fold 1 do not run. Phase-delta is A1p against A1 (DEC-45 changes PLAN P5 Rule I item 3, which says A3 against A2).
+Stage "56" = stage 5, then stage 6 (4 runs), so that one launcher call queues both.
 Stage 5 (P5.6, changed by DEC-44): F* (the model that Rule I chose, docs/results/P5_stage4_ruleI.json) with seed 0 on DEV folds 2 and 3, the folds that the ablation does not cover. 2 runs.
 Stage 6 (P5.7, changed by DEC-44): F* with seeds 1 and 2 on DEV fold 0 only. 2 runs (PLAN P5.7 has 16 runs: F* and A0, folds 0-3, seeds 1 and 2).
 `--num-workers N` (any stage) loads the batches in N worker processes. The default 0 is the setting of every earlier run. The order and the content of the batches do not depend on N.
@@ -113,6 +114,8 @@ def stage_runs(stage, root=None):
             raise ValueError(f"the stage 3 selection {model} is not an A3x model of the window grid")
         names = [grid_name(b, d, None, ssm) for b in ABLATION_BASES]  # A1, A1p
         return [dict(model=m, lr=lr, kind=KIND, fold=f, seed=SEED) for f in ABLATION_FOLDS for m in names]
+    if str(stage) == "56":  # stages 5 and 6 in one launcher call (DEC-46): the runs of stage 5, then the runs of stage 6
+        return stage_runs(5, root) + stage_runs(6, root)
     if str(stage) in ("5", "6"):
         model, lr = fstar_model(root)
         if str(stage) == "5":
@@ -176,7 +179,6 @@ def main(argv=None):
             batch_size_for(r["model"])
         except KeyError:
             missing.append(r["model"])
-    missing = list(dict.fromkeys(missing))
     if missing:
         print(f"STOP: no measured batch size for: {' '.join(missing)}\nMeasure them first (a few minutes):  python -m train.p5_preflight --models {' '.join(missing)}", flush=True)
         return 2

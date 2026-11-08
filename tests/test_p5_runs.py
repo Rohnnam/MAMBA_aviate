@@ -492,6 +492,14 @@ def test_stage6_is_fstar_seeds_1_and_2_on_fold_0(tmp_path):
     assert rp.run_id(r[0]["model"], r[0]["lr"], r[0]["kind"], r[0]["fold"], r[0]["seed"]) == "A3x_d64_w512_m1_lr1e-3_dev0_s1"
 
 
+def test_stage_56_is_stage_5_then_stage_6(tmp_path):
+    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
+    _ruleI(tmp_path, "A1x_d64_m1", "A1")
+    r = rp.stage_runs("56", tmp_path)
+    assert [(x["model"], x["fold"], x["seed"]) for x in r] == [("A1x_d64_m1", 2, 0), ("A1x_d64_m1", 3, 0), ("A1x_d64_m1", 0, 1), ("A1x_d64_m1", 0, 2)]
+    assert r == rp.stage_runs(5, tmp_path) + rp.stage_runs(6, tmp_path)
+
+
 def test_stages_5_and_6_need_the_rule_i_output_and_a_named_model(tmp_path):
     _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
     with pytest.raises(FileNotFoundError, match="select_p5.py --stage 4"):
