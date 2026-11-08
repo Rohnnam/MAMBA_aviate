@@ -20,6 +20,35 @@
   "epochs_a0_mean": 26.25,
   "epochs_cap": 30,
   "models": {
+    "A1px_d64_m1": {
+      "batch_size": 16,
+      "trials": [
+        {
+          "batch_size": 32,
+          "ok": false,
+          "peak_alloc_mb": 6760.47802734375,
+          "peak_reserved_mb": 7010.0,
+          "seconds_per_step": null,
+          "error": "out of memory"
+        },
+        {
+          "batch_size": 16,
+          "ok": true,
+          "peak_alloc_mb": 5226.57275390625,
+          "peak_reserved_mb": 5616.0,
+          "seconds_per_step": 1.5784282684326172,
+          "error": null
+        }
+      ],
+      "n_params": 213588,
+      "seconds_per_step": 0.5829226434230804,
+      "peak_train_mb": 3879.98193359375,
+      "timed_steps": 40,
+      "seconds_per_val_batch": 0.08376772063119071,
+      "seconds_per_epoch": 262.71928844281604,
+      "hours_per_run_at_cap": 2.189327403690134,
+      "hours_per_run_at_a0_epochs": 1.915661478228867
+    },
     "A2x_d64_w512_m1": {
       "batch_size": 16,
       "trials": [

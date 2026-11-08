@@ -1,0 +1,113 @@
+{
+  "stage": "4",
+  "folds": [
+    0,
+    1
+  ],
+  "min_delta": 0.005,
+  "min_folds": 2,
+  "auroc": {
+    "A1": [
+      0.8112963163787271,
+      0.8467295471657195
+    ],
+    "A1p": [
+      0.8173520602282845,
+      0.8368213632830218
+    ]
+  },
+  "auroc_other": {
+    "A2": {
+      "0": 0.8093756157315692
+    },
+    "A3": {
+      "0": 0.8241871579587267
+    }
+  },
+  "swa": {
+    "diffs": [
+      -0.0019207006471578802
+    ],
+    "mean_diff": -0.0019207006471578802,
+    "folds_higher": 0,
+    "n_folds": 2,
+    "min_delta": 0.005,
+    "min_folds": 2,
+    "keep": false,
+    "decided_early": true,
+    "folds_seen": [
+      0
+    ],
+    "not_higher_in": [
+      0
+    ]
+  },
+  "phase_delta": {
+    "diffs": [
+      0.006055743849557427,
+      -0.009908183882697652
+    ],
+    "mean_diff": -0.0019262200165701127,
+    "folds_higher": 1,
+    "n_folds": 2,
+    "min_delta": 0.005,
+    "min_folds": 2,
+    "keep": false
+  },
+  "fstar_model": "A1x_d64_m1",
+  "fstar": "A1 (two stacks only)",
+  "mean": {
+    "A1": 0.8290129317722232,
+    "A1p": 0.8270867117556532
+  },
+  "sd": {
+    "A1": 0.025055077768830234,
+    "A1p": 0.013766876214980683
+  },
+  "rows": [
+    {
+      "id": "A1x_d64_m1_lr1e-3_dev0_s0",
+      "model": "A1x_d64_m1",
+      "lr": 0.001,
+      "auroc": 0.8112963163787271,
+      "n_params": 208980,
+      "best_epoch": 22,
+      "epochs_run": 27,
+      "stop_reason": "early_stop",
+      "hours": 1.67976107776165
+    },
+    {
+      "id": "A1px_d64_m1_lr1e-3_dev0_s0",
+      "model": "A1px_d64_m1",
+      "lr": 0.001,
+      "auroc": 0.8173520602282845,
+      "n_params": 213588,
+      "best_epoch": 20,
+      "epochs_run": 25,
+      "stop_reason": "early_stop",
+      "hours": 2.2183161956734128
+    },
+    {
+      "id": "A1x_d64_m1_lr1e-3_dev1_s0",
+      "model": "A1x_d64_m1",
+      "lr": 0.001,
+      "auroc": 0.8467295471657195,
+      "n_params": 208980,
+      "best_epoch": 21,
+      "epochs_run": 26,
+      "stop_reason": "early_stop",
+      "hours": 2.43198939787017
+    },
+    {
+      "id": "A1px_d64_m1_lr1e-3_dev1_s0",
+      "model": "A1px_d64_m1",
+      "lr": 0.001,
+      "auroc": 0.8368213632830218,
+      "n_params": 213588,
+      "best_epoch": 20,
+      "epochs_run": 25,
+      "stop_reason": "early_stop",
+      "hours": 2.3323099950949353
+    }
+  ]
+}

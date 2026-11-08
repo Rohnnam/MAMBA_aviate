@@ -1,0 +1,14 @@
+# F*, the final NGAFID model (PLAN P5.5). Written by package P5H from docs/results/P5_stage4_ruleI.json (DEC-46). Locked at lock-P5.
+model: A1x_d64_m1
+base: A1x
+d_model: 64
+ssm: mamba1
+swa: false
+swa_window: null
+phase_delta: false
+two_stack: true
+lr: 0.001
+batch_size: 16
+n_params: 208980
+selected_by: DEC-46
+rule_i_result: docs/results/P5_stage4_ruleI.json
