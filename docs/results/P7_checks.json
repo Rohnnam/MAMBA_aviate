@@ -1,0 +1,143 @@
+{
+  "baseline": "FstarN_ds02_s0",
+  "concept_erasure": "0.2.4",
+  "dev_units": [
+    2,
+    5,
+    10,
+    16,
+    18,
+    20
+  ],
+  "g71": {
+    "pass": true,
+    "rows": [
+      {
+        "abs_err_forward": 0.0,
+        "abs_err_param_grad": 0.0,
+        "grad_scale": 1.48346934,
+        "lambda": 0.0,
+        "rel_err_input_grad": 0.0
+      },
+      {
+        "abs_err_forward": 0.0,
+        "abs_err_param_grad": 0.0,
+        "grad_scale": 1.48346934,
+        "lambda": 0.01,
+        "rel_err_input_grad": 0.0
+      },
+      {
+        "abs_err_forward": 0.0,
+        "abs_err_param_grad": 0.0,
+        "grad_scale": 1.48346934,
+        "lambda": 0.1,
+        "rel_err_input_grad": 0.0
+      },
+      {
+        "abs_err_forward": 0.0,
+        "abs_err_param_grad": 0.0,
+        "grad_scale": 1.48346934,
+        "lambda": 0.3,
+        "rel_err_input_grad": 0.0
+      },
+      {
+        "abs_err_forward": 0.0,
+        "abs_err_param_grad": 0.0,
+        "grad_scale": 1.48346934,
+        "lambda": 1.0,
+        "rel_err_input_grad": 0.0
+      },
+      {
+        "abs_err_forward": 0.0,
+        "abs_err_param_grad": 0.0,
+        "grad_scale": 1.48346934,
+        "lambda": 3.0,
+        "rel_err_input_grad": 0.0
+      },
+      {
+        "abs_err_forward": 0.0,
+        "abs_err_param_grad": 0.0,
+        "grad_scale": 1.48346934,
+        "lambda": 10.0,
+        "rel_err_input_grad": 0.0
+      }
+    ],
+    "rtol": 0.0,
+    "seed": 0
+  },
+  "g72": {
+    "after": {
+      "alpha": [
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0
+      ],
+      "r2_in_sample": [
+        2.644e-05,
+        0.0,
+        3.78e-06,
+        0.0,
+        1.289e-05,
+        0.0
+      ],
+      "r2_louo": [
+        -0.0328976,
+        -0.03329336,
+        -0.04401122,
+        -0.03941298,
+        -0.02960827,
+        -0.04048964
+      ]
+    },
+    "before": {
+      "alpha": [
+        0.001,
+        0.00316228,
+        0.00316228,
+        0.00316228,
+        0.001,
+        1.0
+      ],
+      "r2_in_sample": [
+        0.99949301,
+        0.96369064,
+        0.99857739,
+        0.99804432,
+        0.9993235,
+        0.46309622
+      ],
+      "r2_louo": [
+        0.99919093,
+        0.9470521,
+        0.99792033,
+        0.99665615,
+        0.99895817,
+        0.33828481
+      ]
+    },
+    "d": 64,
+    "max_in_sample_r2_after": 2.644e-05,
+    "mean_abs_change_of_r": 0.19334586,
+    "n_dev": 446,
+    "pass": true,
+    "threshold": 0.01,
+    "z_names": [
+      "alt_mean",
+      "alt_max",
+      "mach_mean",
+      "tra_mean",
+      "t2_mean",
+      "t2_max"
+    ]
+  },
+  "n_dev": 446,
+  "note": "Gates only. No EVAL row was used. No CR, no CE and no R2 on EVAL is computed here.",
+  "reps_sha256": "807ec60f125d988fe2f0f534a6c6817df6d7d8ab57319e1ae7ef0c8dadb6d78d",
+  "tap": "R",
+  "torch": "2.10.0+cu128",
+  "wsum_file": "ds02_p6_wsummaries.npz",
+  "wsum_sha256": "e62f785118f658fc016191e99f3e4466709e329ba3606ee01b395d9fb3c058d1"
+}
