@@ -1,0 +1,271 @@
+{
+ "model_id": "FstarN_ds02_s0",
+ "best_pt_sha256": "a264ee980c74124f659a5257353bc4c8cb3406f6426c4da81f44eaee2ff9c14e",
+ "rep_sha256": "807ec60f125d988fe2f0f534a6c6817df6d7d8ab57319e1ae7ef0c8dadb6d78d",
+ "backend": "fused",
+ "alphas": [
+  -2.0,
+  -1.0,
+  -0.5,
+  0.0,
+  0.5,
+  1.0,
+  2.0
+ ],
+ "n_eval": 202,
+ "base_check_max_abs": 0.0,
+ "components": [
+  {
+   "component": "HPT_eff_mod",
+   "block": "h1",
+   "r2_theta_tilde_by_block": {
+    "h1": 0.047407,
+    "h2": -0.09903,
+    "h3": 0.022962
+   },
+   "highest_r2_is_negative": false,
+   "ridge_alpha": 1000.0,
+   "sigma": 2.316207,
+   "corr_theta_y_dev": 0.755231,
+   "expected_sign": 1,
+   "summary": {
+    "n_cycles": 202,
+    "slope_mean": 6.318091,
+    "slope_median": 6.078424,
+    "share_slope_expected_sign": 1.0,
+    "monotonic_expected": 1.0,
+    "monotonic_opposite": 0.0,
+    "mean_rul_by_alpha": [
+     20.32855,
+     25.450252,
+     28.551036,
+     31.908921,
+     35.32317,
+     38.70936,
+     45.175942
+    ],
+    "by_unit": {
+     "11": {
+      "n_cycles": 59,
+      "slope_mean": 7.553936,
+      "slope_median": 8.145282,
+      "share_slope_expected_sign": 1.0,
+      "monotonic_expected": 1.0,
+      "monotonic_opposite": 0.0,
+      "mean_rul_by_alpha": [
+       19.43214,
+       25.695635,
+       29.75182,
+       34.039492,
+       38.06638,
+       41.86521,
+       48.926876
+      ]
+     },
+     "14": {
+      "n_cycles": 76,
+      "slope_mean": 4.978275,
+      "slope_median": 5.209665,
+      "share_slope_expected_sign": 1.0,
+      "monotonic_expected": 1.0,
+      "monotonic_opposite": 0.0,
+      "mean_rul_by_alpha": [
+       22.839108,
+       27.371576,
+       29.79529,
+       32.299556,
+       34.862311,
+       37.459867,
+       42.664152
+      ]
+     },
+     "15": {
+      "n_cycles": 67,
+      "slope_mean": 6.749602,
+      "slope_median": 6.555941,
+      "share_slope_expected_sign": 1.0,
+      "monotonic_expected": 1.0,
+      "monotonic_opposite": 0.0,
+      "mean_rul_by_alpha": [
+       18.270129,
+       23.054756,
+       26.082236,
+       29.589637,
+       33.430274,
+       37.347663,
+       44.722075
+      ]
+     }
+    }
+   }
+  },
+  {
+   "component": "LPT_eff_mod",
+   "block": "h2",
+   "r2_theta_tilde_by_block": {
+    "h1": -0.85987,
+    "h2": -0.533707,
+    "h3": -0.847245
+   },
+   "highest_r2_is_negative": true,
+   "ridge_alpha": 0.1,
+   "sigma": 0.10325,
+   "corr_theta_y_dev": 0.458404,
+   "expected_sign": 1,
+   "summary": {
+    "n_cycles": 202,
+    "slope_mean": 0.080951,
+    "slope_median": 0.074809,
+    "share_slope_expected_sign": 1.0,
+    "monotonic_expected": 1.0,
+    "monotonic_opposite": 0.0,
+    "mean_rul_by_alpha": [
+     31.747081,
+     31.827981,
+     31.868446,
+     31.908921,
+     31.949403,
+     31.98989,
+     32.070878
+    ],
+    "by_unit": {
+     "11": {
+      "n_cycles": 59,
+      "slope_mean": 0.09611,
+      "slope_median": 0.096698,
+      "share_slope_expected_sign": 1.0,
+      "monotonic_expected": 1.0,
+      "monotonic_opposite": 0.0,
+      "mean_rul_by_alpha": [
+       33.847094,
+       33.94333,
+       33.991422,
+       34.039492,
+       34.08754,
+       34.135563,
+       34.231527
+      ]
+     },
+     "14": {
+      "n_cycles": 76,
+      "slope_mean": 0.061931,
+      "slope_median": 0.060743,
+      "share_slope_expected_sign": 1.0,
+      "monotonic_expected": 1.0,
+      "monotonic_opposite": 0.0,
+      "mean_rul_by_alpha": [
+       32.175561,
+       32.23759,
+       32.26858,
+       32.299556,
+       32.330515,
+       32.361455,
+       32.423281
+      ]
+     },
+     "15": {
+      "n_cycles": 67,
+      "slope_mean": 0.089176,
+      "slope_median": 0.08013,
+      "share_slope_expected_sign": 1.0,
+      "monotonic_expected": 1.0,
+      "monotonic_opposite": 0.0,
+      "mean_rul_by_alpha": [
+       29.411779,
+       29.500578,
+       29.545075,
+       29.589637,
+       29.634259,
+       29.678941,
+       29.768476
+      ]
+     }
+    }
+   }
+  },
+  {
+   "component": "LPT_flow_mod",
+   "block": "h2",
+   "r2_theta_tilde_by_block": {
+    "h1": -0.153473,
+    "h2": -0.051965,
+    "h3": -0.281428
+   },
+   "highest_r2_is_negative": true,
+   "ridge_alpha": 31.622777,
+   "sigma": 0.522784,
+   "corr_theta_y_dev": 0.476787,
+   "expected_sign": 1,
+   "summary": {
+    "n_cycles": 202,
+    "slope_mean": 0.505892,
+    "slope_median": 0.472959,
+    "share_slope_expected_sign": 1.0,
+    "monotonic_expected": 1.0,
+    "monotonic_opposite": 0.0,
+    "mean_rul_by_alpha": [
+     30.905402,
+     31.404591,
+     31.656184,
+     31.908921,
+     32.162655,
+     32.417242,
+     32.92839
+    ],
+    "by_unit": {
+     "11": {
+      "n_cycles": 59,
+      "slope_mean": 0.591296,
+      "slope_median": 0.638923,
+      "share_slope_expected_sign": 1.0,
+      "monotonic_expected": 1.0,
+      "monotonic_opposite": 0.0,
+      "mean_rul_by_alpha": [
+       32.857383,
+       33.447545,
+       33.743411,
+       34.039492,
+       34.335568,
+       34.631426,
+       35.221707
+      ]
+     },
+     "14": {
+      "n_cycles": 76,
+      "slope_mean": 0.407312,
+      "slope_median": 0.419153,
+      "share_slope_expected_sign": 1.0,
+      "monotonic_expected": 1.0,
+      "monotonic_opposite": 0.0,
+      "mean_rul_by_alpha": [
+       31.48912,
+       31.893031,
+       32.096002,
+       32.299556,
+       32.503615,
+       32.708104,
+       33.118068
+      ]
+     },
+     "15": {
+      "n_cycles": 67,
+      "slope_mean": 0.542507,
+      "slope_median": 0.540769,
+      "share_slope_expected_sign": 1.0,
+      "monotonic_expected": 1.0,
+      "monotonic_opposite": 0.0,
+      "mean_rul_by_alpha": [
+       28.524365,
+       29.05152,
+       29.31928,
+       29.589637,
+       29.862435,
+       30.137507,
+       30.693746
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

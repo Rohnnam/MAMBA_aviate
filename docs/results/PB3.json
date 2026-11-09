@@ -1,0 +1,50 @@
+{
+ "model_id": "FstarN_ds02_s0",
+ "best_pt_sha256": "a264ee980c74124f659a5257353bc4c8cb3406f6426c4da81f44eaee2ff9c14e",
+ "rep_sha256": "807ec60f125d988fe2f0f534a6c6817df6d7d8ab57319e1ae7ef0c8dadb6d78d",
+ "backend": "fused",
+ "mean_check_max_abs": 0.0,
+ "mean_check_scale": 1.016683,
+ "all": {
+  "n_flights": 202,
+  "n_steps": 125479,
+  "d": 64,
+  "within_sum": 2.845554,
+  "between_sum": 1.460321,
+  "total_sum": 4.305875,
+  "within_fraction": 0.660854,
+  "between_fraction": 0.339146
+ },
+ "by_unit": {
+  "11": {
+   "n_flights": 59,
+   "n_steps": 66381,
+   "d": 64,
+   "within_sum": 3.010923,
+   "between_sum": 1.202876,
+   "total_sum": 4.213799,
+   "within_fraction": 0.714539,
+   "between_fraction": 0.285461
+  },
+  "14": {
+   "n_flights": 76,
+   "n_steps": 15714,
+   "d": 64,
+   "within_sum": 1.234914,
+   "between_sum": 0.577487,
+   "total_sum": 1.812401,
+   "within_fraction": 0.681369,
+   "between_fraction": 0.318631
+  },
+  "15": {
+   "n_flights": 67,
+   "n_steps": 43384,
+   "d": 64,
+   "within_sum": 3.17591,
+   "between_sum": 0.980882,
+   "total_sum": 4.156792,
+   "within_fraction": 0.764029,
+   "between_fraction": 0.235971
+  }
+ }
+}
