@@ -20,15 +20,31 @@ def args_for(w, tmp_path, *extra):
             "--splits", str(w["splits"]), "--manifest", str(tmp_path / "P6_inputs.sha256"), *extra]  # fmt: skip
 
 
+@pytest.fixture(autouse=True)
+def plain_checksum_reader(monkeypatch):
+    """The checksum-list reader of the repository (scripts/ncmapss_checksums.py, scripts/inspect_ncmapss.py) takes only the real list, with all its
+    subsets. These tests use a made-up list with one line, so inside the namespace of the script (bw.cks, bw.ins) the two functions that read the list
+    are replaced by plain ones: read_list gives {file name: SHA-256} from the lines 'sha256 *name', subset_files gives {subset: file name} for the names
+    that contain the subset name. hash_file, the readers of the HDF5 arrays and every check of the script stay the repository's own. The real list and the
+    real reader are exercised by scripts/run_p6c.sh on the real file (DEC-53)."""
+
+    def read_list(path):
+        out = {}
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                sha, name = line.split(None, 1)
+                out[name.strip().lstrip("*")] = sha
+        return out
+
+    def subset_files(listed, order):
+        return {s: n for n in listed for s in order if s in n}
+
+    monkeypatch.setattr(bw.cks, "read_list", read_list)
+    monkeypatch.setattr(bw.ins, "subset_files", subset_files)
+
+
 def make(tmp_path, name="w"):
-    w = ps.make_world(tmp_path / name, raw=True, wsum=False)
-    try:
-        ok = "DS02" in bw.ins.subset_files(bw.cks.read_list(w["list"]), ["DS02"])
-    except BaseException:  # the readers of the repository stop (SystemExit or an error) on a list they do not know
-        ok = False
-    if not ok:
-        pytest.skip("the checksum-list reader of this repository does not take the made-up list; scripts/run_p6c.sh runs the script on the real file")
-    return w
+    return ps.make_world(tmp_path / name, raw=True, wsum=False)
 
 
 def stops(fn, text, capsys):
