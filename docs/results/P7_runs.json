@@ -1,0 +1,538 @@
+{
+  "extraction": [
+    {
+      "backend": "fused",
+      "batch_size": 16,
+      "best_pt_sha256": "6f7c39cbbf54908242bdb644f6833dc2e876373e8f0634c1f7eeb6685753937e",
+      "d_model": 64,
+      "device": "cuda",
+      "g63": {
+        "channels": [
+          "alt",
+          "Mach",
+          "TRA",
+          "T2",
+          "T24",
+          "T30",
+          "T48",
+          "T50",
+          "P15",
+          "P2",
+          "P21",
+          "P24",
+          "Ps30",
+          "P40",
+          "P50",
+          "Nf",
+          "Nc",
+          "Wf"
+        ],
+        "n_w": 4,
+        "n_x_s": 14,
+        "theta_or_xv_channels": []
+      },
+      "head_check_max_abs": 0.0,
+      "kind": "fstar",
+      "label": "F*-N + GRL",
+      "lambda": 0.01,
+      "model_id": "GRL_l0.01_ds02_s0",
+      "n_params": 207105,
+      "n_segments": 648,
+      "precision": "float32, eval, no gradient",
+      "regime_counts": null,
+      "rmse": {
+        "eval": 9.52958159,
+        "train": 6.44440957,
+        "val": 6.13403432
+      },
+      "run": "GRL_l0.01_ds02_s0",
+      "saved_diff": {
+        "eval": null,
+        "val": 0.17030334
+      },
+      "taps": [
+        "R"
+      ],
+      "torch": "2.10.0+cu128",
+      "variant": "grl",
+      "y_mean": 37.61129568,
+      "y_std": 22.58476257
+    },
+    {
+      "backend": "fused",
+      "batch_size": 16,
+      "best_pt_sha256": "6cda2bfed46520b208d107a363139365961994780ffc647611c8ef90ef639eb3",
+      "d_model": 64,
+      "device": "cuda",
+      "g63": {
+        "channels": [
+          "alt",
+          "Mach",
+          "TRA",
+          "T2",
+          "T24",
+          "T30",
+          "T48",
+          "T50",
+          "P15",
+          "P2",
+          "P21",
+          "P24",
+          "Ps30",
+          "P40",
+          "P50",
+          "Nf",
+          "Nc",
+          "Wf"
+        ],
+        "n_w": 4,
+        "n_x_s": 14,
+        "theta_or_xv_channels": []
+      },
+      "head_check_max_abs": 0.0,
+      "kind": "fstar",
+      "label": "F*-N + GRL",
+      "lambda": 0.1,
+      "model_id": "GRL_l0.1_ds02_s0",
+      "n_params": 207105,
+      "n_segments": 648,
+      "precision": "float32, eval, no gradient",
+      "regime_counts": null,
+      "rmse": {
+        "eval": 9.6856348,
+        "train": 8.5758676,
+        "val": 8.67207211
+      },
+      "run": "GRL_l0.1_ds02_s0",
+      "saved_diff": {
+        "eval": null,
+        "val": 0.25795364
+      },
+      "taps": [
+        "R"
+      ],
+      "torch": "2.10.0+cu128",
+      "variant": "grl",
+      "y_mean": 37.61129568,
+      "y_std": 22.58476257
+    },
+    {
+      "backend": "fused",
+      "batch_size": 16,
+      "best_pt_sha256": "b2586f5b56f979e14949123902fc1d75e2bf0e23c63ebcd2e51b22b0902d2493",
+      "d_model": 64,
+      "device": "cuda",
+      "g63": {
+        "channels": [
+          "alt",
+          "Mach",
+          "TRA",
+          "T2",
+          "T24",
+          "T30",
+          "T48",
+          "T50",
+          "P15",
+          "P2",
+          "P21",
+          "P24",
+          "Ps30",
+          "P40",
+          "P50",
+          "Nf",
+          "Nc",
+          "Wf"
+        ],
+        "n_w": 4,
+        "n_x_s": 14,
+        "theta_or_xv_channels": []
+      },
+      "head_check_max_abs": 0.0,
+      "kind": "fstar",
+      "label": "F*-N + GRL",
+      "lambda": 0.3,
+      "model_id": "GRL_l0.3_ds02_s0",
+      "n_params": 207105,
+      "n_segments": 648,
+      "precision": "float32, eval, no gradient",
+      "regime_counts": null,
+      "rmse": {
+        "eval": 9.09332413,
+        "train": 7.01033642,
+        "val": 5.95967948
+      },
+      "run": "GRL_l0.3_ds02_s0",
+      "saved_diff": {
+        "eval": null,
+        "val": 0.30980301
+      },
+      "taps": [
+        "R"
+      ],
+      "torch": "2.10.0+cu128",
+      "variant": "grl",
+      "y_mean": 37.61129568,
+      "y_std": 22.58476257
+    },
+    {
+      "backend": "fused",
+      "batch_size": 16,
+      "best_pt_sha256": "e72059a47d04a64dbfee3575e3037dab2763064a8272cd43cbfa56856de70eba",
+      "d_model": 64,
+      "device": "cuda",
+      "g63": {
+        "channels": [
+          "alt",
+          "Mach",
+          "TRA",
+          "T2",
+          "T24",
+          "T30",
+          "T48",
+          "T50",
+          "P15",
+          "P2",
+          "P21",
+          "P24",
+          "Ps30",
+          "P40",
+          "P50",
+          "Nf",
+          "Nc",
+          "Wf"
+        ],
+        "n_w": 4,
+        "n_x_s": 14,
+        "theta_or_xv_channels": []
+      },
+      "head_check_max_abs": 0.0,
+      "kind": "fstar",
+      "label": "F*-N + GRL",
+      "lambda": 1.0,
+      "model_id": "GRL_l1_ds02_s0",
+      "n_params": 207105,
+      "n_segments": 648,
+      "precision": "float32, eval, no gradient",
+      "regime_counts": null,
+      "rmse": {
+        "eval": 7.2927743,
+        "train": 6.44996284,
+        "val": 6.55545732
+      },
+      "run": "GRL_l1_ds02_s0",
+      "saved_diff": {
+        "eval": null,
+        "val": 0.15375519
+      },
+      "taps": [
+        "R"
+      ],
+      "torch": "2.10.0+cu128",
+      "variant": "grl",
+      "y_mean": 37.61129568,
+      "y_std": 22.58476257
+    },
+    {
+      "backend": "fused",
+      "batch_size": 16,
+      "best_pt_sha256": "b6142090d47f3db64f7350470e32db429ed17f9646b1626543c980d059f43da8",
+      "d_model": 64,
+      "device": "cuda",
+      "g63": {
+        "channels": [
+          "alt",
+          "Mach",
+          "TRA",
+          "T2",
+          "T24",
+          "T30",
+          "T48",
+          "T50",
+          "P15",
+          "P2",
+          "P21",
+          "P24",
+          "Ps30",
+          "P40",
+          "P50",
+          "Nf",
+          "Nc",
+          "Wf"
+        ],
+        "n_w": 4,
+        "n_x_s": 14,
+        "theta_or_xv_channels": []
+      },
+      "head_check_max_abs": 3.81e-06,
+      "kind": "fstar",
+      "label": "F*-N + GRL",
+      "lambda": 3.0,
+      "model_id": "GRL_l3_ds02_s0",
+      "n_params": 207105,
+      "n_segments": 648,
+      "precision": "float32, eval, no gradient",
+      "regime_counts": null,
+      "rmse": {
+        "eval": 10.47589861,
+        "train": 10.22950155,
+        "val": 10.37724963
+      },
+      "run": "GRL_l3_ds02_s0",
+      "saved_diff": {
+        "eval": null,
+        "val": 0.2362709
+      },
+      "taps": [
+        "R"
+      ],
+      "torch": "2.10.0+cu128",
+      "variant": "grl",
+      "y_mean": 37.61129568,
+      "y_std": 22.58476257
+    },
+    {
+      "backend": "fused",
+      "batch_size": 16,
+      "best_pt_sha256": "7f171eacf7717c52e95e68bc797ab26f4525a42d1a3f4f7141c9a4798d6ba41e",
+      "d_model": 64,
+      "device": "cuda",
+      "g63": {
+        "channels": [
+          "alt",
+          "Mach",
+          "TRA",
+          "T2",
+          "T24",
+          "T30",
+          "T48",
+          "T50",
+          "P15",
+          "P2",
+          "P21",
+          "P24",
+          "Ps30",
+          "P40",
+          "P50",
+          "Nf",
+          "Nc",
+          "Wf"
+        ],
+        "n_w": 4,
+        "n_x_s": 14,
+        "theta_or_xv_channels": []
+      },
+      "head_check_max_abs": 0.0,
+      "kind": "fstar",
+      "label": "F4 (F*-N + GRL, large lambda)",
+      "lambda": 10.0,
+      "model_id": "F4_ds02_s0",
+      "n_params": 207105,
+      "n_segments": 648,
+      "precision": "float32, eval, no gradient",
+      "regime_counts": null,
+      "rmse": {
+        "eval": 20.28460662,
+        "train": 22.13861957,
+        "val": 21.66390084
+      },
+      "run": "F4_ds02_s0",
+      "saved_diff": {
+        "eval": null,
+        "val": 0.01681137
+      },
+      "taps": [
+        "R"
+      ],
+      "torch": "2.10.0+cu128",
+      "variant": "f4",
+      "y_mean": 37.61129568,
+      "y_std": 22.58476257
+    },
+    {
+      "backend": "fused",
+      "batch_size": 16,
+      "best_pt_sha256": "0e1b52e5ad1192386af8db2caf2bac1172f16b0dd6f2b44e41be021e8ba41cbd",
+      "d_model": 64,
+      "device": "cuda",
+      "g63": {
+        "channels": [
+          "alt",
+          "Mach",
+          "TRA",
+          "T2",
+          "T24",
+          "T30",
+          "T48",
+          "T50",
+          "P15",
+          "P2",
+          "P21",
+          "P24",
+          "Ps30",
+          "P40",
+          "P50",
+          "Nf",
+          "Nc",
+          "Wf"
+        ],
+        "n_w": 4,
+        "n_x_s": 14,
+        "theta_or_xv_channels": []
+      },
+      "head_check_max_abs": 0.0,
+      "kind": "fstar",
+      "label": "F*-N + regime normalization",
+      "lambda": null,
+      "model_id": "REGN_ds02_s0",
+      "n_params": 207105,
+      "n_segments": 648,
+      "precision": "float32, eval, no gradient",
+      "regime_counts": [
+        170979,
+        78381,
+        126801,
+        37936,
+        64689,
+        47772
+      ],
+      "rmse": {
+        "eval": 10.13000442,
+        "train": 6.4109885,
+        "val": 6.49079924
+      },
+      "run": "REGN_ds02_s0",
+      "saved_diff": {
+        "eval": null,
+        "val": 0.12605286
+      },
+      "taps": [
+        "R"
+      ],
+      "torch": "2.10.0+cu128",
+      "variant": "regime",
+      "y_mean": 37.61129568,
+      "y_std": 22.58476257
+    }
+  ],
+  "g73": {
+    "n_complete": 7,
+    "n_planned": 7,
+    "pass": true,
+    "runs": [
+      {
+        "best_epoch": 26,
+        "complete": true,
+        "epochs_run": 30,
+        "id": "GRL_l0.01_ds02_s0",
+        "lambda": 0.01,
+        "n_params": 207105,
+        "peak_gpu_mb": 374.75048828,
+        "problems": [],
+        "stop_reason": "max_epochs",
+        "train_gpu_hours": 0.00830818,
+        "val_adv_loss": 0.16085494,
+        "val_rmse": 6.14161948,
+        "variant": "grl"
+      },
+      {
+        "best_epoch": 10,
+        "complete": true,
+        "epochs_run": 15,
+        "id": "GRL_l0.1_ds02_s0",
+        "lambda": 0.1,
+        "n_params": 207105,
+        "peak_gpu_mb": 374.75048828,
+        "problems": [],
+        "stop_reason": "early_stop",
+        "train_gpu_hours": 0.00451125,
+        "val_adv_loss": 1.14569824,
+        "val_rmse": 8.65711436,
+        "variant": "grl"
+      },
+      {
+        "best_epoch": 24,
+        "complete": true,
+        "epochs_run": 29,
+        "id": "GRL_l0.3_ds02_s0",
+        "lambda": 0.3,
+        "n_params": 207105,
+        "peak_gpu_mb": 374.75048828,
+        "problems": [],
+        "stop_reason": "early_stop",
+        "train_gpu_hours": 0.00807405,
+        "val_adv_loss": 1.16807938,
+        "val_rmse": 5.96514587,
+        "variant": "grl"
+      },
+      {
+        "best_epoch": 30,
+        "complete": true,
+        "epochs_run": 30,
+        "id": "GRL_l1_ds02_s0",
+        "lambda": 1.0,
+        "n_params": 207105,
+        "peak_gpu_mb": 374.75048828,
+        "problems": [],
+        "stop_reason": "max_epochs",
+        "train_gpu_hours": 0.00887273,
+        "val_adv_loss": 1.25307042,
+        "val_rmse": 6.55543138,
+        "variant": "grl"
+      },
+      {
+        "best_epoch": 13,
+        "complete": true,
+        "epochs_run": 18,
+        "id": "GRL_l3_ds02_s0",
+        "lambda": 3.0,
+        "n_params": 207105,
+        "peak_gpu_mb": 374.75048828,
+        "problems": [],
+        "stop_reason": "early_stop",
+        "train_gpu_hours": 0.00538439,
+        "val_adv_loss": 1.18988981,
+        "val_rmse": 10.37657301,
+        "variant": "grl"
+      },
+      {
+        "best_epoch": 2,
+        "complete": true,
+        "epochs_run": 7,
+        "id": "F4_ds02_s0",
+        "lambda": 10.0,
+        "n_params": 207105,
+        "peak_gpu_mb": 374.75048828,
+        "problems": [],
+        "stop_reason": "early_stop",
+        "train_gpu_hours": 0.00217327,
+        "val_adv_loss": 1.45721876,
+        "val_rmse": 21.66314513,
+        "variant": "f4"
+      },
+      {
+        "best_epoch": 17,
+        "complete": true,
+        "epochs_run": 22,
+        "id": "REGN_ds02_s0",
+        "lambda": null,
+        "n_params": 207105,
+        "peak_gpu_mb": 374.67675781,
+        "problems": [],
+        "stop_reason": "early_stop",
+        "train_gpu_hours": 0.00633882,
+        "val_adv_loss": null,
+        "val_rmse": 6.49973028,
+        "variant": "regime"
+      }
+    ]
+  },
+  "gates": {
+    "g71": {
+      "pass": true
+    },
+    "g72": {
+      "pass": true
+    }
+  },
+  "note": "No probe, no CR, no CE is computed here."
+}
