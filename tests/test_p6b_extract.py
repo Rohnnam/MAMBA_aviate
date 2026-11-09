@@ -295,3 +295,14 @@ def test_eval_cycles_are_read_only_with_eval_ok(world, monkeypatch):
     for mid in ("FstarN_ds02_s0", "F1_ds02_s0"):
         ex.make_datasets(SPEC[mid], store, stats)
     assert ("eval", True) in seen and not any(ok for s, ok in seen if s != "eval")
+
+
+# Added at lock-P6 (DEC-54 f). G6.3 asserts what the code under test loads. In one shared pytest process an older test can have imported
+# data.ncmapss_analysis already. The module is taken out for each test here, and monkeypatch puts it back after the test.
+import pytest as _p6l_pytest  # noqa: E402
+import sys as _p6l_sys  # noqa: E402
+
+
+@_p6l_pytest.fixture(autouse=True)
+def _analysis_reader_not_loaded(monkeypatch):
+    monkeypatch.delitem(_p6l_sys.modules, "data.ncmapss_analysis", raising=False)
