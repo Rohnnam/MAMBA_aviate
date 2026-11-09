@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="600" viewBox="0 0 1560 600" font-family="Helvetica, Arial, sans-serif">
+<title>R7.2: context removal against collateral erasure, N-CMAPSS DS02, 3 EVAL units</title>
+<desc>Panel A: CR against CE as the PLAN defines them. Panel B (added): CR_null against CE_null. Panel C (added): CR against the change in R2_theta_tilde. One seed per row. Written by audit/er1.py (DEC-57).</desc>
+<rect width="1560" height="600" fill="#fcfcfb"/>
+<text x="70" y="26" font-size="17" font-weight="bold" fill="#0b0b0b">R7.2: context removal (CR) against collateral erasure, N-CMAPSS DS02, tap R, 3 EVAL units</text>
+<text x="70" y="48" font-size="15" font-weight="bold" fill="#0b0b0b">A. CR against CE (PLAN P7.9)</text>
+<rect x="70" y="70" width="440" height="380" fill="none" stroke="#e3e2dd"/>
+<line x1="106.67" y1="70" x2="106.67" y2="450" stroke="#e3e2dd"/>
+<text x="106.67" y="468" font-size="12" text-anchor="middle" fill="#52514e">0</text>
+<line x1="290.00" y1="70" x2="290.00" y2="450" stroke="#e3e2dd"/>
+<text x="290.00" y="468" font-size="12" text-anchor="middle" fill="#52514e">0.5</text>
+<line x1="473.33" y1="70" x2="473.33" y2="450" stroke="#e3e2dd"/>
+<text x="473.33" y="468" font-size="12" text-anchor="middle" fill="#52514e">1</text>
+<line x1="70" y1="418.33" x2="510" y2="418.33" stroke="#e3e2dd"/>
+<text x="62" y="422.33" font-size="12" text-anchor="end" fill="#52514e">0</text>
+<line x1="70" y1="260.00" x2="510" y2="260.00" stroke="#e3e2dd"/>
+<text x="62" y="264.00" font-size="12" text-anchor="end" fill="#52514e">0.5</text>
+<line x1="70" y1="101.67" x2="510" y2="101.67" stroke="#e3e2dd"/>
+<text x="62" y="105.67" font-size="12" text-anchor="end" fill="#52514e">1</text>
+<line x1="106.67" y1="70" x2="106.67" y2="450" stroke="#9a998f"/>
+<line x1="70" y1="418.33" x2="510" y2="418.33" stroke="#9a998f"/>
+<text x="290.0" y="490" font-size="13" text-anchor="middle" fill="#52514e">CR = 1 - R2_W(after) / R2_W(before)</text>
+<text transform="translate(18,260.0) rotate(-90)" font-size="13" text-anchor="middle" fill="#52514e">CE = 1 - R2_theta_tilde(after) / R2_theta_tilde(before)</text>
+<text x="290.0" y="240.0" font-size="13" text-anchor="middle" fill="#0b0b0b">No point: CE (or CR) is undefined for all rows.</text>
+<text x="290.0" y="260.0" font-size="13" text-anchor="middle" fill="#0b0b0b">R2_theta_tilde(before) = -0.2832 &lt;= 0</text>
+<text x="290.0" y="280.0" font-size="13" text-anchor="middle" fill="#0b0b0b">This follows from the rule of AMD-10; it is not a finding about erasure.</text>
+<text x="600" y="48" font-size="15" font-weight="bold" fill="#0b0b0b">B. CR_null against CE_null (added)</text>
+<rect x="600" y="70" width="440" height="380" fill="none" stroke="#e3e2dd"/>
+<line x1="653.37" y1="70" x2="653.37" y2="450" stroke="#e3e2dd"/>
+<text x="653.37" y="468" font-size="12" text-anchor="middle" fill="#52514e">0</text>
+<line x1="775.58" y1="70" x2="775.58" y2="450" stroke="#e3e2dd"/>
+<text x="775.58" y="468" font-size="12" text-anchor="middle" fill="#52514e">0.5</text>
+<line x1="897.79" y1="70" x2="897.79" y2="450" stroke="#e3e2dd"/>
+<text x="897.79" y="468" font-size="12" text-anchor="middle" fill="#52514e">1</text>
+<line x1="1020.00" y1="70" x2="1020.00" y2="450" stroke="#e3e2dd"/>
+<text x="1020.00" y="468" font-size="12" text-anchor="middle" fill="#52514e">1.5</text>
+<line x1="600" y1="423.79" x2="1040" y2="423.79" stroke="#e3e2dd"/>
+<text x="592" y="427.79" font-size="12" text-anchor="end" fill="#52514e">0</text>
+<line x1="600" y1="307.96" x2="1040" y2="307.96" stroke="#e3e2dd"/>
+<text x="592" y="311.96" font-size="12" text-anchor="end" fill="#52514e">5</text>
+<line x1="600" y1="192.13" x2="1040" y2="192.13" stroke="#e3e2dd"/>
+<text x="592" y="196.13" font-size="12" text-anchor="end" fill="#52514e">10</text>
+<line x1="600" y1="76.30" x2="1040" y2="76.30" stroke="#e3e2dd"/>
+<text x="592" y="80.30" font-size="12" text-anchor="end" fill="#52514e">15</text>
+<line x1="653.37" y1="70" x2="653.37" y2="450" stroke="#9a998f"/>
+<line x1="600" y1="423.79" x2="1040" y2="423.79" stroke="#9a998f"/>
+<text x="820.0" y="490" font-size="13" text-anchor="middle" fill="#52514e">CR_null (zero = permutation null)</text>
+<text transform="translate(548,260.0) rotate(-90)" font-size="13" text-anchor="middle" fill="#52514e">CE_null</text>
+<circle cx="649.60" cy="409.15" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="690.23" cy="402.54" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1009.66" cy="315.44" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="656.20" cy="96.21" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="630.34" cy="272.76" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<polygon points="874.50,317.46 882.30,325.26 874.50,333.06 866.70,325.26" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<rect x="641.42" y="413.96" width="12.00" height="12.00" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<polygon points="899.30,409.28 906.50,422.78 892.10,422.78" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<text x="636.00" y="395.15" font-size="12" fill="#0b0b0b">0.01</text>
+<text x="680.03" y="388.54" font-size="12" fill="#0b0b0b">0.1</text>
+<text x="999.46" y="301.44" font-size="12" fill="#0b0b0b">0.3</text>
+<text x="652.80" y="82.21" font-size="12" fill="#0b0b0b">1</text>
+<text x="626.94" y="258.76" font-size="12" fill="#0b0b0b">3</text>
+<text x="867.70" y="311.26" font-size="12" fill="#0b0b0b">F4</text>
+<text x="633.82" y="443.96" font-size="12" fill="#0b0b0b">REGN</text>
+<text x="882.30" y="402.78" font-size="12" fill="#0b0b0b">LEACE</text>
+<text x="1110" y="48" font-size="15" font-weight="bold" fill="#0b0b0b">C. CR against change in R2_theta_tilde (added)</text>
+<rect x="1110" y="70" width="440" height="380" fill="none" stroke="#e3e2dd"/>
+<line x1="1161.71" y1="70" x2="1161.71" y2="450" stroke="#e3e2dd"/>
+<text x="1161.71" y="468" font-size="12" text-anchor="middle" fill="#52514e">0</text>
+<line x1="1269.59" y1="70" x2="1269.59" y2="450" stroke="#e3e2dd"/>
+<text x="1269.59" y="468" font-size="12" text-anchor="middle" fill="#52514e">1</text>
+<line x1="1377.47" y1="70" x2="1377.47" y2="450" stroke="#e3e2dd"/>
+<text x="1377.47" y="468" font-size="12" text-anchor="middle" fill="#52514e">2</text>
+<line x1="1485.35" y1="70" x2="1485.35" y2="450" stroke="#e3e2dd"/>
+<text x="1485.35" y="468" font-size="12" text-anchor="middle" fill="#52514e">3</text>
+<line x1="1110" y1="433.05" x2="1550" y2="433.05" stroke="#e3e2dd"/>
+<text x="1102" y="437.05" font-size="12" text-anchor="end" fill="#52514e">-8</text>
+<line x1="1110" y1="351.93" x2="1550" y2="351.93" stroke="#e3e2dd"/>
+<text x="1102" y="355.93" font-size="12" text-anchor="end" fill="#52514e">-6</text>
+<line x1="1110" y1="270.81" x2="1550" y2="270.81" stroke="#e3e2dd"/>
+<text x="1102" y="274.81" font-size="12" text-anchor="end" fill="#52514e">-4</text>
+<line x1="1110" y1="189.69" x2="1550" y2="189.69" stroke="#e3e2dd"/>
+<text x="1102" y="193.69" font-size="12" text-anchor="end" fill="#52514e">-2</text>
+<line x1="1110" y1="108.57" x2="1550" y2="108.57" stroke="#e3e2dd"/>
+<text x="1102" y="112.57" font-size="12" text-anchor="end" fill="#52514e">0</text>
+<line x1="1161.71" y1="70" x2="1161.71" y2="450" stroke="#9a998f"/>
+<line x1="1110" y1="108.57" x2="1550" y2="108.57" stroke="#9a998f"/>
+<text x="1330.0" y="490" font-size="13" text-anchor="middle" fill="#52514e">CR</text>
+<text transform="translate(1058,260.0) rotate(-90)" font-size="13" text-anchor="middle" fill="#52514e">delta R2_theta_tilde = after - before</text>
+<rect x="1110" y="96.21" width="440" height="24.73" fill="#dde7f5" fill-opacity="0.7"/>
+<circle cx="1164.43" cy="115.78" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1161.29" cy="117.96" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1180.04" cy="126.20" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1160.55" cy="110.79" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1158.20" cy="119.88" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1206.19" cy="136.84" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1190.62" cy="155.94" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1164.45" cy="121.97" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1180.69" cy="128.51" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1236.88" cy="138.45" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1192.35" cy="150.75" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1166.71" cy="122.35" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1214.57" cy="136.25" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1198.30" cy="132.03" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1225.64" cy="118.68" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1166.75" cy="124.58" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1263.04" cy="125.50" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1163.78" cy="120.18" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1154.54" cy="129.81" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1182.14" cy="142.91" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1325.90" cy="118.77" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1172.48" cy="121.97" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1183.66" cy="123.04" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1255.53" cy="121.05" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1213.27" cy="107.75" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1171.44" cy="118.41" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1168.56" cy="126.96" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1183.88" cy="156.91" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1255.94" cy="132.95" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1177.96" cy="127.31" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1172.09" cy="129.06" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1163.31" cy="111.73" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1208.55" cy="123.45" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1162.82" cy="137.11" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1167.64" cy="137.01" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1231.16" cy="124.12" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1183.70" cy="121.87" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1153.09" cy="128.17" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1158.30" cy="113.72" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1227.49" cy="126.40" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1147.67" cy="118.93" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1161.41" cy="143.49" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1170.93" cy="133.74" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1196.97" cy="113.81" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1224.80" cy="124.46" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1192.36" cy="125.15" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1178.25" cy="129.35" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1211.41" cy="140.42" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1172.21" cy="111.01" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1195.18" cy="120.01" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1174.96" cy="122.79" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1153.12" cy="106.27" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1224.22" cy="130.40" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1193.01" cy="117.14" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1190.53" cy="110.18" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1161.51" cy="122.69" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1215.61" cy="149.13" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1209.88" cy="120.47" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1175.93" cy="177.80" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1187.13" cy="139.15" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1179.82" cy="123.93" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1160.91" cy="119.79" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1188.76" cy="116.44" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1210.12" cy="135.48" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1165.97" cy="109.50" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1158.28" cy="139.07" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1163.68" cy="136.05" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1158.43" cy="122.57" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1238.62" cy="123.75" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1164.44" cy="164.71" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1271.21" cy="129.94" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1205.56" cy="143.65" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1175.58" cy="131.24" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1184.24" cy="125.48" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1201.44" cy="178.95" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1212.54" cy="115.56" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1183.11" cy="139.99" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1255.98" cy="129.12" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1188.36" cy="132.32" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1165.51" cy="184.93" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1180.67" cy="109.01" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1215.29" cy="120.83" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1198.92" cy="117.31" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1157.68" cy="155.15" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1240.23" cy="117.44" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1193.29" cy="132.55" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1161.98" cy="144.12" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1287.63" cy="129.52" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1161.86" cy="142.65" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1204.70" cy="125.47" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1162.45" cy="109.07" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1177.45" cy="109.85" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1179.21" cy="115.38" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1183.73" cy="125.08" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1218.64" cy="142.06" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1176.59" cy="113.44" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1172.58" cy="121.24" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1154.93" cy="129.60" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1217.36" cy="112.51" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1176.56" cy="126.59" r="3" fill="#b9b8b0" fill-opacity="0.8"/>
+<circle cx="1160.93" cy="123.84" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1199.99" cy="119.71" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1519.66" cy="199.36" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1167.50" cy="423.79" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="1140.34" cy="242.23" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<polygon points="1385.16,190.66 1392.96,198.46 1385.16,206.26 1377.36,198.46" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<rect x="1151.53" y="100.24" width="12.00" height="12.00" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<polygon points="1412.04,107.38 1419.24,120.88 1404.84,120.88" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<text x="1147.33" y="147.84" font-size="12" fill="#0b0b0b">0.01</text>
+<text x="1189.79" y="105.71" font-size="12" fill="#0b0b0b">0.1</text>
+<text x="1509.46" y="185.36" font-size="12" fill="#0b0b0b">0.3</text>
+<text x="1164.10" y="409.79" font-size="12" fill="#0b0b0b">1</text>
+<text x="1136.94" y="228.23" font-size="12" fill="#0b0b0b">3</text>
+<text x="1378.36" y="184.46" font-size="12" fill="#0b0b0b">F4</text>
+<text x="1143.93" y="92.24" font-size="12" fill="#0b0b0b">REGN</text>
+<text x="1395.04" y="100.88" font-size="12" fill="#0b0b0b">LEACE</text>
+<circle cx="78.00" cy="524.00" r="6.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="92" y="528" font-size="12" fill="#52514e">GRL lambda (label = lambda)</text>
+<polygon points="312.40,516.20 320.20,524.00 312.40,531.80 304.60,524.00" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="326.4" y="528" font-size="12" fill="#52514e">F4 (GRL lambda 10)</text>
+<rect x="476.00" y="518.00" width="12.00" height="12.00" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<text x="496.0" y="528" font-size="12" fill="#52514e">regime normalization</text>
+<polygon points="666.00,516.50 673.20,530.00 658.80,530.00" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<text x="680.0" y="528" font-size="12" fill="#52514e">LEACE</text>
+<circle cx="742.0" cy="524" r="3" fill="#b9b8b0"/>
+<text x="756.0" y="528" font-size="12" fill="#52514e">random-concept LEACE, 100 draws (panel C)</text>
+<rect x="1069.2" y="516" width="22" height="12" fill="#dde7f5"/>
+<text x="1099.2" y="528" font-size="12" fill="#52514e">F*-N seed spread (panel C)</text>
+<text x="70" y="556" font-size="12" fill="#52514e">One seed per row. Panels B and C and the grey points are added (DEC-57 f), not in the PLAN. Fc was not erased because the dev units have one flight class.</text>
+</svg>
