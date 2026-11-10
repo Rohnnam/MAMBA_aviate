@@ -1,0 +1,120 @@
+task: P7.5
+decision: DEC-55
+model: F*-N + regime normalization
+subset: ds02
+seed: 0
+fit_config:
+  lr: 0.001
+  batch_size: 16
+  seed: 0
+  weight_decay: 0.01
+  warmup_fraction: 0.05
+  grad_clip: 1.0
+  max_epochs: 30
+  patience: 5
+  precision: bf16
+  w_binary: 1.0
+  w_issue: 1.0
+  num_workers: 2
+  max_steps: null
+note: RUL regression as F*-N (DEC-47). The EVAL units are not read by this run (R15).
+grl: {}
+regime:
+  k: 6
+  counts:
+  - 170979
+  - 78381
+  - 126801
+  - 37936
+  - 64689
+  - 47772
+  inertia: 342817.9977736579
+  fit_units:
+  - 2
+  - 5
+  - 18
+  - 20
+  - 10
+  - 16
+model_config:
+  model: F*-N + regime normalization
+  backbone:
+    model: A1x_d64_m1
+    group_sizes:
+      operational: 4
+      monitoring: 14
+      mixed: 0
+    d_model: 64
+    l_c: 2
+    l_h: 4
+    d_state: 16
+    d_conv: 4
+    expand: 2
+    n_issue: 19
+    backend: fused
+    context_raw_groups:
+    - operational
+    health_raw_groups:
+    - monitoring
+    - mixed
+    swa: false
+    swa_after: []
+    swa_window: 128
+    swa_heads: 4
+    phase_delta: false
+    n_phases: 0
+    ssm: mamba1
+    headdim: null
+  head: linear d_model -> 1, float32, RUL = y_mean + y_std * head(R)
+  y_mean: 37.611295681063126
+  y_std: 22.584762569364464
+  input_groups:
+    operational: 4
+    monitoring: 14
+    mixed: 0
+n_params: 207105
+n_train: 301
+n_val: 145
+n_eval: 202
+y_mean: 37.611295681063126
+y_std: 22.584762569364464
+units:
+  train:
+  - 2
+  - 5
+  - 18
+  - 20
+  val:
+  - 10
+  - 16
+  eval:
+  - 11
+  - 14
+  - 15
+g5_4:
+  channels:
+  - alt
+  - Mach
+  - TRA
+  - T2
+  - T24
+  - T30
+  - T48
+  - T50
+  - P15
+  - P2
+  - P21
+  - P24
+  - Ps30
+  - P40
+  - P50
+  - Nf
+  - Nc
+  - Wf
+  n_w: 4
+  n_x_s: 14
+  theta_or_xv_channels: []
+limits:
+  train: null
+  val: null
+device: cuda

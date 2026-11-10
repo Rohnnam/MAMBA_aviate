@@ -1,0 +1,141 @@
+task: P7.2
+decision: DEC-55
+model: F*-N + GRL
+subset: ds02
+seed: 0
+fit_config:
+  lr: 0.001
+  batch_size: 16
+  seed: 0
+  weight_decay: 0.01
+  warmup_fraction: 0.05
+  grad_clip: 1.0
+  max_epochs: 30
+  patience: 5
+  precision: bf16
+  w_binary: 1.0
+  w_issue: 1.0
+  num_workers: 2
+  max_steps: null
+note: RUL regression as F*-N (DEC-47). The EVAL units are not read by this run (R15).
+grl:
+  lambda: 0.3
+  lambda_schedule: constant
+  adversary:
+    layers: Linear(64,64) ReLU Linear(64,6)
+    params: 4550
+  targets:
+  - alt_mean
+  - alt_max
+  - mach_mean
+  - tra_mean
+  - t2_mean
+  - t2_max
+  target_mean_train:
+  - 21528.057413717575
+  - 26798.76079734219
+  - 0.6204972468486005
+  - 68.20523717410286
+  - 476.078161014079
+  - 506.02856315541595
+  target_std_train:
+  - 2753.5366432558553
+  - 3641.59259945289
+  - 0.03680483724464096
+  - 3.9691887493733784
+  - 7.396700581161222
+  - 1.8286432134143493
+  target_fit_units:
+  - 2
+  - 5
+  - 18
+  - 20
+  loss: MSE_raw(RUL) + y_std^2 * MSE(adversary, z-scored W summaries)
+  adv_weight: 510.07150031456615
+  clip: model and adversary separately, 1.0 each
+  wsum_file: ds02_p6_wsummaries.npz
+  wsum_sha256: e62f785118f658fc016191e99f3e4466709e329ba3606ee01b395d9fb3c058d1
+  fc_target: none (the dev units have one flight class, DEC-55 a)
+regime: null
+model_config:
+  model: F*-N + GRL
+  backbone:
+    model: A1x_d64_m1
+    group_sizes:
+      operational: 4
+      monitoring: 14
+      mixed: 0
+    d_model: 64
+    l_c: 2
+    l_h: 4
+    d_state: 16
+    d_conv: 4
+    expand: 2
+    n_issue: 19
+    backend: fused
+    context_raw_groups:
+    - operational
+    health_raw_groups:
+    - monitoring
+    - mixed
+    swa: false
+    swa_after: []
+    swa_window: 128
+    swa_heads: 4
+    phase_delta: false
+    n_phases: 0
+    ssm: mamba1
+    headdim: null
+  head: linear d_model -> 1, float32, RUL = y_mean + y_std * head(R)
+  y_mean: 37.611295681063126
+  y_std: 22.584762569364464
+  input_groups:
+    operational: 4
+    monitoring: 14
+    mixed: 0
+n_params: 207105
+n_train: 301
+n_val: 145
+n_eval: 202
+y_mean: 37.611295681063126
+y_std: 22.584762569364464
+units:
+  train:
+  - 2
+  - 5
+  - 18
+  - 20
+  val:
+  - 10
+  - 16
+  eval:
+  - 11
+  - 14
+  - 15
+g5_4:
+  channels:
+  - alt
+  - Mach
+  - TRA
+  - T2
+  - T24
+  - T30
+  - T48
+  - T50
+  - P15
+  - P2
+  - P21
+  - P24
+  - Ps30
+  - P40
+  - P50
+  - Nf
+  - Nc
+  - Wf
+  n_w: 4
+  n_x_s: 14
+  theta_or_xv_channels: []
+limits:
+  train: null
+  val: null
+device: cuda
