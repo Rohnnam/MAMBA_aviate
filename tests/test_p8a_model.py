@@ -223,3 +223,29 @@ def test_g84_driver_with_the_stand_in_model():
     rows, ok = ck.run_ig_flights(ds.item, ds.ids, ig_one, 32, 0.05)
     assert ok, [r["rel_error"] for r in rows]
     assert all(0.0 <= r["m"] <= 1.0 for r in rows) and [r["T"] for r in rows] == [50, 80, 33, 45]
+
+
+def test_g84_chain_with_gauss_legendre_and_the_reference_for_m():
+    """DEC-60: the gate chain with the rule of audit.p8_constants.ig_settings(), and the extra record on m (midpoint, 512 steps)."""
+    from audit import p8_checks as ck
+    from audit import p8_constants as pc
+    from audit import p8_model as m
+
+    rule, nodes = pc.ig_settings()
+    ds = ToyDs([50, 80, 33])
+    model = Toy(seed=6).eval()
+    gr = groups()
+    dev = torch.device("cpu")
+
+    def make(rule_):
+        def ig_one(item, steps):
+            x = m.group_arrays(item, gr)
+            fb = at.torch_fn_batch(m.ig_logit_fn(model, item, gr, dev), device=dev, dtype=torch.float32)
+            return at.integrated_gradients_batched(fb, x, steps, chunk=4, rule=rule_)
+
+        return ig_one
+
+    rows, ok = ck.run_ig_flights(ds.item, ds.ids, make(rule), nodes, 0.05)
+    assert ok, [r["rel_error"] for r in rows]
+    ref = ck.m_reference_rows(ds.item, ds.ids, make("midpoint"), ck.M_REF_STEPS, rows)
+    assert len(ref) == 3 and all(r["abs_diff"] < 0.02 for r in ref)

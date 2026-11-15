@@ -54,3 +54,28 @@ def test_merge_record_keeps_other_gates_and_sets_ok(tmp_path):
     p.write_text(json.dumps({"schema": "other/1", "gates": {}}))
     with pytest.raises(ValueError):
         ck.merge_record(p, [{"id": "G8.1", "ok": True}])
+
+
+# ------------------------------------------------------------------------------------------------ DEC-60: history of the G8.4 attempts, extra record on m
+def test_attempt_history_keeps_every_failed_entry_once_oldest_first():
+    assert ck.attempt_history(None) == [] and ck.attempt_history({"ok": True}) == []
+    first = {"id": "G8.4", "ok": False, "ig_steps": {"n_ok": 10}}
+    h1 = ck.attempt_history(first)
+    assert h1 == [first]
+    second = {"id": "G8.4", "ok": False, "n_ok": 18, "previous_attempts": h1}
+    h2 = ck.attempt_history(second)
+    assert len(h2) == 2 and h2[0] == first and "previous_attempts" not in h2[1] and h2[1]["n_ok"] == 18
+
+
+def test_m_reference_rows_compares_m_of_the_run_with_m_of_the_reference_rule():
+    def item_of(mi):
+        return {"x": np.zeros((2, 2))}
+
+    def ig_ref(item, steps):
+        assert steps == ck.M_REF_STEPS
+        return {"attr": {"operational": np.ones((1, 1)), "monitoring": 3 * np.ones((1, 1)), "mixed": np.zeros((1, 1))}}  # m = 0.75
+
+    rows = [{"m": 0.5}, {"m": float("nan")}]
+    out = ck.m_reference_rows(item_of, [11, 12], ig_ref, ck.M_REF_STEPS, rows)
+    assert out[0]["m_ref"] == pytest.approx(0.75) and out[0]["abs_diff"] == pytest.approx(0.25) and out[0]["master_index"] == 11
+    assert np.isnan(out[1]["abs_diff"])

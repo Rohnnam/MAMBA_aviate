@@ -11,9 +11,11 @@ G8.2  Excess overlap on synthetic data: the label along the top principal direct
       directions gives |z| < 2.
 G8.3  R_eff of a synthetic covariance with known eigenvalues equals the analytic value (difference <= 1e-6).
 G8.4  Integrated-gradients completeness on 20 flights: |sum of attributions - (logit(x) - logit(baseline))| <= IG_COMPLETENESS_TOL * |logit(x)
-      - logit(baseline)| for every one of the 20. If any fails with IG_STEPS: FB8.2, IG_STEPS_FALLBACK once on the same 20 flights; if it
-      fails again the result is "R11" and the script exits with 1. The 20 flights: numpy default_rng(0).choice of the sorted ids of the VAL part
-      of DEV fold 0, 20 without replacement, whatever the label (DEC-59 (f)).
+      - logit(baseline)| for every one of the 20. DEC-60 (fix attempt 1 under R11): one run with Gauss-Legendre quadrature and IG_STEPS_FALLBACK
+      (64) nodes; the earlier failed run (midpoint rule, 32 and 64 steps, DEC-59 (f)) stays in the record under "previous_attempts". If the run
+      fails the result is "R11" and the script exits with 1; nothing further is tried without the user. The 20 flights: numpy default_rng(0).choice
+      of the sorted ids of the VAL part of DEV fold 0, 20 without replacement, whatever the label (DEC-59 (f)). Extra record (not in the PLAN,
+      not a gate, DEC-60 (e)): m of the same 20 flights with the midpoint rule and 512 steps next to m of the run.
 Exit code 0 only when every gate that was run passed.
 """
 from __future__ import annotations
@@ -102,7 +104,30 @@ def run_ig_flights(item_of, flights, ig_one, steps, tol):
     return rows, all(r["ok"] for r in rows)
 
 
-def gate_g84(root, chunk=4, log=print):
+M_REF_STEPS = 512  # reference for the extra record on m (midpoint rule)
+
+
+def attempt_history(previous):
+    """The failed G8.4 entries that came before this run, oldest first. `previous`: the G8.4 entry of the record on disk, or None."""
+    if not previous or previous.get("ok"):
+        return []
+    older = list(previous.get("previous_attempts", []))
+    return older + [{k: v for k, v in previous.items() if k != "previous_attempts"}]
+
+
+def m_reference_rows(item_of, flights, ig_ref, steps, rows):
+    """Extra record (not in the PLAN, not a gate): m of every flight with the reference rule, next to m of the gate run (rows)."""
+    out = []
+    for mi, r in zip(flights, rows):
+        res = ig_ref(item_of(mi), steps)
+        mr = at.monitoring_share(res["attr"])
+        both = np.isfinite(r["m"]) and np.isfinite(mr)
+        out.append({"master_index": int(mi), "m": r["m"], "m_ref": mr, "abs_diff": float(abs(r["m"] - mr)) if both else float("nan")})
+    return out
+
+
+def gate_g84(root, chunk=4, log=print, previous=None):
+    """G8.4 after DEC-60: one run with the quadrature rule and node count of audit.p8_constants.ig_settings() on the 20 flights of DEC-59 (f)."""
     import torch
 
     from audit import p8_model as m
@@ -112,6 +137,8 @@ def gate_g84(root, chunk=4, log=print):
 
     c = pc.constants()
     tol = float(c["IG_COMPLETENESS_TOL"])
+    rule, nodes = pc.ig_settings()
+    hist = attempt_history(previous)
     store = ng.NgafidStore()
     groups = channel_groups(store)
     _, va = fold_datasets(store, "dev", 0)
@@ -123,27 +150,32 @@ def gate_g84(root, chunk=4, log=print):
     for p in model.parameters():
         p.requires_grad_(False)  # the gradient is taken with respect to the input only
     model.eval()
-    log(f"G8.4: {len(flights)} flights of DEV fold 0 VAL, device {device}, tolerance {tol}")
+    log(f"G8.4 (fix attempt {len(hist)} of FIX_ATTEMPTS_MAX): {len(flights)} flights of DEV fold 0 VAL, device {device}, tolerance {tol}, rule {rule}, {nodes} nodes")
 
-    def ig_one(item, steps):
-        x = m.group_arrays(item, groups)
-        fb = at.torch_fn_batch(m.ig_logit_fn(model, item, groups, device), device=device, dtype=torch.float32)
-        return at.integrated_gradients_batched(fb, x, steps, chunk=chunk)
+    def make_ig(rule_):
+        def ig_one(item, steps):
+            x = m.group_arrays(item, groups)
+            fb = at.torch_fn_batch(m.ig_logit_fn(model, item, groups, device), device=device, dtype=torch.float32)
+            return at.integrated_gradients_batched(fb, x, steps, chunk=chunk, rule=rule_)
 
-    out = {"id": "G8.4", "flights": flights, "tolerance": tol, "device": str(device), "chunk": chunk}
-    for label, steps in (("ig_steps", int(c["IG_STEPS"])), ("ig_steps_fallback", int(c["IG_STEPS_FALLBACK"]))):
-        t0 = time.time()
-        rows, ok = run_ig_flights(va.item, flights, ig_one, steps, tol)
-        out[label] = {"steps": steps, "ok": ok, "n_ok": int(sum(r["ok"] for r in rows)), "seconds": time.time() - t0, "per_flight": rows,
-                      "max_rel_error": float(np.nanmax([r["rel_error"] for r in rows])) if rows else None}
-        log(f"G8.4 with {steps} steps: {out[label]['n_ok']}/{len(rows)} flights pass; max relative error {out[label]['max_rel_error']:.4f}; {out[label]['seconds']:.0f} s")
-        if ok:
-            out["ok"], out["used_steps"], out["fallback_used"] = True, steps, label == "ig_steps_fallback"
-            break
-        if label == "ig_steps":
-            log("G8.4 failed with IG_STEPS. FB8.2: IG_STEPS_FALLBACK, once.")
-    else:
-        out["ok"], out["used_steps"], out["fallback_used"], out["verdict"] = False, None, True, "R11"
+        return ig_one
+
+    t0 = time.time()
+    rows, ok = run_ig_flights(va.item, flights, make_ig(rule), nodes, tol)
+    out = {"id": "G8.4", "flights": flights, "tolerance": tol, "device": str(device), "chunk": chunk, "rule": rule, "steps": nodes, "fix_attempt": len(hist),
+           "previous_attempts": hist, "ok": bool(ok), "used_steps": nodes, "fallback_used": False, "n_ok": int(sum(r["ok"] for r in rows)),
+           "seconds": time.time() - t0, "per_flight": rows,
+           "max_rel_error": float(np.nanmax([r["rel_error"] for r in rows])) if rows else None}
+    log(f"G8.4 with {rule} {nodes} nodes: {out['n_ok']}/{len(rows)} flights pass; max relative error {out['max_rel_error']:.4f}; {out['seconds']:.0f} s")
+    if not ok:
+        out["verdict"] = "R11"
+    t0 = time.time()
+    mref = m_reference_rows(va.item, flights, make_ig("midpoint"), M_REF_STEPS, rows)
+    d = np.array([r["abs_diff"] for r in mref], dtype=np.float64)
+    out["m_reference"] = {"note": "extra record, not in the PLAN, not a gate (DEC-60 e)", "rule": "midpoint", "steps": M_REF_STEPS, "per_flight": mref,
+                          "max_abs_diff": float(np.nanmax(d)) if np.isfinite(d).any() else None, "median_abs_diff": float(np.nanmedian(d)) if np.isfinite(d).any() else None,
+                          "seconds": time.time() - t0}
+    log(f"extra, not a gate: m with {rule} {nodes} against m with midpoint {M_REF_STEPS}: max |difference| {out['m_reference']['max_abs_diff']}, median {out['m_reference']['median_abs_diff']}; {out['m_reference']['seconds']:.0f} s")
     return out
 
 
@@ -186,7 +218,9 @@ def main(argv=None):
         for g in gates:
             log(f"{g['id']}: {'PASS' if g['ok'] else 'FAIL'}")
     if args.g84:
-        g = gate_g84(root, args.chunk, log)
+        rec = root / args.record
+        g0 = json.loads(rec.read_text(encoding="utf-8")).get("gates", {}).get("G8.4") if rec.is_file() else None
+        g = gate_g84(root, args.chunk, log, previous=g0)
         gates.append(g)
         log(f"G8.4: {'PASS' if g['ok'] else 'FAIL' + (' (' + g['verdict'] + ')' if g.get('verdict') else '')}")
     cur = merge_record(root / args.record, gates)

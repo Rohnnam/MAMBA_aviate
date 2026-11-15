@@ -34,6 +34,15 @@ PLAN_CONSTANTS = {
     "F7_SIGMA": 1.0,
 }
 
+# DEC-60: the quadrature rule of the integrated gradients in P8 and its node count. The node count is the PLAN's IG_STEPS_FALLBACK, so no PLAN constant changes.
+IG_RULE = "gauss_legendre"
+
+
+def ig_settings(path=None):
+    """(rule, nodes) of the integrated gradients in P8: ("gauss_legendre", IG_STEPS_FALLBACK)."""
+    return IG_RULE, int(constants(path)["IG_STEPS_FALLBACK"])
+
+
 # The threshold names, in the order of the grid product of P8.12 (Z, REFF, LOUD, DELTA, TAU).
 THRESHOLD_KEYS = ["Z_STAR", "REFF_STAR", "LOUD_STAR", "DELTA_STAR", "TAU_STAR"]
 GRID_KEYS = ["Z_GRID", "REFF_GRID", "LOUD_GRID", "DELTA_GRID", "TAU_GRID"]

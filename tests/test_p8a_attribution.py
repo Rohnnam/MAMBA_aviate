@@ -183,3 +183,61 @@ def test_torch_fn_batch_splits_a_batch_that_runs_out_of_memory():
 
     with pytest.raises(torch.cuda.OutOfMemoryError):
         at.torch_fn_batch(always_fails, device="cpu", dtype=torch.float64)({g: v[None] for g, v in x.items()})
+
+
+# ------------------------------------------------------------------------------------------------ DEC-60: the quadrature rule
+def test_nodes_and_weights():
+    for rule in at.IG_RULES:
+        for n in (1, 2, 5, 32, 64):
+            a, w = at.ig_nodes(rule, n)
+            assert len(a) == len(w) == n and np.all((a > 0) & (a < 1)) and w.sum() == pytest.approx(1.0, abs=1e-12)
+    a, w = at.ig_nodes("midpoint", 4)
+    assert np.allclose(a, [0.125, 0.375, 0.625, 0.875]) and np.allclose(w, 0.25)
+    a, w = at.ig_nodes("gauss_legendre", 5)  # exact for polynomials up to degree 2n - 1 = 9
+    for d in range(10):
+        assert (w * a ** d).sum() == pytest.approx(1.0 / (d + 1), abs=1e-12)
+    with pytest.raises(ValueError):
+        at.ig_nodes("simpson", 4)
+    with pytest.raises(ValueError):
+        at.ig_nodes("midpoint", 0)
+
+
+def test_gauss_legendre_is_more_accurate_than_the_midpoint_rule_on_a_sharp_function():
+    rng = np.random.default_rng(0)
+    x = {"monitoring": rng.normal(size=(30, 4))}
+    w = rng.normal(size=(30, 4))
+    s = 30.0 / abs(float((w * x["monitoring"]).sum()))  # the logit goes from 0 to tanh(30) within a short part of the path
+
+    def fn(xd):
+        u = s * float((w * xd["monitoring"]).sum())
+        return float(np.tanh(u)), {"monitoring": (1 - np.tanh(u) ** 2) * s * w}
+
+    for n in (16, 32):
+        mid = at.integrated_gradients(fn, x, n, rule="midpoint")["rel_error"]
+        gl = at.integrated_gradients(fn, x, n, rule="gauss_legendre")["rel_error"]
+        assert gl < mid / 10, (n, mid, gl)
+    # the default is still the midpoint rule (DEC-59), so nothing written before DEC-60 changes meaning
+    d = at.integrated_gradients(fn, x, 16)
+    assert d["sum_attr"] == pytest.approx(at.integrated_gradients(fn, x, 16, rule="midpoint")["sum_attr"])
+
+
+def test_batched_gauss_legendre_equals_the_single_point_version():
+    fn, x, w = toy(3, T=12)
+
+    def fn_batch(points):
+        k = next(iter(points.values())).shape[0]
+        outs = [fn({g: points[g][i] for g in points}) for i in range(k)]
+        return np.array([o[0] for o in outs]), {g: np.stack([o[1][g] for o in outs]) for g in points}
+
+    a = at.integrated_gradients(fn, x, 24, rule="gauss_legendre")
+    for chunk in (1, 5, 24, 40):
+        b = at.integrated_gradients_batched(fn_batch, x, 24, chunk=chunk, rule="gauss_legendre")
+        assert b["sum_attr"] == pytest.approx(a["sum_attr"], abs=1e-10)
+        for g in x:
+            assert np.allclose(b["attr"][g], a["attr"][g], atol=1e-10)
+
+
+def test_p8_uses_gauss_legendre_with_the_plan_fallback_node_count():
+    c = pc.constants()
+    assert pc.ig_settings() == ("gauss_legendre", c["IG_STEPS_FALLBACK"]) == ("gauss_legendre", 64)
+    assert pc.IG_RULE in at.IG_RULES
