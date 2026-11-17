@@ -1,0 +1,143 @@
+{
+ "decision": "DEC-61",
+ "fstar_reference": {
+  "auroc_by_fold": {
+   "0": 0.8112963163787271,
+   "1": 0.8467295471657195
+  },
+  "auroc_mean": 0.8290129317722232,
+  "auroc_sd": 0.025055077768830234,
+  "n_folds": 2
+ },
+ "g8_5_controls": {
+  "id": "G8.5 (controls part)",
+  "note": "4 runs by DEC-45 item 3; the PLAN's 8 is read as 4 (DEC-59 (a)). G8.5 also needs the 7 suite runs and the removal tests.",
+  "ok": true
+ },
+ "n_complete": 4,
+ "n_expected": 4,
+ "ok": true,
+ "problems": [],
+ "r8_2": {
+  "mononly": {
+   "auroc_by_fold": {
+    "0": 0.8135629722517943,
+    "1": 0.8416748499893858
+   },
+   "auroc_mean": 0.82761891112059,
+   "auroc_sd": 0.019878099380138087,
+   "folds": [
+    0,
+    1
+   ],
+   "n_folds": 2,
+   "task": "P8.3"
+  },
+  "oponly": {
+   "auroc_by_fold": {
+    "0": 0.555595310282889,
+    "1": 0.5606464392237475
+   },
+   "auroc_mean": 0.5581208747533182,
+   "auroc_sd": 0.0035716875267286425,
+   "folds": [
+    0,
+    1
+   ],
+   "n_folds": 2,
+   "task": "P8.2"
+  }
+ },
+ "runs": [
+  {
+   "auroc": 0.555595310282889,
+   "balanced_accuracy": 0.5407921687345065,
+   "best_epoch": 12,
+   "best_pt_sha256": "93079dc9df90aabb352c884d5246950abbf3fb0b3c62973dfb685e14f730a4a4",
+   "complete": true,
+   "epochs_run": 17,
+   "f1": 0.5467874083656749,
+   "fold": 0,
+   "macro_f1": 0.029029094475318734,
+   "n": 2289,
+   "n_params": 208980,
+   "n_positive": 1166,
+   "peak_gpu_mb": 4035.79833984375,
+   "problems": [],
+   "run_id": "A1x_d64_m1_oponly_lr1e-3_dev0_s0",
+   "seed": 0,
+   "stop_reason": "early_stop",
+   "task": "P8.2",
+   "train_gpu_hours": 0.5855936770968967,
+   "variant": "oponly"
+  },
+  {
+   "auroc": 0.8135629722517943,
+   "balanced_accuracy": 0.7337664519656825,
+   "best_epoch": 12,
+   "best_pt_sha256": "13008e38ad3230cc2025e9e604e9b3243464b528a0afba7f71f2d8a664d9abcd",
+   "complete": true,
+   "epochs_run": 17,
+   "f1": 0.7577937649880095,
+   "fold": 0,
+   "macro_f1": 0.11083916346398633,
+   "n": 2289,
+   "n_params": 208980,
+   "n_positive": 1166,
+   "peak_gpu_mb": 4035.79833984375,
+   "problems": [],
+   "run_id": "A1x_d64_m1_mononly_lr1e-3_dev0_s0",
+   "seed": 0,
+   "stop_reason": "early_stop",
+   "task": "P8.3",
+   "train_gpu_hours": 0.5686058417956035,
+   "variant": "mononly"
+  },
+  {
+   "auroc": 0.5606464392237475,
+   "balanced_accuracy": 0.5480404314685539,
+   "best_epoch": 14,
+   "best_pt_sha256": "13ec3f0ef72428ffcdca34d8b99e681dea109a8d57f9c32bdc2c8f598f4e45bd",
+   "complete": true,
+   "epochs_run": 19,
+   "f1": 0.5734265734265734,
+   "fold": 1,
+   "macro_f1": 0.028578232912598235,
+   "n": 2289,
+   "n_params": 208980,
+   "n_positive": 1127,
+   "peak_gpu_mb": 4033.3134765625,
+   "problems": [],
+   "run_id": "A1x_d64_m1_oponly_lr1e-3_dev1_s0",
+   "seed": 0,
+   "stop_reason": "early_stop",
+   "task": "P8.2",
+   "train_gpu_hours": 0.6323129521475898,
+   "variant": "oponly"
+  },
+  {
+   "auroc": 0.8416748499893858,
+   "balanced_accuracy": 0.7667359767374734,
+   "best_epoch": 20,
+   "best_pt_sha256": "521fedfddf564ebf5627138f0283ff0f0e00073f08c46538c14c5f9edf64beca",
+   "complete": true,
+   "epochs_run": 25,
+   "f1": 0.764342453662842,
+   "fold": 1,
+   "macro_f1": 0.24793831458581594,
+   "n": 2289,
+   "n_params": 208980,
+   "n_positive": 1127,
+   "peak_gpu_mb": 4033.3134765625,
+   "problems": [],
+   "run_id": "A1x_d64_m1_mononly_lr1e-3_dev1_s0",
+   "seed": 0,
+   "stop_reason": "early_stop",
+   "task": "P8.3",
+   "train_gpu_hours": 0.8321642835272683,
+   "variant": "mononly"
+  }
+ ],
+ "schema": "p8b_controls/1",
+ "sd": "sample sd (n - 1)"
+}
