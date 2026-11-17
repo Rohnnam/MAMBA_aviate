@@ -1,0 +1,157 @@
+{
+ "folds": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "model": "A1x_d64_m1",
+ "n_flights": 9156,
+ "ok": true,
+ "per_fold": [
+  {
+   "R_all_finite": true,
+   "R_shape": [
+    2289,
+    64
+   ],
+   "best_pt_sha256": "97f70835b2edfd07b3f5a56970093a3b187fbe961eb4fdbd245e707131488c10",
+   "fold": 0,
+   "fp32": {
+    "auroc": 0.8111191384263848,
+    "auroc_minus_recorded": -0.00017717795234228895,
+    "ba": 0.7384284468366862,
+    "mean_abs_dprob_vs_bf16": 0.001698707002487993,
+    "n_flips_vs_bf16_at_0_5": 3
+   },
+   "ids_equal_val_part_and_saved": true,
+   "n": 2289,
+   "n_positive": 1166,
+   "ok": true,
+   "reproduction_bf16": {
+    "auroc": 0.811296316378727,
+    "auroc_diff": 1.1102230246251565e-16,
+    "auroc_recorded": 0.8112963163787271,
+    "ba": 0.7379832108616194,
+    "ba_diff": 0.0,
+    "ba_recorded": 0.7379832108616194,
+    "max_abs_dprob": 0.0,
+    "mean_abs_dprob": 0.0,
+    "n_flips_at_0_5": 0,
+    "ok": true
+   },
+   "run": "A1x_d64_m1_lr1e-3_dev0_s0",
+   "sha256_R": "6acecb32bc9258c449b8723ef87554ad59b7f22cfabfd819d6834fb8a5dad4fa"
+  },
+  {
+   "R_all_finite": true,
+   "R_shape": [
+    2289,
+    64
+   ],
+   "best_pt_sha256": "89cf42e26b20adaa75db29065b28fd3a8ce9b8c980ed668386aea61399b7f71f",
+   "fold": 1,
+   "fp32": {
+    "auroc": 0.8466371507070238,
+    "auroc_minus_recorded": -9.239645869563162e-05,
+    "ba": 0.7626789322329246,
+    "mean_abs_dprob_vs_bf16": 0.0016111752709877447,
+    "n_flips_vs_bf16_at_0_5": 4
+   },
+   "ids_equal_val_part_and_saved": true,
+   "n": 2289,
+   "n_positive": 1127,
+   "ok": true,
+   "reproduction_bf16": {
+    "auroc": 0.8467295471657196,
+    "auroc_diff": 1.1102230246251565e-16,
+    "auroc_recorded": 0.8467295471657195,
+    "ba": 0.7609043093402893,
+    "ba_diff": 0.0,
+    "ba_recorded": 0.7609043093402893,
+    "max_abs_dprob": 0.0,
+    "mean_abs_dprob": 0.0,
+    "n_flips_at_0_5": 0,
+    "ok": true
+   },
+   "run": "A1x_d64_m1_lr1e-3_dev1_s0",
+   "sha256_R": "e37c0788273972036ae29bc4a96952ef1e5cec3d9d75286cda0c72419b0ce61d"
+  },
+  {
+   "R_all_finite": true,
+   "R_shape": [
+    2289,
+    64
+   ],
+   "best_pt_sha256": "b3b44701422211f6d2f0d2af97e9854e0fe326aa8e6d8514019f4bfb556c10e3",
+   "fold": 2,
+   "fp32": {
+    "auroc": 0.8365531681890207,
+    "auroc_minus_recorded": -0.00010285831401068979,
+    "ba": 0.7587574868616667,
+    "mean_abs_dprob_vs_bf16": 0.0013577531320779846,
+    "n_flips_vs_bf16_at_0_5": 3
+   },
+   "ids_equal_val_part_and_saved": true,
+   "n": 2289,
+   "n_positive": 1097,
+   "ok": true,
+   "reproduction_bf16": {
+    "auroc": 0.8366560265030315,
+    "auroc_diff": 1.1102230246251565e-16,
+    "auroc_recorded": 0.8366560265030314,
+    "ba": 0.7600885269771738,
+    "ba_diff": 0.0,
+    "ba_recorded": 0.7600885269771738,
+    "max_abs_dprob": 0.0,
+    "mean_abs_dprob": 0.0,
+    "n_flips_at_0_5": 0,
+    "ok": true
+   },
+   "run": "A1x_d64_m1_lr1e-3_dev2_s0",
+   "sha256_R": "46040f0f7b6e75e294a3adae13a3c9648aac031e72b90855d189e590ada97feb"
+  },
+  {
+   "R_all_finite": true,
+   "R_shape": [
+    2289,
+    64
+   ],
+   "best_pt_sha256": "c75825989332215ad557216ac567548467addf4c81b332f7e2260d41b48782b4",
+   "fold": 3,
+   "fp32": {
+    "auroc": 0.8611256504438323,
+    "auroc_minus_recorded": 3.520048974592349e-05,
+    "ba": 0.7778615702479339,
+    "mean_abs_dprob_vs_bf16": 0.0009951939769936907,
+    "n_flips_vs_bf16_at_0_5": 0
+   },
+   "ids_equal_val_part_and_saved": true,
+   "n": 2289,
+   "n_positive": 1089,
+   "ok": true,
+   "reproduction_bf16": {
+    "auroc": 0.8610904499540863,
+    "auroc_diff": 0.0,
+    "auroc_recorded": 0.8610904499540863,
+    "ba": 0.7778615702479339,
+    "ba_diff": 0.0,
+    "ba_recorded": 0.7778615702479339,
+    "max_abs_dprob": 0.0,
+    "mean_abs_dprob": 0.0,
+    "n_flips_at_0_5": 0,
+    "ok": true
+   },
+   "run": "A1x_d64_m1_lr1e-3_dev3_s0",
+   "sha256_R": "1843a66a13a9d887d822b6f24d6334c1b86b09d65d2190c438845127a62e4764"
+  }
+ ],
+ "schema": "p8_oof/1",
+ "seed": 0,
+ "task": "P8.1",
+ "tolerances": {
+  "auroc": 0.002,
+  "ba": 0.005,
+  "mean_abs_dprob": 0.002
+ }
+}
