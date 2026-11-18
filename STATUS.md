@@ -19,7 +19,7 @@ Time box (days): 12    Days used: 9
 | P8.11 | DONE | 76cd342 | Instance statistics, docs/results/P8_instances.json. |
 | P8.12 | DONE | 89d638b | scripts/calibrate.py, two calibrations (DEC-63): as written (score 0) and on widened grids. |
 | P8.13 | DONE | 89d638b | configs/audit_thresholds.yaml from the widened calibration. |
-| P8.14 | TODO | | |
+| P8.14 | DONE | lock-P8a | Lock of P8a (DEC-64). locks/P8a.md, locks/P8a.sha256. |
 | P8.15 | TODO | | |
 | P8.16 | TODO | | |
 | P8.17 | TODO | | |
