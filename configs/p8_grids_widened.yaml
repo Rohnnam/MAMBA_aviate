@@ -1,0 +1,13 @@
+# configs/p8_grids_widened.yaml. DEC-63 (user decision 2026-11-18). Read by scripts/calibrate.py --grids.
+# The grids Z_GRID and LOUD_GRID of the PLAN, widened. Every value of the PLAN grid is still in the list; REFF_GRID, DELTA_GRID and TAU_GRID are not changed.
+# The rule (written before the second calibration was run, after the instance statistics of P8C were known):
+#   Z_GRID    the PLAN values 1.64, 1.96, 2.58, then 5 * 2^j for j = 0 to 9 (5 to 2560). 2560 is about twice the largest z of the 7 instances (1320).
+#   LOUD_GRID 0.5 * 2^-j for j = 0 to 8 (0.5 down to 0.001953125), then the PLAN values 1.0, 1.3, 1.6. 0.0078125 is below the smallest loudness ratio of the 7 instances
+#             (about 0.009), and the grid goes two halvings lower.
+# Ascending order in both. The order of the combinations is Z outermost, then REFF, LOUD, DELTA, TAU (TAU fastest), as in the PLAN. 13 x 3 x 12 x 3 x 4 = 5616 combinations.
+schema: p8_grids/1
+label: widened-DEC-63
+decision: DEC-63
+rule: "Z_GRID = PLAN values + 5*2^j (j 0..9); LOUD_GRID = 0.5*2^-j (j 0..8) + PLAN values; no other grid changes"
+Z_GRID: [1.64, 1.96, 2.58, 5, 10, 20, 40, 80, 160, 320, 640, 1280, 2560]
+LOUD_GRID: [0.001953125, 0.00390625, 0.0078125, 0.015625, 0.03125, 0.0625, 0.125, 0.25, 0.5, 1.0, 1.3, 1.6]

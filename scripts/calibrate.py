@@ -15,6 +15,9 @@ Rule (PLAN P8.12), nothing else:
 FB8.1: fewer than 2 included instances: no calibration. The file holds DEFAULT_THRESHOLDS, calibrated: false, claim3: NOT SUPPORTED.
 
 `--check` makes the output again from the input and compares it with the file on disk (G8.6). Exit 0 if equal, 1 if not, 2 on an error.
+
+`--grids FILE` (DEC-63) widens the grids of the PLAN with a file of schema p8_grids/1. A grid in the file must be strictly ascending and must contain every value of the
+PLAN grid (a grid can only grow); the rule above and the grid order (Z outermost, TAU fastest) do not change. Without `--grids` the output is exactly that of the PLAN grids.
 """
 from __future__ import annotations
 
@@ -72,6 +75,43 @@ def grid(c):
         yield dict(zip(pc.THRESHOLD_KEYS, (z, r, l, d, t)))
 
 
+GRIDS_SCHEMA = "p8_grids/1"
+
+
+def load_grids(path, c):
+    """DEC-63. The PLAN constants `c` with some grids widened by the file `path`. Returns (c2, info). ValueError on anything that is not a widening."""
+    import yaml
+
+    p = Path(path)
+    d = yaml.safe_load(p.read_text(encoding="utf-8"))
+    if not isinstance(d, dict) or d.get("schema") != GRIDS_SCHEMA:
+        raise ValueError(f"{p}: not a {GRIDS_SCHEMA} file")
+    label = d.get("label")
+    if not isinstance(label, str) or not label:
+        raise ValueError(f"{p}: label is missing")
+    c2 = dict(c)
+    widened = {}
+    for k in pc.GRID_KEYS:
+        if k not in d:
+            continue
+        g = d[k]
+        if not isinstance(g, list) or not g or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in g):
+            raise ValueError(f"{p}: {k} must be a list of numbers")
+        if any(b <= a for a, b in zip(g, g[1:])):
+            raise ValueError(f"{p}: {k} must be strictly ascending")
+        missing = [v for v in c[k] if v not in g]
+        if missing:
+            raise ValueError(f"{p}: {k} must contain every value of the PLAN grid; missing {missing}")
+        c2[k] = list(g)
+        widened[k] = list(g)
+    unknown = sorted(set(d) - set(pc.GRID_KEYS) - {"schema", "label", "decision", "rule"})
+    if unknown:
+        raise ValueError(f"{p}: unknown keys {unknown}")
+    if not widened:
+        raise ValueError(f"{p}: no grid in the file")
+    return c2, {"label": label, "file": p.name, "sha256": sha256_file(p), "grids": widened}
+
+
 def calibrate(instances, c):
     """Returns (selected thresholds dict, table of all combinations, calibrated flag, included instances)."""
     inc = [i for i in instances if i.get("included")]
@@ -91,7 +131,7 @@ def calibrate(instances, c):
     return dict(best[2]), table, True, inc
 
 
-def yaml_text(th, calibrated, n_included, ids, score, n_inc, src_sha):
+def yaml_text(th, calibrated, n_included, ids, score, n_inc, src_sha, grids=None):
     def num(v):
         return repr(float(v)) if isinstance(v, float) else str(v)
 
@@ -107,12 +147,15 @@ def yaml_text(th, calibrated, n_included, ids, score, n_inc, src_sha):
     lines.append(f"score: {score}")
     lines.append(f"n_inconclusive: {n_inc}")
     lines.append(f"instances_sha256: {src_sha}")
+    if grids is not None:
+        lines.append(f"grids: {grids['label']}   # DEC-63: widened grids of {grids['file']}")
+        lines.append(f"grids_sha256: {grids['sha256']}")
     if not calibrated:
         lines.append("claim3: NOT SUPPORTED   # FB8.1: fewer than 2 included instances, DEFAULT_THRESHOLDS, uncalibrated")
     return "\n".join(lines) + "\n"
 
 
-def build(instances_path, c):
+def build(instances_path, c, grids=None):
     data = json.loads(Path(instances_path).read_text(encoding="utf-8"))
     if data.get("schema") != "p8_instances/1":
         raise ValueError(f"{instances_path}: schema is {data.get('schema')!r}, expected 'p8_instances/1'")
@@ -121,7 +164,7 @@ def build(instances_path, c):
         score, n_inc, _, _, _ = score_of(inc, th, c)
     else:
         score, n_inc = 0, 0
-    text = yaml_text(th, calibrated, len(inc), [i["id"] for i in inc], score, n_inc, sha256_file(instances_path))
+    text = yaml_text(th, calibrated, len(inc), [i["id"] for i in inc], score, n_inc, sha256_file(instances_path), grids)
     record = {
         "schema": "p8_calibration/1",
         "instances_sha256": sha256_file(instances_path),
@@ -135,6 +178,8 @@ def build(instances_path, c):
         "n_combinations": len(table),
         "table": table,
     }
+    if grids is not None:
+        record["grids"] = grids
     return text, record
 
 
@@ -144,11 +189,15 @@ def main(argv=None):
     ap.add_argument("--out", default=str(ROOT / "configs" / "audit_thresholds.yaml"))
     ap.add_argument("--record", default=str(ROOT / "docs" / "results" / "P8_calibration.json"))
     ap.add_argument("--constants", default=None)
+    ap.add_argument("--grids", default=None, help="DEC-63: a p8_grids/1 file that widens the grids of the PLAN")
     ap.add_argument("--check", action="store_true", help="G8.6: make the output again and compare it with the file on disk")
     a = ap.parse_args(argv)
     try:
         c = pc.constants(a.constants)
-        text, record = build(a.instances, c)
+        info = None
+        if a.grids:
+            c, info = load_grids(a.grids, c)
+        text, record = build(a.instances, c, info)
     except (OSError, ValueError, KeyError) as e:
         print(f"STOP: {e}")
         return 2
@@ -166,6 +215,7 @@ def main(argv=None):
     out.write_text(text, encoding="utf-8")
     rec.write_text(rec_text, encoding="utf-8")
     t = record["selected"]
+    print(f"grids: {record['grids']['label'] if 'grids' in record else 'the PLAN grids'}  ({record['n_combinations']} combinations)")
     print(f"calibrated={record['calibrated']}  included={record['n_included']}  score={record['score']}  inconclusive={record['n_inconclusive']}")
     print("thresholds: " + "  ".join(f"{k}={t[k]}" for k in pc.THRESHOLD_KEYS))
     print(f"wrote {out} and {rec}")
