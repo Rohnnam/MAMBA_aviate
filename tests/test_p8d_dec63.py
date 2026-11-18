@@ -13,13 +13,14 @@ def dec63():
     t = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
     assert t.count("\n## DEC-63\n") + t.startswith("## DEC-63\n") == 1
     i = t.index("## DEC-63\n")
-    return t[i:]
+    nxt = re.search(r"^## DEC-\d+\s*$", t[i + 5:], flags=re.M)  # cut at the next record: DEC-64 and later are not part of DEC-63 (lock-P8a, DEC-64)
+    return t[i:] if nxt is None else t[i:i + 5 + nxt.start()]
 
 
 def test_dec63_is_there_once_and_comes_after_dec62():
     t = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
     heads = re.findall(r"^## (DEC-\d+)\s*$", t, flags=re.M)
-    assert heads.count("DEC-63") == 1 and heads[-1] == "DEC-63" and heads[-2] == "DEC-62"
+    assert heads.count("DEC-63") == 1 and heads.index("DEC-63") == heads.index("DEC-62") + 1
     assert dec63().startswith("## DEC-63\n") and "## DEC-64" not in dec63()
 
 

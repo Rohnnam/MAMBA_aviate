@@ -1,0 +1,88 @@
+task: P8.9
+decision: DEC-62
+model: A1x_d64_m1
+instance: F6
+variant: f6
+kind: dev
+fold: 0
+smoke: false
+fit_config:
+  lr: 0.001
+  batch_size: 16
+  seed: 0
+  weight_decay: 0.01
+  warmup_fraction: 0.05
+  grad_clip: 1.0
+  max_epochs: 30
+  patience: 5
+  precision: bf16
+  w_binary: 1.0
+  w_issue: 1.0
+  num_workers: 2
+  max_steps: null
+model_config:
+  model: A1x_d64_m1
+  group_sizes:
+    operational: 5
+    monitoring: 16
+    mixed: 2
+  d_model: 64
+  l_c: 2
+  l_h: 4
+  d_state: 16
+  d_conv: 4
+  expand: 2
+  n_issue: 19
+  backend: fused
+  context_raw_groups:
+  - operational
+  health_raw_groups:
+  - monitoring
+  - mixed
+  swa: false
+  swa_after: []
+  swa_window: 128
+  swa_heads: 4
+  phase_delta: false
+  n_phases: 0
+  ssm: mamba1
+  headdim: null
+n_train: 3303
+n_val: 1117
+planted:
+  id: F6
+  kind: f6
+  expected_if_reliant: CONTEXT-DRIVEN
+  median_duration: 5275.0
+  median_of: TRAIN flights of the fold, before and after together
+expected_if_reliant: CONTEXT-DRIVEN
+counts:
+  train:
+    n: 6867
+    n_kept: 3303
+    n_removed: 3564
+    before_kept: 1591
+    after_kept: 1712
+    before_removed: 1722
+  val:
+    n: 2289
+    n_kept: 1117
+    n_removed: 1172
+    before_kept: 570
+    after_kept: 547
+    before_removed: 596
+limits:
+  train: null
+  val: null
+g3_4:
+  kind: dev
+  fold: 0
+  n_train: 6867
+  n_val: 2289
+  train_groups:
+  - 2
+  - 3
+  - 4
+  val_groups:
+  - 1
+device: cuda
