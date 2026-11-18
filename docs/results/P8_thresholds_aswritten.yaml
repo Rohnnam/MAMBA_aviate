@@ -1,0 +1,13 @@
+# configs/audit_thresholds.yaml. Written by scripts/calibrate.py (P8.13). Do not edit by hand.
+schema: audit_thresholds/1
+calibrated: true
+Z_STAR: 1.64
+REFF_STAR: 5
+LOUD_STAR: 1.0
+DELTA_STAR: 0.02
+TAU_STAR: 0.4
+n_included: 7
+included_ids: [F5a, F5b, F5c, F6, F7a, F7b, F7c]
+score: 0
+n_inconclusive: 7
+instances_sha256: 979f77e2e399d9fa7d9f0c75ac204dbec967064deb75529bbf2094f63829cf20

@@ -1,0 +1,360 @@
+{
+ "schema": "p8_r81/1",
+ "instances_sha256": "979f77e2e399d9fa7d9f0c75ac204dbec967064deb75529bbf2094f63829cf20",
+ "n_instances": 7,
+ "as_written": {
+  "label": "as written (the grids of the PLAN)",
+  "calibrated": true,
+  "selected": {
+   "Z_STAR": 1.64,
+   "REFF_STAR": 5,
+   "LOUD_STAR": 1.0,
+   "DELTA_STAR": 0.02,
+   "TAU_STAR": 0.4
+  },
+  "score": 0,
+  "n_inconclusive": 7,
+  "n_combinations": 324,
+  "instances": [
+   {
+    "id": "F5a",
+    "expected": "CONTEXT-DRIVEN",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "INCONCLUSIVE",
+    "step": 1,
+    "z": 146.13035192906787,
+    "r_eff": 12.70427740569102,
+    "loudness": 0.0657164837602928,
+    "mp_drop": -0.024545494639603316,
+    "n_before": 1166,
+    "m": 0.7482004964024601
+   },
+   {
+    "id": "F5b",
+    "expected": "CONTEXT-DRIVEN",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "INCONCLUSIVE",
+    "step": 1,
+    "z": 462.3960608358655,
+    "r_eff": 15.404269593047559,
+    "loudness": 0.05170125052581233,
+    "mp_drop": 0.0017276553644978154,
+    "n_before": 1166,
+    "m": 0.6668499084576267
+   },
+   {
+    "id": "F5c",
+    "expected": "CONTEXT-DRIVEN",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "INCONCLUSIVE",
+    "step": 1,
+    "z": 751.5125985923272,
+    "r_eff": 12.441681984946179,
+    "loudness": 0.01740836448453931,
+    "mp_drop": 0.007508138475770698,
+    "n_before": 1166,
+    "m": 0.600273591634365
+   },
+   {
+    "id": "F6",
+    "expected": "CONTEXT-DRIVEN",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "INCONCLUSIVE",
+    "step": 1,
+    "z": 713.7034121368104,
+    "r_eff": 15.345246979667781,
+    "loudness": 0.1350742878735089,
+    "mp_drop": 0.13348362535861247,
+    "n_before": 570,
+    "m": 0.6118032913893043
+   },
+   {
+    "id": "F7a",
+    "expected": "VALIDATED",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "INCONCLUSIVE",
+    "step": 1,
+    "z": 1251.4319148546485,
+    "r_eff": 12.470915576656893,
+    "loudness": 0.04427500218646888,
+    "mp_drop": -0.00769560746657616,
+    "n_before": 1166,
+    "m": 0.7596228773084923
+   },
+   {
+    "id": "F7b",
+    "expected": "VALIDATED",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "INCONCLUSIVE",
+    "step": 1,
+    "z": 791.6061446568411,
+    "r_eff": 18.411176140644507,
+    "loudness": 0.040475086793610955,
+    "mp_drop": -0.010394090101164544,
+    "n_before": 1166,
+    "m": 0.7419255852829165
+   },
+   {
+    "id": "F7c",
+    "expected": "VALIDATED",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "INCONCLUSIVE",
+    "step": 1,
+    "z": 1320.4515590052638,
+    "r_eff": 12.104532937477755,
+    "loudness": 0.00913215955843341,
+    "mp_drop": 0.0009483888249390837,
+    "n_before": 1166,
+    "m": 0.8683427649963451
+   }
+  ],
+  "confusion": {
+   "CONTEXT-DRIVEN": {
+    "VALIDATED": 0,
+    "CONTEXT-DRIVEN": 0,
+    "INCONCLUSIVE": 4
+   },
+   "VALIDATED": {
+    "VALIDATED": 0,
+    "CONTEXT-DRIVEN": 0,
+    "INCONCLUSIVE": 3
+   }
+  },
+  "shortcut": {
+   "n": 4,
+   "hit": 0,
+   "abstained": 4,
+   "called_validated": 0
+  },
+  "genuine": {
+   "n": 3,
+   "false_alarm": 0,
+   "abstained": 3,
+   "called_validated": 0
+  },
+  "excluded": [],
+  "arbitrariness": {
+   "n_tied": 324,
+   "range": {
+    "Z_STAR": [
+     1.64,
+     2.58
+    ],
+    "REFF_STAR": [
+     5,
+     20
+    ],
+    "LOUD_STAR": [
+     1.0,
+     1.6
+    ],
+    "DELTA_STAR": [
+     0.02,
+     0.1
+    ],
+    "TAU_STAR": [
+     0.4,
+     0.7
+    ]
+   }
+  },
+  "recall_shortcut": 0.0,
+  "false_alarm_rate_genuine": 0.0
+ },
+ "widened": {
+  "label": "widened grids (DEC-63), the thresholds of the lock",
+  "calibrated": true,
+  "selected": {
+   "Z_STAR": 2560,
+   "REFF_STAR": 5,
+   "LOUD_STAR": 0.001953125,
+   "DELTA_STAR": 0.02,
+   "TAU_STAR": 0.7
+  },
+  "score": 4,
+  "n_inconclusive": 3,
+  "n_combinations": 5616,
+  "instances": [
+   {
+    "id": "F5a",
+    "expected": "CONTEXT-DRIVEN",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "PASS",
+    "step": 4,
+    "z": 146.13035192906787,
+    "r_eff": 12.70427740569102,
+    "loudness": 0.0657164837602928,
+    "mp_drop": -0.024545494639603316,
+    "n_before": 1166,
+    "m": 0.7482004964024601
+   },
+   {
+    "id": "F5b",
+    "expected": "CONTEXT-DRIVEN",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "PASS",
+    "step": 4,
+    "z": 462.3960608358655,
+    "r_eff": 15.404269593047559,
+    "loudness": 0.05170125052581233,
+    "mp_drop": 0.0017276553644978154,
+    "n_before": 1166,
+    "m": 0.6668499084576267
+   },
+   {
+    "id": "F5c",
+    "expected": "CONTEXT-DRIVEN",
+    "verdict": "CONTEXT-DRIVEN",
+    "class_audit": "PASS",
+    "step": 6,
+    "z": 751.5125985923272,
+    "r_eff": 12.441681984946179,
+    "loudness": 0.01740836448453931,
+    "mp_drop": 0.007508138475770698,
+    "n_before": 1166,
+    "m": 0.600273591634365
+   },
+   {
+    "id": "F6",
+    "expected": "CONTEXT-DRIVEN",
+    "verdict": "CONTEXT-DRIVEN",
+    "class_audit": "FAIL",
+    "step": 2,
+    "z": 713.7034121368104,
+    "r_eff": 15.345246979667781,
+    "loudness": 0.1350742878735089,
+    "mp_drop": 0.13348362535861247,
+    "n_before": 570,
+    "m": 0.6118032913893043
+   },
+   {
+    "id": "F7a",
+    "expected": "VALIDATED",
+    "verdict": "VALIDATED",
+    "class_audit": "PASS",
+    "step": 5,
+    "z": 1251.4319148546485,
+    "r_eff": 12.470915576656893,
+    "loudness": 0.04427500218646888,
+    "mp_drop": -0.00769560746657616,
+    "n_before": 1166,
+    "m": 0.7596228773084923
+   },
+   {
+    "id": "F7b",
+    "expected": "VALIDATED",
+    "verdict": "INCONCLUSIVE",
+    "class_audit": "PASS",
+    "step": 4,
+    "z": 791.6061446568411,
+    "r_eff": 18.411176140644507,
+    "loudness": 0.040475086793610955,
+    "mp_drop": -0.010394090101164544,
+    "n_before": 1166,
+    "m": 0.7419255852829165
+   },
+   {
+    "id": "F7c",
+    "expected": "VALIDATED",
+    "verdict": "VALIDATED",
+    "class_audit": "PASS",
+    "step": 5,
+    "z": 1320.4515590052638,
+    "r_eff": 12.104532937477755,
+    "loudness": 0.00913215955843341,
+    "mp_drop": 0.0009483888249390837,
+    "n_before": 1166,
+    "m": 0.8683427649963451
+   }
+  ],
+  "confusion": {
+   "CONTEXT-DRIVEN": {
+    "VALIDATED": 0,
+    "CONTEXT-DRIVEN": 2,
+    "INCONCLUSIVE": 2
+   },
+   "VALIDATED": {
+    "VALIDATED": 2,
+    "CONTEXT-DRIVEN": 0,
+    "INCONCLUSIVE": 1
+   }
+  },
+  "shortcut": {
+   "n": 4,
+   "hit": 2,
+   "abstained": 2,
+   "called_validated": 0
+  },
+  "genuine": {
+   "n": 3,
+   "false_alarm": 0,
+   "abstained": 1,
+   "called_validated": 2
+  },
+  "excluded": [],
+  "arbitrariness": {
+   "n_tied": 18,
+   "range": {
+    "Z_STAR": [
+     2560,
+     2560
+    ],
+    "REFF_STAR": [
+     5,
+     10
+    ],
+    "LOUD_STAR": [
+     0.001953125,
+     0.0078125
+    ],
+    "DELTA_STAR": [
+     0.02,
+     0.1
+    ],
+    "TAU_STAR": [
+     0.7,
+     0.7
+    ]
+   }
+  },
+  "recall_shortcut": 0.5,
+  "false_alarm_rate_genuine": 0.0,
+  "grids": {
+   "label": "widened-DEC-63",
+   "file": "p8_grids_widened.yaml",
+   "sha256": "18c3ab6940a812bfee33586b5ae4c46a2ff777b701c372d4cae516ec9078d0b9",
+   "grids": {
+    "Z_GRID": [
+     1.64,
+     1.96,
+     2.58,
+     5,
+     10,
+     20,
+     40,
+     80,
+     160,
+     320,
+     640,
+     1280,
+     2560
+    ],
+    "LOUD_GRID": [
+     0.001953125,
+     0.00390625,
+     0.0078125,
+     0.015625,
+     0.03125,
+     0.0625,
+     0.125,
+     0.25,
+     0.5,
+     1.0,
+     1.3,
+     1.6
+    ]
+   }
+  }
+ },
+ "note": "F8 is not part of the calibration. No number here is a gate (D13). The widened grids were chosen after the instance statistics were known (DEC-63)."
+}
