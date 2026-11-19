@@ -1,0 +1,63 @@
+{
+ "decision": "DEC-65",
+ "g87": {
+  "cases": [
+   {
+    "case": "thresholds file missing",
+    "exit": 2,
+    "expected_exit": 2,
+    "first_line": "STOP: configs/audit_thresholds.yaml does not exist. The clean audit needs the locked thresholds.",
+    "ok": true
+   },
+   {
+    "case": "no lock file at all",
+    "exit": 2,
+    "expected_exit": 2,
+    "first_line": "STOP: configs/audit_thresholds.yaml is in no lock file (locks/*.sha256). The clean audit runs only with locked thresholds (P8.15). Lock P8a first.",
+    "ok": true
+   },
+   {
+    "case": "lock file lists other files only",
+    "exit": 2,
+    "expected_exit": 2,
+    "first_line": "STOP: configs/audit_thresholds.yaml is in no lock file (locks/*.sha256). The clean audit runs only with locked thresholds (P8.15). Lock P8a first.",
+    "ok": true
+   },
+   {
+    "case": "thresholds listed with another hash",
+    "exit": 2,
+    "expected_exit": 2,
+    "first_line": "STOP: configs/audit_thresholds.yaml is listed in locks/P8a.sha256 with another hash than the file has now (file 8563fa524ab2d3bb, lock 0000000000000000). It has changed since the lock.",
+    "ok": true
+   },
+   {
+    "case": "lock file that cannot be read",
+    "exit": 2,
+    "expected_exit": 2,
+    "first_line": "STOP: the lock file P8a.sha256 cannot be read (UnicodeDecodeError). The thresholds file cannot be shown to be locked.",
+    "ok": true
+   },
+   {
+    "case": "thresholds locked, guard only",
+    "exit": 0,
+    "expected_exit": 0,
+    "first_line": "G8.7 guard: configs/audit_thresholds.yaml is locked (sha256 8563fa524ab2d3bb..., in locks/P8a.sha256).",
+    "ok": true
+   },
+   {
+    "case": "thresholds locked, an output is locked too",
+    "exit": 2,
+    "expected_exit": 2,
+    "first_line": "STOP: docs/results/AU1.md is in a lock file. A locked result is not written again (R7).",
+    "ok": true
+   }
+  ],
+  "id": "G8.7",
+  "n_cases": 7,
+  "ok": true
+ },
+ "note": "unit check on made-up directories; it does not test the clean audit itself",
+ "ok": true,
+ "schema": "p8e_checks/1",
+ "task": "G8.7"
+}
