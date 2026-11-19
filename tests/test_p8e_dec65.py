@@ -45,7 +45,7 @@ def test_the_thresholds_in_the_text_are_the_locked_ones():
 
 def test_the_files_commands_and_groupings_in_the_text_are_those_of_the_code():
     t = dec65()
-    for f in rc.OUTPUTS + (rc.INPUTS_LIST, rc.BINARIES_LIST, rc.OOF_JSON, rc.CONTROLS_JSON, rc.B1_MD, "scripts/run_p8e.sh", "docs/results/P8E_checks.json"):
+    for f in rc.OUTPUTS + (rc.INPUTS_LIST, "docs/results/P8a_run_binaries.sha256", rc.OOF_JSON, rc.CONTROLS_JSON, rc.B1_MD, "scripts/run_p8e.sh", "docs/results/P8E_checks.json"):
         assert f in t, f
     for cmd in ("python -m audit.run_clean --check-lock", "python -m audit.run_clean --estimate", "python -m audit.run_clean --m-only", "python -m audit.p8_prep dtw --fold k"):
         assert cmd in t, cmd

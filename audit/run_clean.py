@@ -4,6 +4,7 @@
     python -m audit.run_clean --check-lock    # only the guard: is configs/audit_thresholds.yaml in a lock file? (exit 0 or 2)
     python -m audit.run_clean --estimate      # the time per flight that the suite job measured, and the product for the 9156 DEV flights (an estimate)
     python -m audit.run_clean --m-only        # only the integrated gradients of every flight (the long part; the caches make a rerun fast)
+    python -m audit.run_clean --check-inputs  # read-only: every check made before the attribution (hashes, ids, DTW coverage, sigmas), on the real files (DEC-66)
 
 P8.15  The guard comes first. The program stops with exit code 2 and a line "STOP: ..." before it reads any data or imports a model unless
        configs/audit_thresholds.yaml is listed in a locks/*.sha256 file with the hash it has now (DEC-65 b). It also stops if one of its three outputs is
@@ -35,7 +36,7 @@ OUT_JSON = "docs/results/P8_clean.json"
 OUT_CSV = "docs/results/P8_flight_status.csv"
 OUTPUTS = (OUT_AU1, OUT_JSON, OUT_CSV)
 INPUTS_LIST = "docs/results/P8a_inputs.sha256"
-BINARIES_LIST = "docs/results/P8a_run_binaries.sha256"
+WEIGHTS_LIST = "docs/results/P8a_weights.sha256"  # DEC-66: the F* weights are P5 runs; this P8a manifest holds their hashes (DEC-65 (j) named the list of the 11 P8 runs by mistake)
 OOF_JSON = "docs/results/P8_oof.json"
 CONTROLS_JSON = "docs/results/P8B_controls.json"
 SUITE_JSON = "docs/results/P8C_suite.json"
@@ -205,8 +206,8 @@ def _fold_inputs(root, k, store, groups, spec, lists, problems, log):
         problems.append(str(e))
         return None
     sha_best = sha256_file(run_dir / "best.pt")
-    if lists["binaries"].get(rel_best) != sha_best:
-        problems.append(f"{rel_best}: sha256 {sha_best[:16]} is not the one in {BINARIES_LIST} ({str(lists['binaries'].get(rel_best))[:16]})")
+    if lists["weights"].get(rel_best) != sha_best:
+        problems.append(f"{rel_best}: sha256 {sha_best[:16]} is not the one in {WEIGHTS_LIST} ({str(lists['weights'].get(rel_best))[:16]})")
     f = dict(np.load(p_oof))
     ctx = su.load_context(store, root, fold=k)
     if [int(i) for i in f["master_index"]] != [int(i) for i in ctx["val"].ids]:
@@ -238,7 +239,7 @@ def _run(args, root, lock, log):
     tol = float(c["IG_COMPLETENESS_TOL"])
     th = pc.load_thresholds(root / THRESHOLDS)
     problems = []
-    for need in (INPUTS_LIST, BINARIES_LIST, OOF_JSON):
+    for need in (INPUTS_LIST, WEIGHTS_LIST, OOF_JSON):
         if not (root / need).is_file():
             problems.append(f"{need} is missing")
     if problems:
@@ -248,7 +249,7 @@ def _run(args, root, lock, log):
         problems.append(f"{OOF_JSON} does not say ok")
     controls, cprob = read_controls(root)
     problems += cprob
-    lists = {"inputs": read_hash_list(root / INPUTS_LIST), "binaries": read_hash_list(root / BINARIES_LIST)}
+    lists = {"inputs": read_hash_list(root / INPUTS_LIST), "weights": read_hash_list(root / WEIGHTS_LIST)}
     spec = m.fstar_spec(root)
     store = ng.NgafidStore()
     groups = channel_groups(store)
@@ -272,6 +273,10 @@ def _run(args, root, lock, log):
     if len(sig) != 1:
         raise Stop("the folds give different sigma_OAT or sigma_duration", 1)
     sigma_oat, sigma_dur = next(iter(sig))
+    if args.check_inputs:  # DEC-66: everything the job checks before the attribution, on the real files; no model is loaded and nothing is written
+        n_fl = sum(len(fin[k]["oof"]["master_index"]) for k in FOLDS)
+        log(f"input checks passed: 4 folds, {n_fl} flights; hashes of the out-of-fold files and of the F* weights; flight ids; the DTW tables cover every flight with a profile; sigma_OAT {sigma_oat:.6g}, sigma_duration {sigma_dur:.6g}.")
+        return 0
     # ---- per-flight m of every flight, per fold (resumable)
     for k in FOLDS:
         fi = fin[k]
@@ -345,6 +350,7 @@ def main(argv=None):
     ap.add_argument("--check-lock", action="store_true", help="only the guard of P8.15 / G8.7")
     ap.add_argument("--estimate", action="store_true", help="print the time estimate and stop")
     ap.add_argument("--m-only", action="store_true", help="only the integrated gradients of every flight")
+    ap.add_argument("--check-inputs", action="store_true", help="read-only: every check the job makes before the attribution (hashes, ids, DTW coverage, sigmas), then stop")
     args = ap.parse_args(argv)
     root = Path(args.root)
     log = lambda s: print(s, flush=True)  # noqa: E731
@@ -356,7 +362,7 @@ def main(argv=None):
         if args.estimate:
             log(estimate_text(root))
             return 0
-        if not args.m_only:
+        if not (args.m_only or args.check_inputs):
             require_outputs_unlocked(root)  # the job writes the three outputs; a locked result is not written again
         return _run(args, root, lock, log)
     except Stop as e:

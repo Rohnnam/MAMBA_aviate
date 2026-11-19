@@ -66,7 +66,8 @@ def world(tmp_path, monkeypatch):
         dtw[k] = fd
     (root / "docs" / "results").mkdir(parents=True)
     (root / rc.INPUTS_LIST).write_text("".join(inputs))
-    (root / rc.BINARIES_LIST).write_text("".join(binaries))
+    (root / rc.WEIGHTS_LIST).write_text("".join(binaries))
+    (root / "docs" / "results" / "P8a_run_binaries.sha256").write_text(f"{'0' * 64}  runs/A1x_d64_m1_oponly_lr1e-3_dev0_s0/best.pt\n")  # the 11 runs made in P8: no F* line (DEC-66)
     (root / rc.OOF_JSON).write_text(json.dumps({"ok": True}))
     (root / rc.CONTROLS_JSON).write_text(json.dumps({"ok": True, "r8_2": {"oponly": {"auroc_by_fold": {"0": 0.555, "1": 0.561}, "auroc_mean": 0.558, "auroc_sd": 0.004, "n_folds": 2},
                                                                           "mononly": {"auroc_by_fold": {"0": 0.814, "1": 0.842}, "auroc_mean": 0.828, "auroc_sd": 0.02, "n_folds": 2}},
@@ -152,6 +153,8 @@ def test_m_only_makes_the_attribution_and_writes_no_record(world):
     ("dtw_missing", "python -m audit.p8_prep dtw --fold 2"),
     ("oof_missing", "F_dev3.npz is missing"),
     ("inputs_list_missing", "P8a_inputs.sha256 is missing"),
+    ("weights_list_missing", "P8a_weights.sha256 is missing"),
+    ("weights_line_missing", "dev2_s0/best.pt: sha256"),
 ])
 def test_input_problems_stop_the_run_before_any_attribution(world, capsys, what, needle):
     root, rec, _, _ = world
@@ -169,6 +172,11 @@ def test_input_problems_stop_the_run_before_any_attribution(world, capsys, what,
         (root / "runs" / "P8_cache" / "dtw_dev2.npz").unlink()
     elif what == "oof_missing":
         (root / "runs" / "P8_oof" / "F_dev3.npz").unlink()
+    elif what == "weights_list_missing":
+        (root / rc.WEIGHTS_LIST).unlink()
+    elif what == "weights_line_missing":
+        keep = [ln for ln in (root / rc.WEIGHTS_LIST).read_text().splitlines() if "dev2_s0" not in ln]
+        (root / rc.WEIGHTS_LIST).write_text("\n".join(keep) + "\n")
     else:
         (root / rc.INPUTS_LIST).unlink()
     assert go(root) == 1
@@ -205,3 +213,47 @@ def test_a_locked_record_is_not_written_again(world, capsys):
     (root / "locks" / "P8b.sha256").write_text(f"{'1' * 64}  {rc.OUT_AU1}\n")
     assert go(root) == 2
     assert "R7" in capsys.readouterr().out and rec.ig_calls == []
+
+
+def test_check_inputs_makes_every_check_before_the_attribution_and_writes_nothing(world, capsys):
+    root, rec, _, _ = world
+    assert go(root, "--check-inputs") == 0
+    out = capsys.readouterr().out
+    assert "input checks passed: 4 folds, 480 flights" in out and "sigma_OAT 5" in out and "sigma_duration 12" in out
+    assert rec.ig_calls == [] and not any((root / o).exists() for o in rc.OUTPUTS) and not list((root / "runs" / "P8_cache").glob("clean_m_dev*.npz"))
+
+
+@pytest.mark.parametrize("what,needle", [
+    ("best_sha", "best.pt: sha256"),
+    ("dtw_missing", "python -m audit.p8_prep dtw --fold 2"),
+    ("weights_line_missing", "dev2_s0/best.pt: sha256"),
+])
+def test_check_inputs_stops_on_the_same_problems_as_the_job(world, capsys, what, needle):
+    root, rec, _, _ = world
+    if what == "best_sha":
+        next(root.glob("runs/*dev2_s0/best.pt")).write_bytes(b"other weights")
+    elif what == "dtw_missing":
+        (root / "runs" / "P8_cache" / "dtw_dev2.npz").unlink()
+    else:
+        keep = [ln for ln in (root / rc.WEIGHTS_LIST).read_text().splitlines() if "dev2_s0" not in ln]
+        (root / rc.WEIGHTS_LIST).write_text("\n".join(keep) + "\n")
+    assert go(root, "--check-inputs") == 1
+    assert needle in capsys.readouterr().out and rec.ig_calls == []
+
+
+def test_check_inputs_stops_when_a_dtw_table_does_not_cover_the_flights(world, capsys):
+    root, rec, _, _ = world
+    p = root / "runs" / "P8_cache" / "dtw_dev1.npz"
+    f = dict(np.load(p))
+    f["after_ids"] = f["after_ids"][3:]
+    f["dtw"] = f["dtw"][:, 3:]
+    np.savez(p, **f)
+    assert go(root, "--check-inputs") == 1
+    assert "after-flights with a profile are not in the DTW table" in capsys.readouterr().out and rec.ig_calls == []
+
+
+def test_the_f_star_hashes_are_read_from_the_p8a_weights_list_not_from_the_list_of_the_p8_runs(world):
+    root, rec, _, _ = world
+    assert rc.WEIGHTS_LIST == "docs/results/P8a_weights.sha256" and not hasattr(rc, "BINARIES_LIST")
+    assert "runs/A1x_d64_m1_lr1e-3_dev0_s0/best.pt" not in (root / "docs" / "results" / "P8a_run_binaries.sha256").read_text()
+    assert go(root) == 0
