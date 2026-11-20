@@ -1,29 +1,32 @@
 # STATUS
-Current phase: P9
-Phase start date: 2026-11-20
-Time box (days): 7    Days used: 1
+Current phase: P10
+Phase start date: not started (it starts when the user says go)
+Time box (days): 8    Days used: 0
 
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
-| P9.1 | DONE | 30cd057 | grounding/issue_map.yaml: 19 entries, one per class (DEC-68). |
-| P9.2 | DONE | 30cd057, a50752c | Drafts of ata_chapter, expected_channels and ntsb_codes; the codes are those of DEC-71. |
-| P9.3 | DONE | 89f11a6 | USER TASK: POH section and page entered by a Claude Code run at the user's request; verified: true set by the user for 19 of 19 (DEC-72). |
-| P9.4 | DONE | 89f11a6 | USER TASK: four limits from POH Section 2 p. 2-5, entered by a Claude Code run at the user's request and approved by the user (DEC-72). |
-| P9.5 | DONE | 30cd057 | Schema of grounding/envelopes_c172s.yaml and the checker grounding/envelopes.py (no limit values from the schema package). |
-| P9.6 | DONE | de96811, a50752c, 800d2a6 | NTSB export, exploration and counts per class: grounding/ntsb.py, ntsb_explore.py, ntsb_counts.py (DEC-70, DEC-71). |
-| P9.7 | DONE | 5b88166 | grounding/conformal.py: APS, LAC, split conformal for RUL (DEC-69). |
-| P9.8 | DONE | 5b6d348 | N-CMAPSS EVAL coverage (R9.1). |
+| P10.1 | TODO | | Train the final F* and A0 on all DEV groups, seeds 0, 1, 2 (6 runs). Statistics from ngafid_alldev.json. |
+| P10.2 | TODO | | Epoch count for P10.1 = round(median best epoch of the F* DEV-fold runs, seed 0). No early stop. |
+| P10.3 | TODO | | serve/state_store.py (SQLite): tables aircraft, flights, live_state, embeddings, maintenance. |
+| P10.4 | TODO | | serve/api.py (FastAPI) with the endpoints of CONTEXT 11.3. |
+| P10.5 | TODO | | The upload endpoint validates channels against channels_ngafid.yaml; HTTP 422 with the list of missing channels. |
+| P10.6 | TODO | | WebSocket: one row per message; a score each WS_SCORE_INTERVAL_S seconds; end_of_flight makes the FlightReport. |
+| P10.7 | TODO | | The maintenance endpoint stores the event and clears live_state of the aircraft (D1, D2). |
+| P10.8 | TODO | | grounding/report.py: FlightReport (pydantic) with all fields of CONTEXT 11.4; fixed text template per status. |
+| P10.9 | TODO | | serve/dashboard.py (Streamlit) with the pages of CONTEXT 11.5. |
+| P10.10 | TODO | | docker/Dockerfile.gpu, docker/Dockerfile.cpu, docker/compose.yaml (services api, dashboard). |
+| P10.11 | TODO | | scripts/e2e.py: start compose, upload 3 DEV flights, stream 1 DEV flight, check all reports. |
 
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
 |---|---|---|---|---|
-| G9.1 | GATE | PASS (docs/results/P9_g91.json: 8 cells, mean coverage 0.8994 to 0.9014, window [0.88, 0.92], 1000 trials per cell) | 0 | docs/results/P9_g91.json |
-| G9.2 | GATE | PASS (grounding/issue_map.yaml: 19 of 19 entries have verified: true; 18 entries have a POH section and page; shape problems: 0) | 0 | grounding/issue_map.yaml |
-| G9.3 | GATE | PASS (grounding/envelopes_c172s.yaml: enabled true, 4 limits) | 0 | grounding/envelopes_c172s.yaml |
-| G9.4 | GATE | PASS (tests/test_p9a_report_fields.py: 26 passed) | 0 | tests/test_p9a_report_fields.py |
-| R9.1 | RECORD | docs/results/P9_conformal.json: EVAL coverage 0.8416 against target 0.900 over 202 cycles of units 11, 14, 15; mean interval width 28.274 | 0 | |
-| R9.2 | RECORD | docs/results/P9_ntsb.json: 2123 aircraft records in 2110 events (rule cessna172_fixed_gear_family/1), database avall.zip with the .mdb dated 2026-11-01, downloaded 2026-11-20 | 0 | |
+| G10.1 | GATE | not run | 0 | |
+| G10.2 | GATE | not run | 0 | |
+| G10.3 | GATE | not run | 0 | |
+| G10.4 | GATE | not run | 0 | |
+| G10.5 | GATE | not run | 0 | |
+| R10.1 | RECORD | not run | 0 | |
 
 ## Fallbacks applied
 - none
@@ -41,3 +44,4 @@ Time box (days): 7    Days used: 1
 - P6 is locked (tag lock-P6, record `locks/P6.md`). The P6 task table is in the git history before the lock commit.
 - P7 is locked (tag lock-P7, record `locks/P7.md`). The P7 task table is in the git history before the lock commit.
 - P8 is locked (tags lock-P8a and lock-P8b, records `locks/P8a.md` and `locks/P8b.md`). The P8 task table is in the git history before the lock commits.
+- P9 is locked (tag lock-P9, record `locks/P9.md`). The P9 task table is in the git history before the lock commits.
