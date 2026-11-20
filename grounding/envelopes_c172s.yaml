@@ -1,8 +1,8 @@
 # grounding/envelopes_c172s.yaml   PLAN P9.4 (user task), P9.5 (this schema)   (DEC-68 (b))
 #
-# POH limits for the monitoring channels, with the place in the POH where each is printed. This file holds NO limit values yet:
-# `limits` is empty. The values are entered by the user in P9.4 from the user's own copy of the Cessna 172S POH. Claude does not enter or
-# suggest values, and no POH text is copied here (PLAN R18: section and page only).
+# POH limits for the monitoring channels, with the place in the POH where each is printed. The limits below were entered in P9.4 from the user's own copy
+# of the Cessna 172S information manual: a Claude Code run, whose prompt Claude wrote, wrote them into this file at the user's request, and the user approved
+# the set (DEC-72, DEC-73). No POH text is copied here (PLAN R18: section and page only).
 #
 # How the checker uses it (grounding/envelopes.py)
 #   - enabled: false  -> FB9.1. The checker returns the string "not configured" and the FlightReport field shows that. Use this only if no POH values

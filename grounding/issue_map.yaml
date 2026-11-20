@@ -4,10 +4,11 @@
 # The entries are in `target_class` order: entry k is class k, and output k - 1 of the 19-way issue head (no extra id field; the order is checked
 # against the data card by grounding/issue_map.py).
 #
-# STATUS OF THIS FILE: DRAFT. Every value below was written by Claude from general knowledge of the Cessna 172S / Lycoming four-cylinder
-# engine and of the ATA 100 chapter list. None of it was checked against a Cessna document. Every entry has `verified: false`.
-# PLAN P9.3 (a user task): check each entry, fill poh_section and poh_page from the POH (section and page only; no POH text is copied here,
-# PLAN R18), correct whatever is wrong, set `verified: true`. Gate G9.2 needs `verified: true` for all 19 entries.
+# STATUS OF THIS FILE: P9.3 is done (DEC-72, DEC-73). The ata_chapter and expected_channels were written by Claude from general knowledge of the
+# Cessna 172S / Lycoming four-cylinder engine and of the ATA 100 chapter list; they were NOT checked against a Cessna document. The ntsb_codes are those
+# of DEC-71, fixed before any NTSB count (R8). poh_section and poh_page were entered by a Claude Code run whose prompt Claude wrote, at the user's request
+# (section and page only; no POH text is copied here, PLAN R18). `verified: true` was set by the user by hand: the user looked at the POH page named in
+# the entry and found the system of the class on it (DEC-72 (c)); it says nothing more. Gate G9.2 needs `verified: true` for all 19 entries.
 #
 # Fields
 #   class             the issue name, spelled as in the dataset (this is also the string that the FlightReport field issue_class_set carries)
