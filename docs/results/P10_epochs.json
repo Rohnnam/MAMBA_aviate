@@ -1,0 +1,47 @@
+{
+ "schema": "p10_epochs/1",
+ "plan": "P10.2",
+ "decision": "DEC-74 (b)",
+ "rule": "median of the best epochs of the four F* DEV-fold runs, seed 0 (mean of the two middle values), rounded half up",
+ "seed": 0,
+ "fstar_config": "configs/model_fstar.yaml",
+ "fstar_config_sha256": "cea1cabd7fd9d1186651095ae5bf798f026504d312c4533c619597e6d937b63c",
+ "runs": [
+  {
+   "run_id": "A1x_d64_m1_lr1e-3_dev0_s0",
+   "best_epoch": 22,
+   "epochs_run": 27,
+   "stop_reason": "early_stop",
+   "metrics_sha256": "df28d9043035eb9dd23465122d53cd6d987fd387374b6bc56719642e8f1afc6e"
+  },
+  {
+   "run_id": "A1x_d64_m1_lr1e-3_dev1_s0",
+   "best_epoch": 21,
+   "epochs_run": 26,
+   "stop_reason": "early_stop",
+   "metrics_sha256": "19a8c7ac69cc0f6189030b209b4a0e1113a536c56aecedcfbb950ea1c97644cf"
+  },
+  {
+   "run_id": "A1x_d64_m1_lr1e-3_dev2_s0",
+   "best_epoch": 28,
+   "epochs_run": 30,
+   "stop_reason": "max_epochs",
+   "metrics_sha256": "fb9949563de5586ce1c924c65d8c2d62a9a6846b099fd99feaea54cbbced72f3"
+  },
+  {
+   "run_id": "A1x_d64_m1_lr1e-3_dev3_s0",
+   "best_epoch": 18,
+   "epochs_run": 23,
+   "stop_reason": "early_stop",
+   "metrics_sha256": "01198c0e8d04deb80a21c2ae135a96feb01e924e95253517cc31cbe62e25b398"
+  }
+ ],
+ "best_epochs": [
+  22,
+  21,
+  28,
+  18
+ ],
+ "median": 21.5,
+ "epochs": 22
+}

@@ -1,13 +1,13 @@
 # STATUS
 Current phase: P10
-Phase start date: not started (it starts when the user says go)
+Phase start date: 2026-11-20 (the user said go at 22:18 IST)
 Time box (days): 8    Days used: 0
 
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
-| P10.1 | TODO | | Train the final F* and A0 on all DEV groups, seeds 0, 1, 2 (6 runs). Statistics from ngafid_alldev.json. |
-| P10.2 | TODO | | Epoch count for P10.1 = round(median best epoch of the F* DEV-fold runs, seed 0). No early stop. |
+| P10.1 | IN_PROGRESS | P10.A | Train the final F* and A0 on all DEV groups, seed 0 only (2 runs; AMD-3, DEC-74). Statistics from ngafid_alldev.json. Code installed (P10.A); the two runs are not done yet. |
+| P10.2 | DONE | P10.A | Epoch count 22 = median 21.5 of the best epochs [22, 21, 28, 18] of the four F* DEV-fold runs (seed 0), rounded half up (docs/results/P10_epochs.json, DEC-74). No early stop. |
 | P10.3 | TODO | | serve/state_store.py (SQLite): tables aircraft, flights, live_state, embeddings, maintenance. |
 | P10.4 | TODO | | serve/api.py (FastAPI) with the endpoints of CONTEXT 11.3. |
 | P10.5 | TODO | | The upload endpoint validates channels against channels_ngafid.yaml; HTTP 422 with the list of missing channels. |
