@@ -1,0 +1,61 @@
+{
+  "schema": "ntsb_codes_dec71/1",
+  "decision": "DEC-71",
+  "note": "The ntsb_codes of the 19 classes as fixed in DEC-71 (c), before any class count existed. grounding/issue_map.yaml carries the codes that the counts command uses; the record says which classes differ from this file.",
+  "codes": {
+    "baffle tie/tie rod loose or damage": [
+      "F:01.05.71.12"
+    ],
+    "cylinder compression issue": [
+      "F:01.05.85.30"
+    ],
+    "cylinder crack/fail/need part repair": [
+      "F:01.05.85.30"
+    ],
+    "engine failure/fire/time out": [
+      "F:01.05.85",
+      "O:340"
+    ],
+    "engine idle/rpm issue": [
+      "F:01.05.73"
+    ],
+    "engine need repair/reinstall/clean": [
+      "F:01.05.85"
+    ],
+    "engine run rough": [
+      "F:01.05.74"
+    ],
+    "engine seal/tube/bolt loose or damage": [
+      "F:01.05.85"
+    ],
+    "engine/propeller overspeed or damage": [
+      "F:01.04.61"
+    ],
+    "intake gasket leak/damage": [
+      "F:01.05.71.60"
+    ],
+    "intake tube/bolt/seal/boot loose or damage": [
+      "F:01.05.71.60"
+    ],
+    "oil cooler need maintenance": [
+      "F:01.05.79.21"
+    ],
+    "pilot/in-flight noticed issue": [],
+    "rocker cover leak/loose/damage": [],
+    "baffle crack/damage/loose/miss": [
+      "F:01.05.71.12"
+    ],
+    "baffle plug need repair/replace": [
+      "F:01.05.71.12"
+    ],
+    "baffle rivet loose/miss/damage": [
+      "F:01.05.71.12"
+    ],
+    "baffle screw miss/loose": [
+      "F:01.05.71.12"
+    ],
+    "baffle seal loose/damage": [
+      "F:01.05.71.12"
+    ]
+  }
+}
