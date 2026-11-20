@@ -1,0 +1,50 @@
+# grounding/issue_map.yaml   PLAN P9.1, P9.2   (DEC-68)
+#
+# One entry per NGAFID issue class of the benchmark subset (19 classes, `target_class` 1 to 19, names from docs/data_card_ngafid.md, section 2).
+# The entries are in `target_class` order: entry k is class k, and output k - 1 of the 19-way issue head (no extra id field; the order is checked
+# against the data card by grounding/issue_map.py).
+#
+# STATUS OF THIS FILE: DRAFT. Every value below was written by Claude from general knowledge of the Cessna 172S / Lycoming four-cylinder
+# engine and of the ATA 100 chapter list. None of it was checked against a Cessna document. Every entry has `verified: false`.
+# PLAN P9.3 (a user task): check each entry, fill poh_section and poh_page from the POH (section and page only; no POH text is copied here,
+# PLAN R18), correct whatever is wrong, set `verified: true`. Gate G9.2 needs `verified: true` for all 19 entries.
+#
+# Fields
+#   class             the issue name, spelled as in the dataset (this is also the string that the FlightReport field issue_class_set carries)
+#   ata_chapter       ATA 100 chapter, as a string "NN name". null where the class names no system.
+#   poh_section       POH section of the matching limit or system text; empty until P9.3.
+#   poh_page          page in the POH; empty until P9.3.
+#   expected_channels monitoring or mixed channels (names of configs/channels_ngafid.yaml) that this system should move. Used only to check
+#                     whether the attribution of a flag is physically plausible (CONTEXT 10.1). [] = no expectation.
+#   ntsb_codes        NTSB codes that count events for this class (P9.6). Empty until P9C: the real code list is read from the NTSB file first.
+#   verified          false until you have checked the entry.
+#
+# Draft basis, in one place (the reasoning is mine, from general knowledge; it is not tested and parts of it may be wrong):
+#   - Reciprocating-engine chapter: the lists I found disagree. Newer ATA/JASC style lists put the reciprocating engine itself under 85; older
+#     ATA 100 lists put it under 72. These drafts use 85. Check this in P9.3 against the ATA list that the Cessna maintenance documents use.
+#   - Baffle classes: baffles guide cooling air over the cylinders, so the drafts point to the four CHT channels. I put them under chapter 71
+#     (power plant). I am not certain that this is where they are filed; cooling may sit under another chapter (for example 75). Check.
+#   - Induction (intake) classes: unmetered air from an intake leak should lean the mixture, so the drafts point to EGT, CHT, fuel flow and RPM.
+#     Chapter 73 in the draft (fuel and control). Check.
+#   - Class 13 (pilot / in-flight noticed issue) names no system: no chapter, no expected channel.
+
+entries:
+  - {class: "baffle tie/tie rod loose or damage",                ata_chapter: "71 Power Plant", poh_section: "", poh_page: "", expected_channels: ["E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4"], ntsb_codes: [], verified: false}
+  - {class: "cylinder compression issue",                        ata_chapter: "85 Reciprocating Engine", poh_section: "", poh_page: "", expected_channels: ["E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4", "E1 EGT1", "E1 EGT2", "E1 EGT3", "E1 EGT4"], ntsb_codes: [], verified: false}
+  - {class: "cylinder crack/fail/need part repair",              ata_chapter: "85 Reciprocating Engine", poh_section: "", poh_page: "", expected_channels: ["E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4", "E1 EGT1", "E1 EGT2", "E1 EGT3", "E1 EGT4"], ntsb_codes: [], verified: false}
+  - {class: "engine failure/fire/time out",                      ata_chapter: "85 Reciprocating Engine", poh_section: "", poh_page: "", expected_channels: ["E1 RPM", "E1 FFlow", "E1 OilP", "E1 OilT", "E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4", "E1 EGT1", "E1 EGT2", "E1 EGT3", "E1 EGT4"], ntsb_codes: [], verified: false}
+  - {class: "engine idle/rpm issue",                             ata_chapter: "73 Engine Fuel and Control", poh_section: "", poh_page: "", expected_channels: ["E1 RPM", "E1 FFlow"], ntsb_codes: [], verified: false}
+  - {class: "engine need repair/reinstall/clean",                ata_chapter: "85 Reciprocating Engine", poh_section: "", poh_page: "", expected_channels: [], ntsb_codes: [], verified: false}
+  - {class: "engine run rough",                                  ata_chapter: "74 Ignition", poh_section: "", poh_page: "", expected_channels: ["E1 RPM", "E1 FFlow", "E1 EGT1", "E1 EGT2", "E1 EGT3", "E1 EGT4", "E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4"], ntsb_codes: [], verified: false}
+  - {class: "engine seal/tube/bolt loose or damage",             ata_chapter: "85 Reciprocating Engine", poh_section: "", poh_page: "", expected_channels: ["E1 OilP", "E1 OilT"], ntsb_codes: [], verified: false}
+  - {class: "engine/propeller overspeed or damage",              ata_chapter: "61 Propellers", poh_section: "", poh_page: "", expected_channels: ["E1 RPM"], ntsb_codes: [], verified: false}
+  - {class: "intake gasket leak/damage",                         ata_chapter: "73 Engine Fuel and Control", poh_section: "", poh_page: "", expected_channels: ["E1 RPM", "E1 FFlow", "E1 EGT1", "E1 EGT2", "E1 EGT3", "E1 EGT4", "E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4"], ntsb_codes: [], verified: false}
+  - {class: "intake tube/bolt/seal/boot loose or damage",        ata_chapter: "73 Engine Fuel and Control", poh_section: "", poh_page: "", expected_channels: ["E1 RPM", "E1 FFlow", "E1 EGT1", "E1 EGT2", "E1 EGT3", "E1 EGT4", "E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4"], ntsb_codes: [], verified: false}
+  - {class: "oil cooler need maintenance",                       ata_chapter: "79 Oil", poh_section: "", poh_page: "", expected_channels: ["E1 OilT", "E1 OilP"], ntsb_codes: [], verified: false}
+  - {class: "pilot/in-flight noticed issue",                     ata_chapter: null, poh_section: "", poh_page: "", expected_channels: [], ntsb_codes: [], verified: false}
+  - {class: "rocker cover leak/loose/damage",                    ata_chapter: "85 Reciprocating Engine", poh_section: "", poh_page: "", expected_channels: ["E1 OilP", "E1 OilT"], ntsb_codes: [], verified: false}
+  - {class: "baffle crack/damage/loose/miss",                    ata_chapter: "71 Power Plant", poh_section: "", poh_page: "", expected_channels: ["E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4"], ntsb_codes: [], verified: false}
+  - {class: "baffle plug need repair/replace",                   ata_chapter: "71 Power Plant", poh_section: "", poh_page: "", expected_channels: ["E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4"], ntsb_codes: [], verified: false}
+  - {class: "baffle rivet loose/miss/damage",                    ata_chapter: "71 Power Plant", poh_section: "", poh_page: "", expected_channels: ["E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4"], ntsb_codes: [], verified: false}
+  - {class: "baffle screw miss/loose",                           ata_chapter: "71 Power Plant", poh_section: "", poh_page: "", expected_channels: ["E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4"], ntsb_codes: [], verified: false}
+  - {class: "baffle seal loose/damage",                          ata_chapter: "71 Power Plant", poh_section: "", poh_page: "", expected_channels: ["E1 CHT1", "E1 CHT2", "E1 CHT3", "E1 CHT4"], ntsb_codes: [], verified: false}

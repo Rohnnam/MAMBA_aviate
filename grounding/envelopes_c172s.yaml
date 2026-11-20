@@ -1,0 +1,41 @@
+# grounding/envelopes_c172s.yaml   PLAN P9.4 (user task), P9.5 (this schema)   (DEC-68 (b))
+#
+# POH limits for the monitoring channels, with the place in the POH where each is printed. This file holds NO limit values yet:
+# `limits` is empty. The values are entered by the user in P9.4 from the user's own copy of the Cessna 172S POH. Claude does not enter or
+# suggest values, and no POH text is copied here (PLAN R18: section and page only).
+#
+# How the checker uses it (grounding/envelopes.py)
+#   - enabled: false  -> FB9.1. The checker returns the string "not configured" and the FlightReport field shows that. Use this only if no POH values
+#                        are available at the end of the P9 time box (PLAN FB9.1).
+#   - enabled: true and `limits` empty -> the checker also returns "not configured" (nothing to check), but gate G9.3 FAILS: either enter the limits
+#                        or set `enabled: false`.
+#   - Each limit is compared with the raw channel values of a flight, in the unit of configs/channels_ngafid.yaml. A limit is reported once per flight
+#     if the channel stays outside it for at least `min_duration_s` seconds in a row; the reported value is the most extreme value of those stretches.
+#     Missing samples (NaN) are never a violation and they break a stretch.
+#   - Only monitoring and mixed channels are allowed (CONTEXT 10.2: monitoring-channel limits). A limit that applies only under a condition (a phase of
+#     flight, a power setting) cannot be written here: put the condition in `note`, and tell Claude, because a conditional limit needs a plan decision.
+#
+# Fields of the file
+#   schema            fixed text: envelopes_c172s/1
+#   enabled           true or false (see above)
+#   source_document   the exact title and revision or date of the POH you read, as printed in YOUR copy. One string, filled together with the first limit.
+#   limits            list of limits (below)
+#
+# Fields of a limit (all are required except `min_duration_s` and `note`)
+#   channel           a channel name of configs/channels_ngafid.yaml, spelled the same (for example the oil temperature channel is "E1 OilT")
+#   kind              "max" (a value above `value` is a violation) or "min" (a value below `value` is a violation)
+#   value             the number printed in the POH
+#   unit              the unit in which the POH prints it. It must be the unit of that channel in configs/channels_ngafid.yaml, or the file is
+#                     rejected. If the POH uses another unit, convert on paper, write the converted number, and say so in `note`.
+#   poh_section       the section as printed, as a string, for example "2"  (the report prints it as "POH 172S §<poh_section> p.<poh_page>")
+#   poh_page          the page as printed, as a string
+#   min_duration_s    optional, default 1.0. Seconds outside the limit before it counts. With 1 Hz data and the default, a single sample counts.
+#   note              optional free text
+#
+# Shape of one limit (placeholders, not values):
+#   - {channel: "<channel name>", kind: max, value: <number>, unit: "<unit of that channel>", poh_section: "<section>", poh_page: "<page>"}
+
+schema: envelopes_c172s/1
+enabled: true
+source_document: ""
+limits: []
