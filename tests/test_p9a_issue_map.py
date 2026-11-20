@@ -48,7 +48,7 @@ def test_a_misspelt_or_misplaced_class_is_found():
     (lambda e: e[0].update(expected_channels=["nope"]), "is not a channel"),
     (lambda e: e[0].update(expected_channels=["OAT"]), "only monitoring and mixed"),
     (lambda e: e[0].update(expected_channels=["E1 OilT", "E1 OilT"]), "distinct"),
-    (lambda e: e[0].update(poh_section="2"), "both filled or both empty"),
+    (lambda e: e[0].update(poh_section="2", poh_page=""), "both filled or both empty"),
     (lambda e: e[0].update(ata_chapter=""), "ata_chapter"),
     (lambda e: e[0].update(ntsb_codes=[""]), "ntsb_codes"),
     (lambda e: e[0].update(poh_page=3), "poh_page must be a string"),

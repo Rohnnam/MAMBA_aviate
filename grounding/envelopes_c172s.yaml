@@ -37,5 +37,9 @@
 
 schema: envelopes_c172s/1
 enabled: true
-source_document: ""
-limits: []
+source_document: "Cessna Model 172S information manual (not kept current), Original Issue 8 July 1998, Revision 5 19 July 2004; Section 2 pages are footed Revision 4"
+limits:
+  - {channel: "E1 OilT", kind: max, value: 245, unit: "degF", poh_section: "2", poh_page: "2-5"}
+  - {channel: "E1 OilP", kind: min, value: 20, unit: "psi", poh_section: "2", poh_page: "2-5"}
+  - {channel: "E1 OilP", kind: max, value: 115, unit: "psi", poh_section: "2", poh_page: "2-5"}
+  - {channel: "E1 RPM", kind: max, value: 2700, unit: "rpm", poh_section: "2", poh_page: "2-5"}
