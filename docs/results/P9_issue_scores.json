@@ -1,0 +1,126 @@
+{
+ "folds": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "model": "F* seed 0, fp32, eval mode",
+ "ok": true,
+ "per_fold": [
+  {
+   "best_pt_sha256": "97f70835b2edfd07b3f5a56970093a3b187fbe961eb4fdbd245e707131488c10",
+   "file": "runs/P9_issue/F_dev0.npz",
+   "fold": 0,
+   "issue_head_on_before_flights": {
+    "label_range_ok": true,
+    "mean_max_prob": 0.6857211169828781,
+    "mean_prob_of_true_class": 0.36071503064557225,
+    "n_before": 1166,
+    "share_max_prob_ge_0_999": 0.017152658662092625,
+    "top1_accuracy": 0.4090909090909091
+   },
+   "ok": true,
+   "reproduction": {
+    "issue_logits_finite": true,
+    "issue_logits_shape_ok": true,
+    "max_abs_dR": 0.0,
+    "max_abs_dlogit": 0.0,
+    "n_new": 2289,
+    "n_oof": 2289,
+    "ok": true,
+    "same_flights_same_order": true,
+    "same_labels": true,
+    "tol_R": 0.001,
+    "tol_logit": 0.001
+   },
+   "sha256": "74153cc5a493ff91b253eec5afd807cf66571d441027d86fc3e4e04b51cb9e89"
+  },
+  {
+   "best_pt_sha256": "89cf42e26b20adaa75db29065b28fd3a8ce9b8c980ed668386aea61399b7f71f",
+   "file": "runs/P9_issue/F_dev1.npz",
+   "fold": 1,
+   "issue_head_on_before_flights": {
+    "label_range_ok": true,
+    "mean_max_prob": 0.6267853489078489,
+    "mean_prob_of_true_class": 0.35618433843583563,
+    "n_before": 1127,
+    "share_max_prob_ge_0_999": 0.00354924578527063,
+    "top1_accuracy": 0.43123336291038156
+   },
+   "ok": true,
+   "reproduction": {
+    "issue_logits_finite": true,
+    "issue_logits_shape_ok": true,
+    "max_abs_dR": 0.0,
+    "max_abs_dlogit": 0.0,
+    "n_new": 2289,
+    "n_oof": 2289,
+    "ok": true,
+    "same_flights_same_order": true,
+    "same_labels": true,
+    "tol_R": 0.001,
+    "tol_logit": 0.001
+   },
+   "sha256": "10417926df7da7f565ff093ba52494445103361ba9d34b057dfca16ab020503a"
+  },
+  {
+   "best_pt_sha256": "b3b44701422211f6d2f0d2af97e9854e0fe326aa8e6d8514019f4bfb556c10e3",
+   "file": "runs/P9_issue/F_dev2.npz",
+   "fold": 2,
+   "issue_head_on_before_flights": {
+    "label_range_ok": true,
+    "mean_max_prob": 0.7197348333491294,
+    "mean_prob_of_true_class": 0.39691321290175374,
+    "n_before": 1097,
+    "share_max_prob_ge_0_999": 0.05013673655423884,
+    "top1_accuracy": 0.44940747493163175
+   },
+   "ok": true,
+   "reproduction": {
+    "issue_logits_finite": true,
+    "issue_logits_shape_ok": true,
+    "max_abs_dR": 0.0,
+    "max_abs_dlogit": 0.0,
+    "n_new": 2289,
+    "n_oof": 2289,
+    "ok": true,
+    "same_flights_same_order": true,
+    "same_labels": true,
+    "tol_R": 0.001,
+    "tol_logit": 0.001
+   },
+   "sha256": "f76b5c4453cfc5b1f124e97ee3cdbb8755e91890fda1666ce8cf6b4f7ee2ef9f"
+  },
+  {
+   "best_pt_sha256": "c75825989332215ad557216ac567548467addf4c81b332f7e2260d41b48782b4",
+   "file": "runs/P9_issue/F_dev3.npz",
+   "fold": 3,
+   "issue_head_on_before_flights": {
+    "label_range_ok": true,
+    "mean_max_prob": 0.5981890549768415,
+    "mean_prob_of_true_class": 0.33901239837951785,
+    "n_before": 1089,
+    "share_max_prob_ge_0_999": 0.0018365472910927456,
+    "top1_accuracy": 0.40312213039485767
+   },
+   "ok": true,
+   "reproduction": {
+    "issue_logits_finite": true,
+    "issue_logits_shape_ok": true,
+    "max_abs_dR": 0.0,
+    "max_abs_dlogit": 0.0,
+    "n_new": 2289,
+    "n_oof": 2289,
+    "ok": true,
+    "same_flights_same_order": true,
+    "same_labels": true,
+    "tol_R": 0.001,
+    "tol_logit": 0.001
+   },
+   "sha256": "08f2f952bb19bd6bdd1bcc0850d54335caba22643673f4514ab1d9378082e901"
+  }
+ ],
+ "schema": "p9_issue_scores/1",
+ "task": "P9.7"
+}

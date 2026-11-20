@@ -1,0 +1,116 @@
+{
+ "K": 19,
+ "alpha": 0.1,
+ "broken": null,
+ "cells": [
+  {
+   "in_window": true,
+   "max_coverage": 0.966,
+   "mean_coverage": 0.9002640000000001,
+   "mean_size_or_width": 6.19349,
+   "min_coverage": 0.834,
+   "n_trials": 1000,
+   "parameter": 1.0,
+   "procedure": "aps",
+   "sd_coverage": 0.020009865034494836,
+   "variant": "calibrated"
+  },
+  {
+   "in_window": true,
+   "max_coverage": 0.956,
+   "mean_coverage": 0.899626,
+   "mean_size_or_width": 6.189562,
+   "min_coverage": 0.83,
+   "n_trials": 1000,
+   "parameter": 0.5,
+   "procedure": "aps",
+   "sd_coverage": 0.019013933145292535,
+   "variant": "overconfident"
+  },
+  {
+   "in_window": true,
+   "max_coverage": 0.956,
+   "mean_coverage": 0.90137,
+   "mean_size_or_width": 6.313894,
+   "min_coverage": 0.836,
+   "n_trials": 1000,
+   "parameter": 2.0,
+   "procedure": "aps",
+   "sd_coverage": 0.018632290848477614,
+   "variant": "underconfident"
+  },
+  {
+   "in_window": true,
+   "max_coverage": 0.954,
+   "mean_coverage": 0.9008240000000001,
+   "mean_size_or_width": 1.3031879999999998,
+   "min_coverage": 0.834,
+   "n_trials": 1000,
+   "parameter": 1.0,
+   "procedure": "lac",
+   "sd_coverage": 0.0186699113439135,
+   "variant": "calibrated"
+  },
+  {
+   "in_window": true,
+   "max_coverage": 0.948,
+   "mean_coverage": 0.899384,
+   "mean_size_or_width": 1.2998539999999998,
+   "min_coverage": 0.828,
+   "n_trials": 1000,
+   "parameter": 0.5,
+   "procedure": "lac",
+   "sd_coverage": 0.018579066869079466,
+   "variant": "overconfident"
+  },
+  {
+   "in_window": true,
+   "max_coverage": 0.95,
+   "mean_coverage": 0.9002060000000001,
+   "mean_size_or_width": 1.3012219999999997,
+   "min_coverage": 0.832,
+   "n_trials": 1000,
+   "parameter": 2.0,
+   "procedure": "lac",
+   "sd_coverage": 0.01894287191521911,
+   "variant": "underconfident"
+  },
+  {
+   "in_window": true,
+   "max_coverage": 0.95,
+   "mean_coverage": 0.9002380000000001,
+   "mean_size_or_width": 34.349613872812704,
+   "min_coverage": 0.838,
+   "n_trials": 1000,
+   "parameter": 0.0,
+   "procedure": "rul",
+   "sd_coverage": 0.01828337052180582,
+   "variant": "unbiased"
+  },
+  {
+   "in_window": true,
+   "max_coverage": 0.95,
+   "mean_coverage": 0.901284,
+   "mean_size_or_width": 37.915202899211145,
+   "min_coverage": 0.826,
+   "n_trials": 1000,
+   "parameter": 5.0,
+   "procedure": "rul",
+   "sd_coverage": 0.018719341808882017,
+   "variant": "biased"
+  }
+ ],
+ "gate": "G9.1",
+ "n_cal": 500,
+ "n_test": 500,
+ "n_trials": 1000,
+ "ok": true,
+ "rule": "mean coverage over the trials is in the window, in every cell",
+ "schema": "p9_g91/1",
+ "seed": 0,
+ "window": [
+  0.88,
+  0.92
+ ],
+ "z_sd": 2.0
+}

@@ -1,0 +1,245 @@
+{
+ "alpha": 0.1,
+ "ncmapss_eval_R9_1": {
+  "coverage_eval": 0.8415841584158416,
+  "eval_units": [
+   11,
+   14,
+   15
+  ],
+  "mean_interval_width": 28.273773193359375,
+  "n_eval": 202,
+  "note": "exchangeability across the cycles of a unit does not hold; the VAL part has few units; the per-unit coverage is the honest number",
+  "per_unit": [
+   {
+    "coverage": 0.9322033898305084,
+    "mean_width": 28.273773193359375,
+    "n": 59,
+    "unit": 11
+   },
+   {
+    "coverage": 0.7236842105263158,
+    "mean_width": 28.273773193359375,
+    "n": 76,
+    "unit": 14
+   },
+   {
+    "coverage": 0.8955223880597015,
+    "mean_width": 28.273773193359375,
+    "n": 67,
+    "unit": 15
+   }
+  ],
+  "rmse_eval": 10.686767244802823,
+  "rmse_val": 8.177113709341867,
+  "target_coverage": 0.9
+ },
+ "ngafid_leave_one_fold_out_dev": {
+  "aps_issue": {
+   "per_class": [
+    {
+     "class": 1,
+     "coverage": 0.8083333333333333,
+     "n": 120
+    },
+    {
+     "class": 2,
+     "coverage": 0.8260869565217391,
+     "n": 115
+    },
+    {
+     "class": 3,
+     "coverage": 0.8636363636363636,
+     "n": 88
+    },
+    {
+     "class": 4,
+     "coverage": 0.9047619047619048,
+     "n": 126
+    },
+    {
+     "class": 5,
+     "coverage": 0.8533333333333334,
+     "n": 75
+    },
+    {
+     "class": 6,
+     "coverage": 0.7419354838709677,
+     "n": 62
+    },
+    {
+     "class": 7,
+     "coverage": 0.8275862068965517,
+     "n": 116
+    },
+    {
+     "class": 8,
+     "coverage": 0.8548387096774194,
+     "n": 62
+    },
+    {
+     "class": 9,
+     "coverage": 0.8133333333333334,
+     "n": 75
+    },
+    {
+     "class": 10,
+     "coverage": 0.9358669833729216,
+     "n": 1684
+    },
+    {
+     "class": 11,
+     "coverage": 0.8726415094339622,
+     "n": 212
+    },
+    {
+     "class": 12,
+     "coverage": 0.8852459016393442,
+     "n": 61
+    },
+    {
+     "class": 13,
+     "coverage": 0.8548387096774194,
+     "n": 62
+    },
+    {
+     "class": 14,
+     "coverage": 0.9242053789731052,
+     "n": 818
+    },
+    {
+     "class": 15,
+     "coverage": 0.8607594936708861,
+     "n": 237
+    },
+    {
+     "class": 16,
+     "coverage": 0.8826530612244898,
+     "n": 196
+    },
+    {
+     "class": 17,
+     "coverage": 0.8181818181818182,
+     "n": 44
+    },
+    {
+     "class": 18,
+     "coverage": 0.8402366863905325,
+     "n": 169
+    },
+    {
+     "class": 19,
+     "coverage": 0.8407643312101911,
+     "n": 157
+    }
+   ],
+   "per_fold": [
+    {
+     "coverage": 0.8361921097770154,
+     "empty_rate": 0.0008576329331046312,
+     "fold": 0,
+     "mean_size": 7.201543739279589,
+     "n": 1166,
+     "qhat": 0.9881383446181812,
+     "single_rate": 0.10463121783876501
+    },
+    {
+     "coverage": 0.929902395740905,
+     "empty_rate": 0.0,
+     "fold": 1,
+     "mean_size": 10.266193433895298,
+     "n": 1127,
+     "qhat": 0.9927232847494872,
+     "single_rate": 0.0354924578527063
+    },
+    {
+     "coverage": 0.8486782133090246,
+     "empty_rate": 0.0027347310847766638,
+     "fold": 2,
+     "mean_size": 6.918869644484959,
+     "n": 1097,
+     "qhat": 0.9887406783047069,
+     "single_rate": 0.1577028258887876
+    },
+    {
+     "coverage": 0.9724517906336089,
+     "empty_rate": 0.0,
+     "fold": 3,
+     "mean_size": 12.29384756657484,
+     "n": 1089,
+     "qhat": 0.9946128385955548,
+     "single_rate": 0.011019283746556474
+    }
+   ],
+   "pooled": {
+    "coverage": 0.8959589194016522,
+    "empty_rate": 0.0008930564858227283,
+    "mean_size": 9.141549453002902,
+    "n": 4479,
+    "single_rate": 0.07747265014512168
+   }
+  },
+  "lac_binary": {
+   "per_fold": [
+    {
+     "both_rate": 0.3058103975535168,
+     "coverage": 0.8636959370904325,
+     "empty_rate": 0.0,
+     "fold": 0,
+     "mean_size": 1.305810397553517,
+     "n": 2289,
+     "qhat": 0.8448861539363861,
+     "single_rate": 0.6941896024464832
+    },
+    {
+     "both_rate": 0.41721275666229796,
+     "coverage": 0.9252948885976409,
+     "empty_rate": 0.0,
+     "fold": 1,
+     "mean_size": 1.4172127566622978,
+     "n": 2289,
+     "qhat": 0.8816268518567085,
+     "single_rate": 0.582787243337702
+    },
+    {
+     "both_rate": 0.20576671035386632,
+     "coverage": 0.8479685452162516,
+     "empty_rate": 0.0,
+     "fold": 2,
+     "mean_size": 1.2057667103538663,
+     "n": 2289,
+     "qhat": 0.8358862400054932,
+     "single_rate": 0.7942332896461337
+    },
+    {
+     "both_rate": 0.5587592835299258,
+     "coverage": 0.9602446483180428,
+     "empty_rate": 0.0,
+     "fold": 3,
+     "mean_size": 1.5587592835299258,
+     "n": 2289,
+     "qhat": 0.9012076258659363,
+     "single_rate": 0.4412407164700743
+    }
+   ],
+   "pooled": {
+    "both_rate": 0.3718872870249017,
+    "coverage": 0.8993010048055919,
+    "empty_rate": 0.0,
+    "mean_size": 1.3718872870249017,
+    "n": 9156,
+    "single_rate": 0.6281127129750983
+   }
+  }
+ },
+ "reading": "RECORD values, not gates. NGAFID coverage on HOLDOUT is measured in P11.1. The OOF scores come from models whose best epoch was chosen on the same VAL part (P3 caveat), so they are slightly optimistic.",
+ "records": [
+  "R9.1"
+ ],
+ "schema": "p9_conformal/1",
+ "tasks": [
+  "P9.7",
+  "P9.8"
+ ],
+ "u_seed": 0
+}
