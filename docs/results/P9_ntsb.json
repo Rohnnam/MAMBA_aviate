@@ -1,0 +1,404 @@
+{
+  "schema": "p9_ntsb/1",
+  "task": "P9.6, R9.2",
+  "ok": true,
+  "label": "NTSB precedent is context for the flag, not evidence for it (CONTEXT 10.3). A count says how many Cessna 172 events involve the same NTSB system node.",
+  "database": {
+    "file": "avall.zip",
+    "bytes": 97140358,
+    "sha256": "c1a447835b41104737f8c3fcf6b2bbaa4b6a00f506fe7668b528d3b3a2f78bbc",
+    "zip_member": "avall.mdb",
+    "zip_member_date": "2026-11-01",
+    "zip_member_date_time": [
+      2026,
+      11,
+      1,
+      6,
+      49,
+      52
+    ],
+    "downloaded": "2026-11-20",
+    "page_date": null,
+    "note": "database_date = the date of the .mdb inside the zip (zip_member_date); page_date is only what the user typed",
+    "event_years_in_file": [
+      2008,
+      2026
+    ]
+  },
+  "rule": {
+    "id": "cessna172_fixed_gear_family/1",
+    "text": "DEC-71 (a): the fixed-gear 172 family, Cessna, Cessna Aircraft and Textron Aviation makes",
+    "model_pattern": "(?:C|CE)?F?172(?:SP|[A-Z])?",
+    "model_normalisation": "upper case, the word CESSNA, spaces and hyphens taken out",
+    "make_rule": "make or model contains CESSNA, or the make starts with TEXTRON AVIATION",
+    "n_aircraft_records": 2123,
+    "n_events": 2110,
+    "event_years": [
+      2008,
+      2026
+    ]
+  },
+  "classes": [
+    {
+      "target_class": 1,
+      "class": "baffle tie/tie rod loose or damage",
+      "ntsb_codes": [
+        "F:01.05.71.12"
+      ],
+      "n_events": 1
+    },
+    {
+      "target_class": 2,
+      "class": "cylinder compression issue",
+      "ntsb_codes": [
+        "F:01.05.85.30"
+      ],
+      "n_events": 35
+    },
+    {
+      "target_class": 3,
+      "class": "cylinder crack/fail/need part repair",
+      "ntsb_codes": [
+        "F:01.05.85.30"
+      ],
+      "n_events": 35
+    },
+    {
+      "target_class": 4,
+      "class": "engine failure/fire/time out",
+      "ntsb_codes": [
+        "F:01.05.85",
+        "O:340"
+      ],
+      "n_events": 93
+    },
+    {
+      "target_class": 5,
+      "class": "engine idle/rpm issue",
+      "ntsb_codes": [
+        "F:01.05.73"
+      ],
+      "n_events": 21
+    },
+    {
+      "target_class": 6,
+      "class": "engine need repair/reinstall/clean",
+      "ntsb_codes": [
+        "F:01.05.85"
+      ],
+      "n_events": 75
+    },
+    {
+      "target_class": 7,
+      "class": "engine run rough",
+      "ntsb_codes": [
+        "F:01.05.74"
+      ],
+      "n_events": 6
+    },
+    {
+      "target_class": 8,
+      "class": "engine seal/tube/bolt loose or damage",
+      "ntsb_codes": [
+        "F:01.05.85"
+      ],
+      "n_events": 75
+    },
+    {
+      "target_class": 9,
+      "class": "engine/propeller overspeed or damage",
+      "ntsb_codes": [
+        "F:01.04.61"
+      ],
+      "n_events": 4
+    },
+    {
+      "target_class": 10,
+      "class": "intake gasket leak/damage",
+      "ntsb_codes": [
+        "F:01.05.71.60"
+      ],
+      "n_events": 3
+    },
+    {
+      "target_class": 11,
+      "class": "intake tube/bolt/seal/boot loose or damage",
+      "ntsb_codes": [
+        "F:01.05.71.60"
+      ],
+      "n_events": 3
+    },
+    {
+      "target_class": 12,
+      "class": "oil cooler need maintenance",
+      "ntsb_codes": [
+        "F:01.05.79.21"
+      ],
+      "n_events": 1
+    },
+    {
+      "target_class": 13,
+      "class": "pilot/in-flight noticed issue",
+      "ntsb_codes": [],
+      "n_events": 0
+    },
+    {
+      "target_class": 14,
+      "class": "rocker cover leak/loose/damage",
+      "ntsb_codes": [],
+      "n_events": 0
+    },
+    {
+      "target_class": 15,
+      "class": "baffle crack/damage/loose/miss",
+      "ntsb_codes": [
+        "F:01.05.71.12"
+      ],
+      "n_events": 1
+    },
+    {
+      "target_class": 16,
+      "class": "baffle plug need repair/replace",
+      "ntsb_codes": [
+        "F:01.05.71.12"
+      ],
+      "n_events": 1
+    },
+    {
+      "target_class": 17,
+      "class": "baffle rivet loose/miss/damage",
+      "ntsb_codes": [
+        "F:01.05.71.12"
+      ],
+      "n_events": 1
+    },
+    {
+      "target_class": 18,
+      "class": "baffle screw miss/loose",
+      "ntsb_codes": [
+        "F:01.05.71.12"
+      ],
+      "n_events": 1
+    },
+    {
+      "target_class": 19,
+      "class": "baffle seal loose/damage",
+      "ntsb_codes": [
+        "F:01.05.71.12"
+      ],
+      "n_events": 1
+    }
+  ],
+  "sensitivity_to_the_rule": {
+    "primary": {
+      "text": "DEC-71 (a): the fixed-gear 172 family, Cessna, Cessna Aircraft and Textron Aviation makes",
+      "n_aircraft_records": 2123,
+      "n_events": 2110,
+      "events_per_class": [
+        1,
+        35,
+        35,
+        93,
+        21,
+        75,
+        6,
+        75,
+        4,
+        3,
+        3,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "without_textron": {
+      "text": "primary, but not the Textron Aviation makes",
+      "n_aircraft_records": 2100,
+      "n_events": 2087,
+      "events_per_class": [
+        1,
+        34,
+        34,
+        92,
+        21,
+        74,
+        6,
+        74,
+        4,
+        3,
+        3,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "plus_reims": {
+      "text": "primary and the REIMS-make F172 and F172N models (Reims-built; the make text does not say Cessna)",
+      "n_aircraft_records": 2128,
+      "n_events": 2115,
+      "events_per_class": [
+        1,
+        35,
+        35,
+        93,
+        21,
+        75,
+        6,
+        75,
+        4,
+        3,
+        3,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "plus_172RG": {
+      "text": "primary and the retractable-gear 172RG",
+      "n_aircraft_records": 2179,
+      "n_events": 2165,
+      "events_per_class": [
+        1,
+        36,
+        36,
+        97,
+        21,
+        78,
+        6,
+        78,
+        4,
+        3,
+        3,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "all_named_172": {
+      "text": "every model named 172: primary and 172RG, 172XP, R172, R172K, FR172, P172D",
+      "n_aircraft_records": 2238,
+      "n_events": 2223,
+      "events_per_class": [
+        1,
+        39,
+        39,
+        108,
+        21,
+        88,
+        6,
+        88,
+        4,
+        3,
+        3,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "first_guess": {
+      "text": "the exploration rule: make contains CESSNA and the model contains 172",
+      "n_aircraft_records": 2212,
+      "n_events": 2197,
+      "events_per_class": [
+        1,
+        38,
+        38,
+        107,
+        21,
+        87,
+        6,
+        87,
+        4,
+        3,
+        3,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "unmapped_power_plant_and_propeller_nodes": {
+    "what": "finding rows under 01.04 (propeller) and 01.05 (power plant) that no class code covers, grouped by the first 4 parts of the code",
+    "nodes": {
+      "01.05.71.00": {
+        "n_aircraft_records": 9,
+        "example_text": "Aircraft-Aircraft power plant-Power plant-(general)-Failure - C"
+      },
+      "01.05.76.03": {
+        "n_aircraft_records": 8,
+        "example_text": "Aircraft-Aircraft power plant-Engine controls-Power lever-Inoperative - C"
+      },
+      "01.05.76.02": {
+        "n_aircraft_records": 6,
+        "example_text": "Aircraft-Aircraft power plant-Engine controls-Mixture control-Incorrect use/operation - C"
+      },
+      "01.05.00.00": {
+        "n_aircraft_records": 5,
+        "example_text": "Aircraft-Aircraft power plant-(general)-(general)-Not specified"
+      },
+      "01.05.76.00": {
+        "n_aircraft_records": 3,
+        "example_text": "Aircraft-Aircraft power plant-Engine controls-(general)-Failure - C"
+      },
+      "01.05.79.32": {
+        "n_aircraft_records": 2,
+        "example_text": "Aircraft-Aircraft power plant-Eng oil sys (airframe furnish)-Quantity-Damaged/degraded"
+      },
+      "01.05.75.10": {
+        "n_aircraft_records": 1,
+        "example_text": "Aircraft-Aircraft power plant-Engine bleed air system-Engine anti-icing system-Not used/operated"
+      },
+      "01.05.78.00": {
+        "n_aircraft_records": 1,
+        "example_text": "Aircraft-Aircraft power plant-Engine exhaust-(general)-Fatigue/wear/corrosion"
+      },
+      "01.05.79.00": {
+        "n_aircraft_records": 1,
+        "example_text": "Aircraft-Aircraft power plant-Eng oil sys (airframe furnish)-(general)-Failure - C"
+      },
+      "01.05.79.20": {
+        "n_aircraft_records": 1,
+        "example_text": "Aircraft-Aircraft power plant-Eng oil sys (airframe furnish)-Eng oil dist (airframe furn)-Not specified"
+      },
+      "01.05.80.00": {
+        "n_aircraft_records": 1,
+        "example_text": "Aircraft-Aircraft power plant-Engine starting-(general)-Damaged/degraded"
+      }
+    }
+  },
+  "occurrence_codes_not_6_digits": 0,
+  "codes_differ_from_dec71": [],
+  "counts_file": "grounding/ntsb_counts.json",
+  "counts_file_sha256": "a1194daa91b495275315e247f1120e477a22857fc09ac371aeb4b028e8e55d7c",
+  "reading": "A count is the number of distinct events of the selected aircraft records that have a finding or occurrence matching a code of the class. It says how many events involve the same NTSB system node, not how often that part issue happened. Classes with the same codes have the same count. A class without codes has the count 0. The codes were fixed in DEC-71 before any count (R8)."
+}
