@@ -14,7 +14,7 @@ Time box (days): 8    Days used: 0
 | P10.6 | DONE | P10.C | WebSocket: one row per message (array or object); a score every WS_SCORE_INTERVAL_S rows; end_of_flight makes the FlightReport; a cut stream keeps a checkpoint, no resume (DEC-77 (e)). |
 | P10.7 | DONE | P10.C | Maintenance endpoint: stores the event and clears live_state in one transaction; 409 while a stream of that aircraft is active (DEC-77 (k)). |
 | P10.8 | DONE | P10.B | grounding/report.py: FlightReport (pydantic) with all fields of CONTEXT 11.4 and a fixed-template summary; the status is computed with Table P8-A (DEC-76). G10.1 is run on the reports of the service (P10C, P10E). |
-| P10.9 | TODO | | serve/dashboard.py (Streamlit) with the pages of CONTEXT 11.5. |
+| P10.9 | DONE | P10.D | serve/dashboard.py (Streamlit; pages Fleet, Aircraft, Audit) and serve/dashdata.py (its data layer), DEC-78. Run: FLEETSTATE_API=http://127.0.0.1:8000 streamlit run serve/dashboard.py |
 | P10.10 | TODO | | docker/Dockerfile.gpu, docker/Dockerfile.cpu, docker/compose.yaml (services api, dashboard). |
 | P10.11 | TODO | | scripts/e2e.py: start compose, upload 3 DEV flights, stream 1 DEV flight, check all reports. |
 
