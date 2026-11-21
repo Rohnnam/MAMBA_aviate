@@ -6,7 +6,7 @@ Time box (days): 8    Days used: 0
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
-| P10.1 | IN_PROGRESS | P10.A | Train the final F* and A0 on all DEV groups, seed 0 only (2 runs; AMD-3, DEC-74). Statistics from ngafid_alldev.json. Code installed (P10.A); the two runs are not done yet. |
+| P10.1 | DONE | P10.A, P10.A2 | Final F* and A0 on all DEV, seed 0 only (2 runs; AMD-3, DEC-74), 22 epochs each, no validation set. F* 0.89 GPU h (sha256 66d583e7745cb016), A0 0.60 GPU h (sha256 2ac930398aa9dda1). Weights in weights/, manifest weights/MANIFEST.json (DEC-75). |
 | P10.2 | DONE | P10.A | Epoch count 22 = median 21.5 of the best epochs [22, 21, 28, 18] of the four F* DEV-fold runs (seed 0), rounded half up (docs/results/P10_epochs.json, DEC-74). No early stop. |
 | P10.3 | TODO | | serve/state_store.py (SQLite): tables aircraft, flights, live_state, embeddings, maintenance. |
 | P10.4 | TODO | | serve/api.py (FastAPI) with the endpoints of CONTEXT 11.3. |

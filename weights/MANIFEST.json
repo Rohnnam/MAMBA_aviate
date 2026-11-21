@@ -1,0 +1,56 @@
+{
+ "schema": "p10_weights_manifest/1",
+ "decision": "DEC-74 (i), DEC-75",
+ "seed": 0,
+ "epochs": 22,
+ "epochs_file": "docs/results/P10_epochs.json",
+ "epochs_file_sha256": "07163f07f7ddaeb9bff34b20199d12fb221dcca673c4030e5ce88b5f6eaf3950",
+ "stats_file": "data/stats/ngafid_alldev.json",
+ "stats_sha256": "6989375817b5ed7e53d9c590c8b00bf167b1bbe72e32144e507fe6297a9e61ae",
+ "n_flights": 9156,
+ "validation": "No validation set (DEC-74 (d)): there is no metric of these models. The HOLDOUT is sealed until P11.1.",
+ "models": {
+  "Fstar": {
+   "run_id": "P10_Fstar_alldev_s0",
+   "file": "weights/fstar_alldev_s0.pt",
+   "sha256": "66d583e7745cb016fb420412bf3ca59f1e3e3b1becb1f9ad870224bfc2fcbeef",
+   "bytes": 858265,
+   "model": "A1x_d64_m1",
+   "n_params": 208980,
+   "lr": 0.001,
+   "batch_size": 16,
+   "steps": 12606,
+   "train_loss_first_epoch": 3.0198313942338366,
+   "train_loss_last_epoch": 0.5885190667932362,
+   "train_gpu_hours": 0.8944790593120787,
+   "peak_gpu_mb": 4039.06298828125,
+   "reload_check_rel_err": 0.0,
+   "state_tensors": 72,
+   "state_values": 208980,
+   "state_dtypes": [
+    "torch.float32"
+   ]
+  },
+  "A0": {
+   "run_id": "P10_A0_alldev_s0",
+   "file": "weights/a0_alldev_s0.pt",
+   "sha256": "2ac930398aa9dda1888e3f8b61203348517e1e827c8fbbc49e1b667a3f74f32b",
+   "bytes": 555339,
+   "model": "A0",
+   "n_params": 135188,
+   "lr": 0.001,
+   "batch_size": 16,
+   "steps": 12606,
+   "train_loss_first_epoch": 3.065156357450635,
+   "train_loss_last_epoch": 0.1732724346610576,
+   "train_gpu_hours": 0.6035507063733206,
+   "peak_gpu_mb": 2807.9482421875,
+   "reload_check_rel_err": 0.0,
+   "state_tensors": 47,
+   "state_values": 135188,
+   "state_dtypes": [
+    "torch.float32"
+   ]
+  }
+ }
+}
