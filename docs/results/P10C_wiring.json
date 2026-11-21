@@ -1,0 +1,59 @@
+{
+ "backend": "fused",
+ "cuda": "12.8",
+ "device": "cuda",
+ "flight": {
+  "id": "wiring-2872",
+  "rows": 1477,
+  "rule": "the DEV flight with the smallest master index that has 600 to 2000 rows"
+ },
+ "g10_3": {
+  "definition": "max over {engine stream vs engine upload, WebSocket stream vs CSV upload} of max|a-b| / (max|b| + 1e-8), a = stream, b = upload",
+  "engine_stream_vs_upload": 0.0,
+  "limit": 0.001,
+  "pass": true,
+  "value": 0.0,
+  "ws_stream_vs_csv_upload": 0.0
+ },
+ "information": {
+  "categorical_fields_equal_in_all_four_reports": true,
+  "csv_upload_vs_array_upload_R": 0.0,
+  "four_reports_identical_but_aircraft_id": false,
+  "ig_rel_error": {
+   "engine_stream": 0.00011202315034848882,
+   "engine_upload": 0.00011200758840865313
+  },
+  "max_score_difference": 0.0,
+  "step_path_vs_parallel_path_R": 1.414840060840455e-06
+ },
+ "model_version": "66d583e7745cb016fb420412bf3ca59f1e3e3b1becb1f9ad870224bfc2fcbeef",
+ "schema": "p10c_wiring/1",
+ "seconds": {
+  "engine_stream": {
+   "ig_rel_error": 0.00011202315034848882,
+   "ig_seconds": 0.17192682399999626,
+   "seconds": 2.6366233980000118
+  },
+  "engine_upload": {
+   "ig_rel_error": 0.00011200758840865313,
+   "ig_seconds": 0.4395378609999909,
+   "seconds": 3.055493738999985
+  },
+  "http_upload": {
+   "seconds": 2.6491187530000104,
+   "status": 200,
+   "x_processing_seconds": "2.588"
+  },
+  "ws_stream": {
+   "n_scores": 147,
+   "seconds": 3.4342288180000082
+  }
+ },
+ "streaming_model_hash": "005a60dd0204978d4c73c6ba55a959fbb36c2e3784731cedefdcb272e5ae18c1",
+ "tol_rel_equiv": 0.001,
+ "torch": "2.10.0+cu128",
+ "total_seconds": 17.675653369000017,
+ "toy_model": false,
+ "what": "A check of wiring (DEC-77 (o)), not a result about the model. One DEV flight, the real F* and the real files (or the toy of the rehearsal).",
+ "written_at": "2026-11-21T08:31:47+00:00"
+}
