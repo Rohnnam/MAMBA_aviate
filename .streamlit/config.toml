@@ -1,0 +1,33 @@
+# FleetState dashboard: the look (P10.G, DEC-81). Streamlit reads this file from the folder it is started in, so start the dashboard from the repository root
+# (the container does: its WORKDIR is /app and the image copies this folder). Without the file the dashboard works and looks like stock Streamlit.
+# Colour is kept for data: the interface itself is ink and grey. The status colours of the charts (serve/dashdata.py) are blue, orange and green, each with a shape.
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#22324a"
+backgroundColor = "#f4f6f9"
+secondaryBackgroundColor = "#e8edf3"
+textColor = "#1c2633"
+linkColor = "#1f5fae"
+borderColor = "#d5dbe4"
+baseRadius = "0.5rem"
+font = "sans-serif"
+headingFontSizes = ["2.1rem", "1.45rem", "1.15rem"]
+headingFontWeights = [700, 650, 600]
+metricValueFontSize = "1.7rem"
+dataframeBorderColor = "#d5dbe4"
+dataframeHeaderBackgroundColor = "#e8edf3"
+# An info box (the text of a report, the empty-state messages) is a neutral panel; blue is a status colour here.
+blueBackgroundColor = "#e8edf3"
+blueTextColor = "#1c2633"
+
+[theme.sidebar]
+backgroundColor = "#1c2633"
+secondaryBackgroundColor = "#2a3748"
+textColor = "#e6ebf2"
+primaryColor = "#e6ebf2"
+linkColor = "#9ec1ff"
+borderColor = "#34445a"

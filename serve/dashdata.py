@@ -36,6 +36,11 @@ BAR_COLOR = "#2a78d6"
 MAX_PLOT_CHANNELS = 6
 PLOT_BUCKETS = 1200  # per channel: the minimum and the maximum of each bucket are kept, so a spike is never averaged away
 VEGA = "https://vega.github.io/schema/vega-lite/v5.json"
+# The look of every chart (P10.G, DEC-81): light grid, ink text, no frame, legends above the plot (so every plot is as wide as the others).
+VEGA_CONFIG = {"view": {"stroke": None},
+               "axis": {"labelColor": INK, "titleColor": INK, "gridColor": "#e3e7ee", "domainColor": "#b8c0cc", "tickColor": "#b8c0cc", "labelFontSize": 11, "titleFontSize": 11,
+                        "titleFontWeight": "normal", "titlePadding": 8},
+               "legend": {"labelColor": INK, "titleColor": INK, "labelFontSize": 11, "titleFontSize": 11, "titleFontWeight": "normal", "orient": "top", "direction": "horizontal"}}
 
 TEXT = {
     "api_down": "The API at {url} cannot be reached ({why}). The dashboard shows nothing until it answers.",
@@ -217,7 +222,7 @@ def _scale(domain, rng):
 def timeline_spec(rows):
     """Score against report number; colour and shape by status (so a status is never told by colour alone)."""
     return {
-        "$schema": VEGA, "width": "container", "height": 260, "data": {"values": rows},
+        "$schema": VEGA, "config": VEGA_CONFIG, "width": "container", "height": 260, "data": {"values": rows},
         "encoding": {"x": {"field": "n", "type": "quantitative", "title": "Report number", "axis": {"tickMinStep": 1, "format": "d", "grid": False}},
                      "y": {"field": "score", "type": "quantitative", "title": "Maintenance score", "scale": {"domain": [0, 1]}}},
         "layer": [
@@ -248,8 +253,8 @@ def attribution_rows(report):
 
 def attribution_spec(rows):
     return {
-        "$schema": VEGA, "width": "container", "height": 120, "data": {"values": rows},
-        "encoding": {"y": {"field": "group", "type": "nominal", "sort": list(GROUPS), "title": "Channel group"},
+        "$schema": VEGA, "config": VEGA_CONFIG, "width": "container", "height": 170, "data": {"values": rows},
+        "encoding": {"y": {"field": "group", "type": "nominal", "sort": list(GROUPS), "title": None, "axis": {"labelLimit": 120}},
                      "x": {"field": "share", "type": "quantitative", "title": "Share of the attribution", "scale": {"domain": [0, 1]}, "axis": {"tickCount": 5, "format": ".1f"}}},
         "layer": [
             {"mark": {"type": "bar", "color": BAR_COLOR, "cornerRadiusEnd": 4, "height": {"band": 0.6}}, "encoding": {"tooltip": [{"field": "group"}, {"field": "share"}]}},
@@ -366,7 +371,7 @@ def sensor_spec(channel, points, bands, t_max, show_legend):
     xs = {"field": "t", "type": "quantitative", "title": "Time since the start of the flight (s)", "scale": {"domain": [0, t_max], "nice": False}}
     band_x = {"field": "start_s", "type": "quantitative", "scale": {"domain": [0, t_max], "nice": False}}
     return {
-        "$schema": VEGA, "width": "container", "height": 150, "datasets": {"bands": bands, "series": points},
+        "$schema": VEGA, "config": VEGA_CONFIG, "width": "container", "height": 170, "datasets": {"bands": bands, "series": points},
         "layer": [
             {"data": {"name": "bands"}, "mark": {"type": "rect", "opacity": 0.18},
              "encoding": {"x": band_x, "x2": {"field": "end_s"},

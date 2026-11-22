@@ -5,11 +5,15 @@ Run (from the repository root; the API must be running):
 Settings from the environment: FLEETSTATE_API (the service, default http://127.0.0.1:8000), FLEETSTATE_LOGS (the flight-log folder of the service, read only),
 FLEETSTATE_ROOT (the repository, for docs/results and grounding/issue_map.yaml).
 This file only draws. What is drawn is made in serve/dashdata.py. It writes nothing, calls no model and sends only GET requests (DEC-78).
+The look (P10.G, DEC-81): the theme is in .streamlit/config.toml (read from the folder the dashboard is started in); the few rules that a theme cannot say are CSS below.
+What is drawn did not change: the same pages, tables, charts and texts, in the same order.
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:  # `streamlit run serve/dashboard.py` puts serve/ on the path, not the repository root
@@ -21,6 +25,23 @@ from serve import dashdata as dd  # noqa: E402
 
 PAGES = ("Fleet", "Aircraft", "Audit")
 T = dd.TEXT
+MISSING = "\u2014"  # shown for a value that the service did not give
+GLYPH = {"circle": "\u25cf", "square": "\u25a0", "diamond": "\u25c6"}
+MARK = {s: GLYPH[shape] for s, shape in zip(dd.STATUSES, dd.STATUS_SHAPES)}  # the shape of a status in the charts, written in front of it in a table
+TINT = dict(zip(dd.STATUSES, ("#dfeaf9", "#fce9e1", "#dbf3ea")))  # a pale tint of the chart colour of the status; the text stays ink, so it stays readable
+
+CSS = """
+.block-container {padding-top: 2.6rem; max-width: 1500px;}
+[data-testid="stMetric"] {min-height: 5.6rem;}
+[data-testid="stMetricLabel"] p {font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: #5b6675; white-space: normal; line-height: 1.25;}
+[data-testid="stMetricValue"] [data-testid="stMarkdownContainer"] {overflow: visible; text-overflow: clip;}
+[data-testid="stMetricValue"] p {white-space: normal; overflow-wrap: break-word; line-height: 1.15;}
+"""
+
+
+def md_text(s):
+    """Text that is shown as it is: every character that Markdown reads as a mark is escaped."""
+    return "".join("\\" + ch if ch in "\\`*_{}[]()#+-.!|<>~$&" else ch for ch in str(s))
 
 
 def kv(pairs):
@@ -34,8 +55,61 @@ def kv(pairs):
     return [{"Field": k, "Value": s(v)} for k, v in pairs]
 
 
+def _missing(v):
+    return v is None or (isinstance(v, (float, np.floating)) and v != v)
+
+
+def _text(v):
+    """A value as text, for a column that has a missing value or a bool. (Streamlit draws a null as the word None and a bool as a checkbox whatever the styling says, so
+    these columns are made of text before they are drawn.)"""
+    if _missing(v):
+        return MISSING
+    if isinstance(v, (bool, np.bool_)):
+        return "yes" if v else "no"
+    if isinstance(v, (float, np.floating)):
+        return f"{float(v):.10g}"
+    return v if isinstance(v, str) else str(v)
+
+
+def _cell(v):
+    """How one value is written in the browser: a status with its shape, a float as it was rounded by serve/dashdata.py (no padding zeros)."""
+    if isinstance(v, (float, np.floating)) and v == v:
+        return f"{float(v):.10g}"
+    if isinstance(v, str) and v in MARK:
+        return f"{MARK[v]} {v}"
+    return str(v)
+
+
+def _tint(v):
+    return f"background-color: {TINT[v]}; font-weight: 600" if isinstance(v, str) and v in TINT else ""
+
+
+def shown(rows):
+    """The rows as the page draws them. A column with a missing value or a bool is made of text (`_text`); the other columns keep their data (a test reads them). A status
+    cell gets its shape in front and a tint. Without jinja2 (pandas needs it for a styled table) the plain frame is drawn."""
+    if not rows:
+        return rows
+    import pandas as pd
+
+    rows = [dict(r) for r in rows]
+    for col in rows[0]:
+        if any(_missing(r.get(col)) or isinstance(r.get(col), (bool, np.bool_)) for r in rows):
+            for r in rows:
+                r[col] = _text(r.get(col))
+    df = pd.DataFrame(rows)
+    try:
+        return df.style.format(_cell).map(_tint)
+    except ImportError:
+        return df
+
+
 def table(rows, **kw):
-    st.dataframe(rows, hide_index=True, width="stretch", **kw)
+    st.dataframe(shown(rows), hide_index=True, width="stretch", **kw)
+
+
+def style():
+    """The one place where HTML goes onto a page: the constant CSS above, never a field of a report (a test reads this file for that)."""
+    st.html("<style>" + CSS + "</style>")
 
 
 def page_fleet(client):
@@ -44,12 +118,13 @@ def page_fleet(client):
     if not fleet:
         st.info(T["no_aircraft"])
         return
+    st.caption("One row per aircraft: its latest report.")
     c = dd.status_counts(fleet)
     cols = st.columns(5)
-    cols[0].metric("Aircraft", len(fleet))
+    cols[0].metric("Aircraft", len(fleet), border=True)
     for col, s in zip(cols[1:4], dd.STATUSES):
-        col.metric(s, c[s], help="Number of aircraft whose latest report has this status.")
-    cols[4].metric(T["no_report_yet"], c[None])
+        col.metric(s, c[s], help="Number of aircraft whose latest report has this status.", border=True)
+    cols[4].metric(T["no_report_yet"], c[None], border=True)
     table(dd.fleet_rows(fleet))
 
 
@@ -62,80 +137,83 @@ def page_aircraft(client, logs, root):
         return
     aid = st.selectbox("Aircraft", ids)
     state, reports = client.state(aid), client.reports(aid)
-    cols = st.columns(6)
-    for col, (label, v) in zip(cols, dd.state_rows(state)):
-        col.metric(label, T["none"] if v is None else str(v))
+    with st.container(horizontal=True, wrap=True):  # six cards in a row where there is room, three and three (or fewer) where there is not
+        for label, v in dd.state_rows(state):
+            st.metric(label, T["none"] if v is None else str(v), border=True, width="stretch")
     if not reports:
         st.info(T["no_reports"])
         return
 
     rows = dd.timeline_rows(reports)
-    st.subheader("Score across flights")
-    st.vega_lite_chart(spec=dd.timeline_spec(rows), width="stretch")
-    st.caption(T["order_note"])
-    table(dd.timeline_table(rows))
+    with st.container(border=True):
+        st.subheader("Score across flights")
+        st.vega_lite_chart(spec=dd.timeline_spec(rows), width="stretch")
+        st.caption(T["order_note"])
+        table(dd.timeline_table(rows))
 
-    st.subheader("One flight")
-    flight = st.selectbox("Flight (the newest first)", [r["flight_id"] for r in reversed(reports)], key=f"flight-{aid}")
-    rep = dd.find_report(reports, flight)
-    flag = rep["binary_flag"]
-    cols = st.columns(4)
-    cols[0].metric("Score", f"{rep['maintenance_score']:.3f}")
-    cols[1].metric("Flag raised", "yes" if flag["value"] else "no")
-    cols[2].metric("Validity status", rep["validity_status"])
-    cols[3].metric("Issue-class set", ", ".join(rep["issue_class_set"]) or T["none"])
-    st.info(rep["summary"])
+    with st.container(border=True):
+        st.subheader("One flight")
+        flight = st.selectbox("Flight (the newest first)", [r["flight_id"] for r in reversed(reports)], key=f"flight-{aid}")
+        rep = dd.find_report(reports, flight)
+        flag = rep["binary_flag"]
+        cols = st.columns(3)
+        cols[0].metric("Score", f"{rep['maintenance_score']:.3f}")
+        cols[1].metric("Flag raised", "yes" if flag["value"] else "no")
+        cols[2].metric("Validity status", rep["validity_status"])
+        st.markdown("**Issue-class set**  \n" + (md_text(", ".join(rep["issue_class_set"])) or T["none"]))  # a list of names, as text (it can be long: a card would cut it)
+        st.info(rep["summary"])
 
-    left, right = st.columns(2)
-    with left:
-        st.markdown("**Attribution by channel group**")
-        att = dd.attribution_rows(rep)
-        if att is None:
-            st.write(T["no_attribution"])
+        left, right = st.columns(2)
+        with left:
+            st.markdown("**Attribution by channel group**")
+            att = dd.attribution_rows(rep)
+            if att is None:
+                st.write(T["no_attribution"])
+            else:
+                st.vega_lite_chart(spec=dd.attribution_spec(att), width="stretch")
+                table(att)
+            st.write("Top channels: " + (", ".join(dd.top_channels(rep)) or T["none"]))
+        with right:
+            st.markdown("**Class audit behind the status**")
+            table(kv(dd.evidence_rows(rep)))
+
+        st.markdown("**Envelope violations**")
+        kind, env = dd.envelope_view(rep)
+        if kind == "off":
+            st.warning(T["env_off"])
+        elif kind == "none":
+            st.write(T["env_none"])
         else:
-            st.vega_lite_chart(spec=dd.attribution_spec(att), width="stretch")
-            table(att)
-        st.write("Top channels: " + (", ".join(dd.top_channels(rep)) or T["none"]))
-    with right:
-        st.markdown("**Class audit behind the status**")
-        st.dataframe(kv(dd.evidence_rows(rep)), hide_index=True, width="stretch")
+            table(env)
 
-    st.markdown("**Envelope violations**")
-    kind, env = dd.envelope_view(rep)
-    if kind == "off":
-        st.warning(T["env_off"])
-    elif kind == "none":
-        st.write(T["env_none"])
-    else:
-        table(env)
+        st.markdown("**Grounding**")
+        g = dd.grounding_rows(rep)
+        if g is None:
+            st.write(T["no_grounding"])
+        else:
+            table(kv(g))
+            st.caption(T["ntsb_note"])
 
-    st.markdown("**Grounding**")
-    g = dd.grounding_rows(rep)
-    if g is None:
-        st.write(T["no_grounding"])
-    else:
-        st.dataframe(kv(g), hide_index=True, width="stretch")
-        st.caption(T["ntsb_note"])
-
-    st.subheader("Sensors with the flight phases")
-    try:
-        log = dd.read_flight_log(logs, aid, flight)
-    except dd.DashError as e:
-        st.warning(str(e))
-        log = None
-    if log is None:
-        st.info(T["no_log"].format(where=logs))
-    else:
-        x, chans, meta = log
-        groups = dd.channel_groups(root)
-        pick = st.multiselect(f"Channels (up to {dd.MAX_PLOT_CHANNELS}; the top attributed channels first)", chans, default=dd.default_channels(rep, chans),
-                              max_selections=dd.MAX_PLOT_CHANNELS, key=f"channels-{aid}-{flight}", format_func=lambda c: f"{c} ({groups[c]})" if c in groups else c)
-        for c, spec, miss in dd.sensor_charts(x, chans, pick, rep["phases"], hz=float(meta.get("hz", 1))):
-            st.vega_lite_chart(spec=spec, width="stretch")
-            if miss:
-                st.caption(f"{c}: {miss} of {x.shape[0]} values are missing in the log.")
-        st.caption(T["gap_note"] + " " + T["decimated_note"])
-    table(dd.phase_rows(rep))
+    with st.container(border=True):
+        st.subheader("Sensors with the flight phases")
+        try:
+            log = dd.read_flight_log(logs, aid, flight)
+        except dd.DashError as e:
+            st.warning(str(e))
+            log = None
+        if log is None:
+            st.info(T["no_log"].format(where=logs))
+        else:
+            x, chans, meta = log
+            groups = dd.channel_groups(root)
+            pick = st.multiselect(f"Channels (up to {dd.MAX_PLOT_CHANNELS}; the top attributed channels first)", chans, default=dd.default_channels(rep, chans),
+                                  max_selections=dd.MAX_PLOT_CHANNELS, key=f"channels-{aid}-{flight}", format_func=lambda c: f"{c} ({groups[c]})" if c in groups else c)
+            for c, spec, miss in dd.sensor_charts(x, chans, pick, rep["phases"], hz=float(meta.get("hz", 1))):
+                st.vega_lite_chart(spec=spec, width="stretch")
+                if miss:
+                    st.caption(f"{c}: {miss} of {x.shape[0]} values are missing in the log.")
+            st.caption(T["gap_note"] + " " + T["decimated_note"])
+        table(dd.phase_rows(rep))
 
 
 def page_audit(root):
@@ -148,61 +226,68 @@ def page_audit(root):
     clean, r81, names = a["clean"], a["r81"], a["names"]
     st.caption("Static: read from docs/results/P8_clean.json and docs/results/R8_1.json. Nothing here is recomputed.")
 
-    st.subheader("Induced-failure suite: confusion matrix")
-    cv = dd.confusion_view(r81, "widened")
-    st.write(f"Calibration of the lock: {cv['label']}.")
-    table(cv["matrix"])
-    cols = st.columns(4)
-    cols[0].metric("Shortcut instances found", cv["recall"], help="Instances with a planted shortcut that got the verdict CONTEXT-DRIVEN.")
-    cols[1].metric("Shortcut instances left open", cv["recall_abstained"], help="Verdict INCONCLUSIVE (not a hit, not a miss).")
-    cols[2].metric("False alarms on genuine instances", cv["false_alarms"], help="Genuine instances that got the verdict CONTEXT-DRIVEN.")
-    cols[3].metric("Genuine instances left open", cv["false_alarm_abstained"], help="Verdict INCONCLUSIVE.")
-    st.caption(T["audit_in_sample"])
-    table(cv["instances"])
-    st.dataframe([{"Threshold": k, "Value": str(v)} for k, v in cv["selected"].items()], hide_index=True, width="stretch")
-    with st.expander("The same suite with the grids of the PLAN as written"):
-        w = dd.confusion_view(r81, "as_written")
-        st.write(w["label"] + ".")
-        table(w["matrix"])
-        table(w["instances"])
-    if r81.get("note"):
-        st.caption(str(r81["note"]))
+    with st.container(border=True):
+        st.subheader("Induced-failure suite: confusion matrix")
+        cv = dd.confusion_view(r81, "widened")
+        st.write(f"Calibration of the lock: {cv['label']}.")
+        table(cv["matrix"])
+        cols = st.columns(4)
+        cols[0].metric("Shortcut instances found", cv["recall"], help="Instances with a planted shortcut that got the verdict CONTEXT-DRIVEN.", border=True)
+        cols[1].metric("Shortcut instances left open", cv["recall_abstained"], help="Verdict INCONCLUSIVE (not a hit, not a miss).", border=True)
+        cols[2].metric("False alarms on genuine instances", cv["false_alarms"], help="Genuine instances that got the verdict CONTEXT-DRIVEN.", border=True)
+        cols[3].metric("Genuine instances left open", cv["false_alarm_abstained"], help="Verdict INCONCLUSIVE.", border=True)
+        st.caption(T["audit_in_sample"])
+        table(cv["instances"])
+        table([{"Threshold": k, "Value": str(v)} for k, v in cv["selected"].items()])
+        with st.expander("The same suite with the grids of the PLAN as written"):
+            w = dd.confusion_view(r81, "as_written")
+            st.write(w["label"] + ".")
+            table(w["matrix"])
+            table(w["instances"])
+        if r81.get("note"):
+            st.caption(str(r81["note"]))
 
-    st.subheader("Clean audit of the DEV folds: binary task")
-    if clean.get("ok") is not True or clean.get("problems"):
-        st.warning("The record P8_clean.json says ok = " + str(clean.get("ok")) + "; problems: " + (", ".join(map(str, clean.get("problems") or [])) or T["none"]) + ".")
-    table(dd.binary_task_rows(clean))
-    pooled = dd.pooled_row(clean)
-    if pooled:
-        st.markdown("**Pooled over the four fold models** (a summary; no rule reads it)")
-        table([pooled])
+    with st.container(border=True):
+        st.subheader("Clean audit of the DEV folds: binary task")
+        if clean.get("ok") is not True or clean.get("problems"):
+            st.warning("The record P8_clean.json says ok = " + str(clean.get("ok")) + "; problems: " + (", ".join(map(str, clean.get("problems") or [])) or T["none"]) + ".")
+        table(dd.binary_task_rows(clean))
+        pooled = dd.pooled_row(clean)
+        if pooled:
+            st.markdown("**Pooled over the four fold models** (a summary; no rule reads it)")
+            table([pooled])
 
-    st.subheader("Clean audit of the DEV folds: per issue class")
-    table(dd.class_cells(clean, names))
-    with st.expander("Numbers of the class audits that were run"):
-        table(dd.class_stat_rows(clean, names))
-    with st.expander("Class audits that were not run, and why"):
-        table(dd.not_run_rows(clean, names))
-    st.subheader("Status of the DEV flights")
-    table(dd.flight_status_rows(clean))
+    with st.container(border=True):
+        st.subheader("Clean audit of the DEV folds: per issue class")
+        table(dd.class_cells(clean, names))
+        with st.expander("Numbers of the class audits that were run"):
+            table(dd.class_stat_rows(clean, names))
+        with st.expander("Class audits that were not run, and why"):
+            table(dd.not_run_rows(clean, names))
+
+    with st.container(border=True):
+        st.subheader("Status of the DEV flights")
+        table(dd.flight_status_rows(clean))
     st.caption(T["audit_reading"] + " " + T["audit_fold_note"])
 
 
 def main():
-    st.set_page_config(page_title="FleetState", layout="wide")
+    st.set_page_config(page_title="FleetState", page_icon="\u2708\ufe0f", layout="wide")
+    style()
     client = dd.default_client()
     root = dd.env_root()
     logs = dd.env_logs(root)
     with st.sidebar:
         st.title("FleetState")
         page = st.radio("Page", PAGES, label_visibility="collapsed")
-        st.button("Refresh")
+        st.button("Refresh", width="stretch")
         try:
             h = client.health()
             st.caption(f"API: {h.get('status', '?')}; model {str(h.get('model_version', ''))[:12] or 'unknown'}; {h.get('n_aircraft', '?')} aircraft.")
         except dd.DashError as e:
             st.caption(str(e))
-        st.caption(T["api_note"].format(url=client.base_url, logs=logs, root=root))
+        with st.expander("Connection"):
+            st.caption(T["api_note"].format(url=client.base_url, logs=logs, root=root))
     try:
         if page == "Fleet":
             page_fleet(client)

@@ -115,9 +115,9 @@ def test_the_fleet_page_lists_every_aircraft_with_its_latest_report(app, world):
     assert [h.value for h in at.header] == ["Fleet"]
     f = frame(at, "Aircraft")
     assert list(f["Aircraft"]) == ["N1", "N2", "N3"]
-    assert list(f["Last flight"])[:2] == ["fl1", "fl2"] and f["Last flight"].isna().iloc[2]
+    assert list(f["Last flight"])[:2] == ["fl1", "fl2"] and f["Last flight"].iloc[2] == "\u2014"  # a column with a missing value is text; the missing value is a dash (P10G)
     assert f["Reports"].tolist() == [2, 1, 0]
-    assert abs(f["Latest score"].iloc[0] - world["reports"]["fl1"]["maintenance_score"]) < 1e-3
+    assert abs(float(f["Latest score"].iloc[0]) - world["reports"]["fl1"]["maintenance_score"]) < 1e-3
     assert f["Status"].iloc[0] == world["reports"]["fl1"]["validity_status"] and f["Status"].iloc[2] == "no report yet"
     m = {x.label: x.value for x in at.metric}
     assert m["Aircraft"] == "3" and m["no report yet"] == "1" and sum(int(m[s]) for s in dd.STATUSES) == 2
