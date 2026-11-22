@@ -63,6 +63,7 @@ TEXT = {
     "audit_in_sample": "The thresholds that give these verdicts were fitted on the 7 instances of this table (in sample).",
     "audit_reading": "A VALIDATED verdict means that no large shortcut is visible; it is not a proof that there is none.",
     "audit_fold_note": "The four folds are four models with different representation spaces; the counts are counts of folds, not replications.",
+    "audit_class_note": "Each cell is the verdict of the class audit of that class in that fold. The step of Table P8-A and the numbers of each audit that was run are in the first two tables below; the reason for each audit that was not run is in the third.",
     "results_missing": "A results file is not available ({why}). The audit page needs the files of docs/results in the repository.",
     "api_note": "Data: the API at {url}. Flight logs: {logs}. Results files: {root}.",
 }
@@ -299,6 +300,15 @@ def grounding_rows(report):
     return rows
 
 
+LONG_GROUNDING = ("Expected channels",)  # a list of channel names is longer than a table cell: the page writes it as a line under the table (P10.H, DEC-82)
+
+
+def split_long(pairs, long=LONG_GROUNDING):
+    """(short, long): the (label, value) pairs that fit a table cell, and the ones (named in `long`) that the page writes as text lines under the table. Order kept."""
+    pairs = list(pairs)
+    return [p for p in pairs if p[0] not in long], [p for p in pairs if p[0] in long]
+
+
 def phase_rows(report):
     return [{"Phase": p.get("phase"), "Start (s)": _r(p.get("start_s"), 1), "End (s)": _r(p.get("end_s"), 1)} for p in report.get("phases") or []]
 
@@ -445,8 +455,9 @@ def binary_task_rows(clean):
     return rows
 
 
-def class_cells(clean, names):
-    """One row per issue class: its name, in how many folds it was audited, and its verdict in each fold ('not audited' where the audit was not run)."""
+def class_cells(clean, names, short=False):
+    """One row per issue class: its name, in how many folds it was audited, and its verdict in each fold ('not audited' where the audit was not run).
+    `short`: the cell holds the verdict only (a fold column is then narrow enough for a table at 1440 px); the step and the class audit are in class_stat_rows, the reason in not_run_rows."""
     folds = clean["folds"]
     ks = sorted({c["class"] for f in folds for c in f["classes"]})
     rows = []
@@ -457,10 +468,10 @@ def class_cells(clean, names):
             if c is None:
                 cell = "absent"
             elif not c.get("audited"):
-                cell = f"not audited (step {c.get('step')})"
+                cell = "not audited" if short else f"not audited (step {c.get('step')})"
             else:
                 row["Folds audited"] += 1
-                cell = f"{c.get('status')} (step {c.get('step')}, class audit {c.get('class_audit')})"
+                cell = str(c.get("status")) if short else f"{c.get('status')} (step {c.get('step')}, class audit {c.get('class_audit')})"
             row[f"Fold {f['fold']}"] = cell
         rows.append(row)
     return rows

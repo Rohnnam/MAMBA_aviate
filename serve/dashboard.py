@@ -107,6 +107,19 @@ def table(rows, **kw):
     st.dataframe(shown(rows), hide_index=True, width="stretch", **kw)
 
 
+def wrapped_table(rows):
+    """A table whose cells wrap, for a column of long text: a cell of st.dataframe is cut at the edge of its column, a cell of st.table is not (P10.H, DEC-82).
+    It does not scroll or sort; use it only where the text is the point."""
+    if rows:
+        st.table(shown(rows), hide_index=True)
+
+
+def note_lines(pairs):
+    """Text lines under a table, for values that are too long for a cell: '**label**' and the value as text (missing = 'not computed')."""
+    for label, v in pairs:
+        st.markdown(f"**{label}**  \n" + (T["not_computed"] if v is None else md_text(v)))
+
+
 def style():
     """The one place where HTML goes onto a page: the constant CSS above, never a field of a report (a test reads this file for that)."""
     st.html("<style>" + CSS + "</style>")
@@ -191,7 +204,9 @@ def page_aircraft(client, logs, root):
         if g is None:
             st.write(T["no_grounding"])
         else:
-            table(kv(g))
+            short, long = dd.split_long(g)
+            table(kv(short))
+            note_lines(long)  # the expected channels: a list that a table cell would cut (P10.H)
             st.caption(T["ntsb_note"])
 
     with st.container(border=True):
@@ -255,15 +270,21 @@ def page_audit(root):
         pooled = dd.pooled_row(clean)
         if pooled:
             st.markdown("**Pooled over the four fold models** (a summary; no rule reads it)")
+            note = pooled.pop("Note", None)  # a sentence: it goes under the table, a cell would cut it (P10.H)
             table([pooled])
+            if note:
+                st.caption(md_text(note))
 
     with st.container(border=True):
         st.subheader("Clean audit of the DEV folds: per issue class")
-        table(dd.class_cells(clean, names))
+        wrapped_table(dd.class_cells(clean, names, short=True))  # all classes, the verdict only; a cell wraps, so a narrow fold column cuts nothing (P10.H)
+        st.caption(T["audit_class_note"])
         with st.expander("Numbers of the class audits that were run"):
-            table(dd.class_stat_rows(clean, names))
+            runs = dd.class_stat_rows(clean, names)  # two tables of seven columns each: one of twelve is wider than the page
+            table([{k: r[k] for k in ("Fold", "Class", "Name", "Validity status", "Step", "Class audit", "Before flights")} for r in runs], height="content")
+            table([{k: r[k] for k in ("Fold", "Class", "z", "R_eff", "Loudness ratio", "Matched-pair drop", "Median m")} for r in runs], height="content")
         with st.expander("Class audits that were not run, and why"):
-            table(dd.not_run_rows(clean, names))
+            wrapped_table(dd.not_run_rows(clean, names))  # the reason is a sentence of the record: the cell wraps
 
     with st.container(border=True):
         st.subheader("Status of the DEV flights")
