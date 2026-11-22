@@ -37,6 +37,7 @@ CHECKS_SRC_SHA = "a2ffc235c9610df42fe6058083ba9a3b76dd25aafa011ca72e03ff3250857a
 GPU_IMAGE_BYTES = 14828451713
 SERVICE_PATHS = ["serve", "docker", "grounding/report.py", "weights/MANIFEST.json", "requirements.lock"]  # lock-P10 paths and the lock of the dependencies
 DASHBOARD_FILES = ["serve/dashboard.py", "serve/dashdata.py"]  # the one part of serve/ that may change after the run (DEC-80 (k)); a change there has its own DEC
+WEBUI_PATHS = ["serve/webui"]  # P10.H (DEC-83): a second app that the run did not describe (it is not in any image or compose file); a new folder, not a change of a service file
 
 
 def cpu():
@@ -89,8 +90,8 @@ def test_the_run_was_made_on_the_commit_of_p10e_and_the_service_files_are_unchan
     c = cpu()["git"]["commit"]
     assert git("merge-base", "--is-ancestor", c, "HEAD")[0] == 0
     assert git("log", "-1", "--format=%s", c)[1].startswith("P10.E: ")
-    rc, names = git("diff", "--name-only", c, "--", *SERVICE_PATHS, *[f":(exclude){f}" for f in DASHBOARD_FILES])
-    assert rc == 0 and names == "", names  # the run describes these files; lock-P10 will lock them (the two dashboard files are left out, DEC-80 (k))
+    rc, names = git("diff", "--name-only", c, "--", *SERVICE_PATHS, *[f":(exclude){f}" for f in DASHBOARD_FILES + WEBUI_PATHS])
+    assert rc == 0 and names == "", names  # the run describes these files; lock-P10 will lock them (the two dashboard files and the web UI are left out, DEC-80 (k), DEC-83)
 
 
 @REAL_ONLY
