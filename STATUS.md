@@ -15,8 +15,8 @@ Time box (days): 8    Days used: 0
 | P10.7 | DONE | P10.C | Maintenance endpoint: stores the event and clears live_state in one transaction; 409 while a stream of that aircraft is active (DEC-77 (k)). |
 | P10.8 | DONE | P10.B | grounding/report.py: FlightReport (pydantic) with all fields of CONTEXT 11.4 and a fixed-template summary; the status is computed with Table P8-A (DEC-76). G10.1 is run on the reports of the service (P10C, P10E). |
 | P10.9 | DONE | P10.D | serve/dashboard.py (Streamlit; pages Fleet, Aircraft, Audit) and serve/dashdata.py (its data layer), DEC-78. Run: FLEETSTATE_API=http://127.0.0.1:8000 streamlit run serve/dashboard.py |
-| P10.10 | TODO | | docker/Dockerfile.gpu, docker/Dockerfile.cpu, docker/compose.yaml (services api, dashboard). |
-| P10.11 | TODO | | scripts/e2e.py: start compose, upload 3 DEV flights, stream 1 DEV flight, check all reports. |
+| P10.10 | IN_PROGRESS | P10.E | docker/Dockerfile.cpu, docker/Dockerfile.gpu, docker/compose.yaml and docker/compose.gpu.yaml (services api, dashboard), .dockerignore; DEC-79. Written and checked against the lock and the code; no image has been built yet. DONE when scripts/e2e.py has passed on the images. |
+| P10.11 | IN_PROGRESS | P10.E | scripts/e2e.py (run, build, compare, check), tests/test_p10e_e2e.py. Not run against the images yet. G10.4: python scripts/e2e.py run --variant cpu from a fresh clone, with --cache-dir. |
 
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |

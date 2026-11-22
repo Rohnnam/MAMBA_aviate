@@ -1,0 +1,15 @@
+# What the images do not need (DEC-79). The flight data, the runs and the git history are large; the weights are a volume; the tests are not run in the image.
+.git
+.gitignore
+_packages
+runs
+state
+weights
+tests
+locks
+data/raw
+data/cache
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ipynb_checkpoints

@@ -1,0 +1,57 @@
+# FleetState: the service (api) and its dashboard (PLAN P10.10, DEC-79).
+#   docker compose -f docker/compose.yaml up --build            the CPU image (works on any machine)
+#   docker compose -f docker/compose.yaml -f docker/compose.gpu.yaml up --build     the GPU image (needs the NVIDIA container toolkit)
+# Volumes: the weights (a folder of the repository, read only), the SQLite file and the flight logs (named volumes that Docker keeps).
+# The ports are bound to 127.0.0.1: the service has no authentication and no TLS (DEC-77 (q)). Change the ports with FLEETSTATE_API_PORT and FLEETSTATE_DASHBOARD_PORT.
+name: fleetstate
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.cpu
+    image: fleetstate-api:cpu
+    ports:
+      - "127.0.0.1:${FLEETSTATE_API_PORT:-8000}:8000"
+    volumes:
+      - ../weights:/app/weights:ro
+      - fleetstate_db:/state/db
+      - fleetstate_logs:/state/flight_logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/v1/health', timeout=5).status == 200 else 1)"]
+      interval: 5s
+      timeout: 10s
+      retries: 180
+      start_period: 30s
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.cpu
+    image: fleetstate-dashboard:cpu
+    command: ["streamlit", "run", "serve/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true", "--global.developmentMode=false", "--browser.gatherUsageStats=false"]
+    environment:
+      FLEETSTATE_API: http://api:8000
+    ports:
+      - "127.0.0.1:${FLEETSTATE_DASHBOARD_PORT:-8501}:8501"
+    volumes:
+      - fleetstate_logs:/state/flight_logs:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5).status == 200 else 1)"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+      start_period: 10s
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  fleetstate_db:
+  fleetstate_logs:

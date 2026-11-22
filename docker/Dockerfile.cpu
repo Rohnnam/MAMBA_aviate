@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1
+# FleetState service, CPU image (PLAN P10.10, DEC-79). The build context is the repository root (docker/compose.yaml sets it).
+# CONTEXT 11.2: "pure-PyTorch scan, same API". The mixer is the reference scan (FLEETSTATE_BACKEND=ref); there is no mamba-ssm and no CUDA in this image.
+# Every version comes from requirements.lock (PLAN R10: no new dependency). torch is the CPU build of the same version, from the PyTorch CPU index.
+FROM python:3.11-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# 1. The packages. The constraints are the lock without its link lines (pip does not take links as constraints) and without its comment and option lines.
+COPY requirements.lock /tmp/requirements.lock
+RUN grep -v -E ' @ |^[[:space:]]*(#|-|$)' /tmp/requirements.lock > /tmp/constraints.txt \
+ && pip install -c /tmp/constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu torch==2.10.0 \
+ && pip install -c /tmp/constraints.txt numpy pandas pyarrow PyYAML pydantic fastapi uvicorn websockets python-multipart httpx streamlit \
+ && python -c "import torch; assert torch.version.cuda is None, 'a CUDA build of torch was installed: ' + str(torch.version.cuda); print('torch', torch.__version__, '(CPU build)')"
+
+# 2. The code. Weights, the SQLite file and the flight logs are volumes (docker/compose.yaml); the flight data are not in the image.
+RUN useradd --create-home --uid 10001 fleet \
+ && mkdir -p /app /state/db /state/flight_logs \
+ && chown -R fleet:fleet /app /state
+WORKDIR /app
+COPY --chown=fleet:fleet . /app
+USER fleet
+
+ENV FLEETSTATE_ROOT=/app \
+    FLEETSTATE_DB=/state/db/fleetstate.sqlite \
+    FLEETSTATE_LOGS=/state/flight_logs \
+    FLEETSTATE_DEVICE=cpu \
+    FLEETSTATE_BACKEND=ref \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+
+# 3. A check at build time: the service and the dashboard import (the model is not loaded here; it needs the weights volume).
+RUN python -c "import serve.api, serve.dashboard; print('serve.api and serve.dashboard import')"
+
+EXPOSE 8000 8501
+# One worker: one lock serialises the model and the streams of the aircraft live in the process (DEC-77).
+CMD ["uvicorn", "serve.api:app", "--host", "0.0.0.0", "--port", "8000"]

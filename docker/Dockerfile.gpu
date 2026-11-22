@@ -1,0 +1,50 @@
+# syntax=docker/dockerfile:1
+# FleetState service, GPU image (PLAN P10.10, DEC-79). The build context is the repository root (docker/compose.yaml and docker/compose.gpu.yaml set it).
+# CONTEXT 11.2: "pinned torch + mamba-ssm versions". torch 2.10.0 comes from PyPI with its own CUDA 12.8 libraries (the nvidia-* packages that requirements.lock pins), as in the
+# environment of the project; mamba-ssm and causal-conv1d are the prebuilt wheels of requirements.lock (links with sha256), taken from the lock, not typed here.
+# The driver comes from the host through the NVIDIA container toolkit. The mixer is the fused one (FLEETSTATE_BACKEND=fused) on CUDA (FLEETSTATE_DEVICE=cuda).
+FROM python:3.11-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+# Triton compiles a small launcher with gcc at its first kernel launch. As far as is known the F* (Mamba 1) launches no Triton kernel; this is insurance, and it is an operating-system
+# package of the image, not a dependency of the project.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gcc libc6-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+# 1. The packages (see Dockerfile.cpu for the constraints). The two wheels are the lines of the lock that are links; there must be exactly two.
+COPY requirements.lock /tmp/requirements.lock
+RUN grep -v -E ' @ |^[[:space:]]*(#|-|$)' /tmp/requirements.lock > /tmp/constraints.txt \
+ && grep -E '^(mamba-ssm|causal-conv1d) @ ' /tmp/requirements.lock > /tmp/gpu_wheels.txt \
+ && test "$(wc -l < /tmp/gpu_wheels.txt)" = "2" \
+ && pip install -c /tmp/constraints.txt numpy pandas pyarrow PyYAML pydantic fastapi uvicorn websockets python-multipart httpx streamlit torch==2.10.0 -r /tmp/gpu_wheels.txt \
+ && python -c "import torch; assert torch.version.cuda, 'a CPU build of torch was installed'; print('torch', torch.__version__, 'CUDA', torch.version.cuda)"
+# The two kernels import without a GPU on most hosts; if they do not, the container runtime adds the driver and the service will say it (GET /v1/health: backend).
+RUN python -c "import torch, mamba_ssm, causal_conv1d; print('mamba_ssm', mamba_ssm.__version__, 'causal_conv1d', causal_conv1d.__version__)" \
+ || echo "NOTE: mamba_ssm or causal_conv1d did not import at build time (no GPU driver in the build); look at GET /v1/health when the container runs"
+
+# 2. The code (see Dockerfile.cpu).
+RUN useradd --create-home --uid 10001 fleet \
+ && mkdir -p /app /state/db /state/flight_logs \
+ && chown -R fleet:fleet /app /state
+WORKDIR /app
+COPY --chown=fleet:fleet . /app
+USER fleet
+
+ENV FLEETSTATE_ROOT=/app \
+    FLEETSTATE_DB=/state/db/fleetstate.sqlite \
+    FLEETSTATE_LOGS=/state/flight_logs \
+    FLEETSTATE_DEVICE=cuda \
+    FLEETSTATE_BACKEND=fused \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+
+RUN python -c "import serve.api, serve.dashboard; print('serve.api and serve.dashboard import')"
+
+EXPOSE 8000 8501
+CMD ["uvicorn", "serve.api:app", "--host", "0.0.0.0", "--port", "8000"]

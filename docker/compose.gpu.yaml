@@ -1,0 +1,15 @@
+# The GPU variant of the api service (DEC-79): use it after docker/compose.yaml.
+#   docker compose -f docker/compose.yaml -f docker/compose.gpu.yaml up --build
+# The dashboard stays on the CPU image: it draws, it does not run the model.
+services:
+  api:
+    build:
+      dockerfile: docker/Dockerfile.gpu
+    image: fleetstate-api:gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
