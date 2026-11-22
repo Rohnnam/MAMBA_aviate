@@ -33,5 +33,5 @@ def test_dec76_has_its_items_and_the_readings_it_settles():
 def test_status_rows():
     s = (ROOT / "STATUS.md").read_text(encoding="utf-8")
     assert "| P10.3 | DONE |" in s and "| P10.8 | DONE |" in s
-    assert re.search(r"\| G10\.1 \| GATE \| not run \|", s)  # the gate is run on the reports of the service (P10C, P10E)
+    assert re.search(r"\| G10\.1 \| GATE \| (not run|PASS|FAIL) \|", s)  # not run before the end-to-end run (P10C, P10E), PASS after it (P10F)
     assert re.search(r"\| P10\.4 \| (TODO|DONE) \|", s)  # TODO before P10.C, DONE after it

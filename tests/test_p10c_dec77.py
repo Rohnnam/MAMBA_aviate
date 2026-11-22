@@ -48,6 +48,6 @@ def test_status_rows():
         assert f"| {t} | DONE | P10.C |" in s, t
     assert "| P10.3 | DONE |" in s and "| P10.8 | DONE |" in s
     assert re.search(r"\| G10\.2 \| GATE \| PASS \|", s) and re.search(r"\| G10\.3 \| GATE \| PASS \|", s)
-    assert re.search(r"\| G10\.1 \| GATE \| not run \|", s)  # run on the reports of the whole service at the end-to-end check
+    assert re.search(r"\| G10\.1 \| GATE \| (not run|PASS|FAIL) \|", s)  # run on the reports of the whole service at the end-to-end check (PASS after P10F)
     assert re.search(r"\| P10\.9 \| (TODO|DONE) \|", s) and re.search(r"\| P10\.10 \| (TODO|IN_PROGRESS|DONE) \|", s) and re.search(r"\| P10\.11 \| (TODO|IN_PROGRESS|DONE) \|", s)  # P10.10 and P10.11 are IN_PROGRESS after P10.E
-    assert re.search(r"\| G10\.4 \| GATE \| not run \|", s) and re.search(r"\| G10\.5 \| GATE \| not run \|", s) and re.search(r"\| R10\.1 \| RECORD \| not run \|", s)
+    assert re.search(r"\| G10\.4 \| GATE \| (not run|PASS|FAIL) \|", s) and re.search(r"\| G10\.5 \| GATE \| (not run|PASS|FAIL|skipped) \|", s) and re.search(r"\| R10\.1 \| RECORD \|", s)  # P10F records them

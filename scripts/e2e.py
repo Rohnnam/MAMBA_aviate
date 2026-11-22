@@ -245,8 +245,9 @@ class Compose:
         return sizes
 
 
-def docker_prechecks(variant, root, run=None, disk_usage=None):
-    """Stops (Stop) with a clear message if Docker cannot be used. Returns {'docker_root', 'free_gb', 'runtimes'}."""
+def docker_prechecks(variant, root, run=None, disk_usage=None, need_runtime=True):
+    """Stops (Stop) with a clear message if Docker cannot be used. Returns {'docker_root', 'free_gb', 'runtimes'}.
+    need_runtime: the gpu variant needs the `nvidia` runtime of Docker to RUN, not to BUILD (P10F, DEC-80 (e)); `build` passes False."""
     run = run or sh
     disk_usage = disk_usage or shutil.disk_usage
     rc, out, err = run(["docker", "--version"])
@@ -262,7 +263,7 @@ def docker_prechecks(variant, root, run=None, disk_usage=None):
         info = json.loads(out)
     except ValueError:
         info = {}
-    if variant == "gpu" and "nvidia" not in set((info.get("Runtimes") or {}).keys()):
+    if need_runtime and variant == "gpu" and "nvidia" not in set((info.get("Runtimes") or {}).keys()):
         raise Stop("the GPU variant cannot run: Docker has no `nvidia` runtime (the NVIDIA container toolkit is not installed). Record G10.5 with: "
                    "python scripts/e2e.py compare --cpu <the cpu json> --skipped 'the NVIDIA container toolkit is not installed'")
     droot = info.get("DockerRootDir") or "/"
@@ -341,6 +342,8 @@ def run_checks(*, api_url, root, cache_dir, names, flights, expect, tol, r_sourc
         up_reports, up_secs, header_secs = {}, [], []
         for i, x in flights:
             fid = f"e2e-{i}"
+            if echo:
+                print(f"  uploading {fid} ({x.shape[0]} rows): the service is working on it; on the CPU a flight takes minutes and nothing prints until it answers", flush=True)
             t0 = time.perf_counter()
             r = client.post(f"{api}/v1/aircraft/{AIRCRAFT_UP}/flights", files={"file": (f"{fid}.csv", csv_bytes(x, names))}, data={"flight_id": fid})
             wall = time.perf_counter() - t0
@@ -358,6 +361,8 @@ def run_checks(*, api_url, root, cache_dir, names, flights, expect, tol, r_sourc
         i0, x0 = flights[0]
         fid0 = f"e2e-{i0}"
         stream_report_text, scores, ready = None, [], None
+        if echo:
+            print(f"  streaming {fid0} ({x0.shape[0]} rows): the report arrives after the last row has been processed; on the CPU this also takes minutes", flush=True)
         t0 = time.perf_counter()
         ws_url = api.replace("http://", "ws://").replace("https://", "wss://") + f"/v1/aircraft/{AIRCRAFT_STREAM}/stream?flight_id={fid0}"
         try:
@@ -517,7 +522,9 @@ def cmd_check(a):
 
 def cmd_build(a):
     root = Path(a.root)
-    pre = docker_prechecks(a.variant, root)
+    pre = docker_prechecks(a.variant, root, need_runtime=False)
+    if a.variant == "gpu":
+        print("note: a build of the gpu image needs no NVIDIA runtime (only `run --variant gpu` does); the build does not start the image.", flush=True)
     cp = Compose(root, a.variant)
     log = Path(tempfile.mkdtemp(prefix="fleetstate_e2e_")) / f"build_{a.variant}.log"
     print(f"building the {a.variant} images; the log is {log} (this takes minutes, the first time more than ten)", flush=True)

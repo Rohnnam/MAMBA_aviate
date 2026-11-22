@@ -1,0 +1,10 @@
+{
+ "schema": "p10e_g105/1",
+ "result": "skipped",
+ "reason": "the NVIDIA container toolkit is not installed on this computer (Docker has no nvidia runtime), so the GPU image cannot be run in a container here; the computer has an RTX 4060 8 GB; the GPU image was built (14828451713 bytes) and never run",
+ "tol_rel_equiv": 0.001,
+ "worst_rel_err": null,
+ "rel_err": {},
+ "checks": [],
+ "written_at": "2026-11-22T16:55:49+00:00"
+}

@@ -15,19 +15,18 @@ Time box (days): 8    Days used: 0
 | P10.7 | DONE | P10.C | Maintenance endpoint: stores the event and clears live_state in one transaction; 409 while a stream of that aircraft is active (DEC-77 (k)). |
 | P10.8 | DONE | P10.B | grounding/report.py: FlightReport (pydantic) with all fields of CONTEXT 11.4 and a fixed-template summary; the status is computed with Table P8-A (DEC-76). G10.1 is run on the reports of the service (P10C, P10E). |
 | P10.9 | DONE | P10.D | serve/dashboard.py (Streamlit; pages Fleet, Aircraft, Audit) and serve/dashdata.py (its data layer), DEC-78. Run: FLEETSTATE_API=http://127.0.0.1:8000 streamlit run serve/dashboard.py |
-| P10.10 | IN_PROGRESS | P10.E | docker/Dockerfile.cpu, docker/Dockerfile.gpu, docker/compose.yaml and docker/compose.gpu.yaml (services api, dashboard), .dockerignore; DEC-79. Written and checked against the lock and the code; no image has been built yet. DONE when scripts/e2e.py has passed on the images. |
-| P10.11 | IN_PROGRESS | P10.E | scripts/e2e.py (run, build, compare, check), tests/test_p10e_e2e.py. Not run against the images yet. G10.4: python scripts/e2e.py run --variant cpu from a fresh clone, with --cache-dir. |
+| P10.10 | DONE | P10.E, P10.F | docker/Dockerfile.cpu, docker/Dockerfile.gpu, docker/compose.yaml and docker/compose.gpu.yaml (services api, dashboard), .dockerignore; DEC-79, DEC-80. The CPU images were built and ran from a clean clone (G10.4). The GPU image was built (14828451713 bytes) and its mamba_ssm and causal_conv1d import without a GPU; it has never been run (G10.5 skipped). |
+| P10.11 | DONE | P10.E, P10.F | scripts/e2e.py (run, build, compare, check), tests/test_p10e_e2e.py, tests/test_p10f_record.py. G10.4: python scripts/e2e.py run --variant cpu from a fresh clone, 27 of 27 checks passed (docs/results/P10E_e2e_cpu.json). P10.F: the build of the gpu image no longer asks for the NVIDIA runtime; progress lines before uploads and the stream (DEC-80 (e)). |
 
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
 |---|---|---|---|---|
-| G10.1 | GATE | not run | 0 | |
+| G10.1 | GATE | PASS | 0 | docs/results/P10E_e2e_cpu.json: the 4 reports of the end-to-end run (3 uploads, 1 stream) agree with the FlightReport schema, real service, real F*; tests/test_p10b_report.py checks 784 made-up reports (DEC-80 (b)). |
 | G10.2 | GATE | PASS | 0 | tests/test_p10c_api.py (TestClient and a real uvicorn server with a WebSocket client), tests/test_p10c_engine.py, tests/test_p10c_ingest.py; toy model (DEC-77 (o)) |
 | G10.3 | GATE | PASS | 0 | docs/results/P10C_wiring.json: relative error 0.000e+00 on one real DEV flight with the real F* (limit TOL_REL_EQUIV 1.0e-03); tests give 0.0 with the toy model |
-| G10.4 | GATE | not run | 0 | |
-| G10.5 | GATE | not run | 0 | |
-| R10.1 | RECORD | not run | 0 | |
-
+| G10.4 | GATE | PASS | 0 | docs/results/P10E_e2e_cpu.json (sha256 ff93b7a7cf0b236d): scripts/e2e.py run --variant cpu in a fresh git clone at commit bda101a, tracked files clean, 27 of 27 checks; CPU variant only (DEC-79 (h), DEC-80 (a)). |
+| G10.5 | GATE | skipped | 0 | docs/results/P10E_g105.json: no NVIDIA container toolkit in Docker, so the GPU image was not run (built, 14828451713 bytes); the CPU side is on file (DEC-79 (i), DEC-80 (f)). |
+| R10.1 | RECORD | CPU: upload 180, 186, 159 s per flight (1477, 1492, 1400 rows), stream 181 s, compose up 19 s; images 1.97 GB (CPU), 14.83 GB (GPU, built, never run); GPU processing time not measured | 0 | docs/results/P10E_e2e_cpu.json: one run, one computer, no spread (DEC-80 (c), (d)) |
 ## Fallbacks applied
 - none
 

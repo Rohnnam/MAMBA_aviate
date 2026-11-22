@@ -51,7 +51,7 @@ def test_status_rows():
     for t in ("P10.4", "P10.5", "P10.6", "P10.7"):
         assert f"| {t} | DONE | P10.C |" in s, t
     assert re.search(r"\| P10\.10 \| (TODO|IN_PROGRESS|DONE) \|", s) and re.search(r"\| P10\.11 \| (TODO|IN_PROGRESS|DONE) \|", s)  # IN_PROGRESS after P10.E
-    assert re.search(r"\| G10\.1 \| GATE \| not run \|", s) and re.search(r"\| G10\.4 \| GATE \| not run \|", s) and re.search(r"\| G10\.5 \| GATE \| not run \|", s)
+    assert re.search(r"\| G10\.1 \| GATE \| (not run|PASS|FAIL) \|", s) and re.search(r"\| G10\.4 \| GATE \| (not run|PASS|FAIL) \|", s) and re.search(r"\| G10\.5 \| GATE \| (not run|PASS|FAIL|skipped) \|", s)  # P10F records them
 
 
 # ---------------------------------------------------------------------------------------------- what the dashboard may not do
