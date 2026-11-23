@@ -117,7 +117,7 @@ def test_every_screen_the_script_draws_has_exactly_one_h1():
     js = code_of(FILES["app.js"])
     funcs = dict(re.findall(r"\nfunction (render\w+)\(v\) \{(.*?)\n\}\n", js, flags=re.S))
     assert set(funcs) == {"renderFleet", "renderAircraft", "renderAssurance", "renderError"}
-    assert funcs["renderFleet"].count('"h1"') == 2 and "return [el(\"h1\", { class: \"hero\" }, v.empty.title)" in funcs["renderFleet"]  # the empty screen returns before the other
+    assert funcs["renderFleet"].count('"h1"') == 2 and 'el("h1", { class: "display" }, v.empty.title)' in funcs["renderFleet"]  # the empty screen returns before the other
     assert funcs["renderAircraft"].count('"h1"') == 1 and funcs["renderAssurance"].count('"h1"') == 1 and funcs["renderError"].count('"h1"') == 1
     assert "h2" in funcs["renderAircraft"] or "card(" in funcs["renderAircraft"]  # sections have their headings under it
 
@@ -137,7 +137,7 @@ def test_every_image_and_svg_has_a_text_alternative_or_is_hidden_from_assistive_
             assert a.get("aria-hidden") == "true" or a.get("role") == "img" and a.get("aria-label") or a.get("aria-label"), (tag, a)
     code = code_of(FILES["app.js"])
     calls = svg_attribute_objects(code)
-    assert len(calls) == 6  # the state icon, the small history, the sensor chart, the history chart, the dot of a flight chip, the icon of the audit verdict
+    assert len(calls) == 10  # the state icon, the small history, the sensor chart, the history chart, the dot of a flight chip, the icon of the audit verdict, and (DEC-84) the aircraft of a card, the picture of a panel, the dial, the badge of an assurance card
     for attrs in calls:
         assert '"aria-hidden": "true"' in attrs or ('role: "img"' in attrs and "aria-label" in attrs), attrs
     # a chart box is the labelled image when its svg is hidden from the reader
@@ -197,28 +197,28 @@ def mix(a, b, t):
 @pytest.mark.parametrize("which", [0, 1], ids=["light", "dark"])
 def test_every_text_pair_is_4_5_to_1_and_every_icon_and_mark_3_to_1_in_both_themes(which):
     t = themes()[which]
-    for need in ("bg", "card", "label", "label2", "label3", "link", "btn", "btn-text", "accent", "c-attention", "c-caution", "c-neutral", "c-ok", "seg-a", "seg-b", "seg-c"):
+    for need in ("bg", "card", "label", "label2", "label3", "link", "btn", "btn-text", "accent", "c-attention", "c-caution", "c-noflag", "c-neutral", "c-ok", "seg-a", "seg-b", "seg-c"):
         assert need in t, need
     for text in ("label", "label2", "label3", "link"):
         for ground in ("card", "bg"):
             assert ratio(t[text], t[ground]) >= 4.5, (text, ground, ratio(t[text], t[ground]))
     assert ratio(t["btn-text"], t["btn"]) >= 4.5, "text on a button"
-    for icon in ("accent", "c-attention", "c-caution", "c-neutral", "c-ok", "seg-a", "seg-b", "seg-c"):
+    for icon in ("accent", "c-attention", "c-caution", "c-noflag", "c-neutral", "c-ok", "seg-a", "seg-b", "seg-c", "trace"):
         assert ratio(t[icon], t["card"]) >= 3.0, (icon, "on a card")
-    for icon in ("c-attention", "c-caution", "c-neutral"):
+    for icon in ("c-attention", "c-caution", "c-noflag", "c-neutral"):
         assert ratio(t[icon], t["bg"]) >= 3.0, (icon, "on the page")
-        assert ratio(t[icon], mix(t[icon], t["card"], 0.14)) >= 3.0, (icon, "on its own pill")  # the pill is a 14% tint of the icon colour
-        assert ratio(t["label"], mix(t[icon], t["card"], 0.14)) >= 4.5, (icon, "the label on its pill")
+        assert ratio(t[icon], mix(t[icon], t["card"], 0.18)) >= 3.0, (icon, "on its own pill")  # the pill is an 18% tint of the icon colour
+        assert ratio(t["label"], mix(t[icon], t["card"], 0.18)) >= 4.5, (icon, "the label on its pill")
     assert ratio(t["label"], t["seg-on"]) >= 4.5  # the label of the selected segment of the top bar
     assert ratio(t["seg-on"], t["card"]) >= 1.0 and t["seg-on"] != t["card"] or which == 0  # in the dark theme the selected segment is not the colour of a card (it was invisible)
     assert ratio(t["card"], t["label"]) >= 4.5  # the tooltip: card colour on label colour
     assert ratio(t["card"], t["c-ok"]) >= 3.0  # the check inside the green circle
 
 
-def test_the_themes_are_light_and_dark_by_the_system_setting_and_the_grouped_background_is_the_apple_one():
+def test_the_themes_are_light_and_dark_by_the_system_setting_and_the_palette_is_the_aviation_one_of_dec84():
     light, dark = themes()
-    assert light["bg"] == "#F2F2F7" and light["card"] == "#FFFFFF" and dark["bg"] == "#000000" and dark["card"] == "#1C1C1E"
-    assert light["accent"] == "#007AFF" and dark["accent"] == "#0A84FF"
+    assert light["bg"] == "#EAF1FF" and light["card"] == "#FFFFFF" and dark["bg"] == "#050C20" and dark["card"] == "#0E1A38"  # a sky page and white cards; a night-sky page and navy cards (DEC-84 (a))
+    assert light["accent"] == "#0A74FF" and dark["accent"] == "#3D9BFF"
     assert set(light) == set(dark)  # every token is defined in both
     css = FILES["app.css"]
     assert "prefers-color-scheme:dark" in css and "data-theme" not in css  # follows the system; no switch of its own
@@ -230,17 +230,17 @@ def test_the_type_is_the_system_font_stack_with_nothing_bundled_and_the_scale_of
     stack = re.search(r"--font:([^;]+);", css).group(1)
     assert stack.startswith('-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif')
     sizes = {round(float(m.group(1)) * (16 if m.group(2) == "rem" else 1)) for m in re.finditer(r"font:\s*\d+\s+([\d.]+)(px|rem)", css)}
-    assert min(sizes) == 12 and sizes <= {12, 13, 15, 17, 22, 28, 34}, sizes  # caption 12, footnote 13, subhead 15, body and headline 17, title 28, large title 34 (22 is the lead of an aircraft)
+    assert min(sizes) == 12 and sizes <= {12, 13, 15, 17, 22, 28, 34, 44}, sizes  # caption 12, footnote 13, subhead 15, body and headline 17, title 28, large title 34 (22 is the lead of an aircraft; 44 is the number in the dial, text of an SVG)
     assert re.search(r"body\{[^}]*font:400 1\.0625rem/1\.375rem", css) and "font-variant-numeric:tabular-nums" in css  # body text 17 px at the default size, never below 16
-    assert re.search(r"\.hero\{font:700 clamp\(1\.75rem,5\.5vw,2\.125rem\)/1\.2", css)  # fluid: 28 to 34 px
+    assert re.search(r"\.display\{font:800 clamp\(2\.25rem,5vw,3\.5rem\)/1\.05", css)  # the display size of a panel is fluid: 36 to 56 px (DEC-84 (b))
 
 
 def test_text_follows_the_text_size_that_the_person_set_in_the_browser():
-    """Sizes in rem scale with the browser's text-size setting; sizes in px do not. The one exception is the text inside the SVG charts (their geometry is in pixels; each chart
-    has a text alternative and a table)."""
+    """Sizes in rem scale with the browser's text-size setting; sizes in px do not. The one exception is the text inside the SVG charts and the dial (their geometry is in pixels;
+    each has a text alternative: a table, or the meter's own value text)."""
     css = FILES["app.css"]
     in_px = re.findall(r"([^{}]*)\{[^{}]*font:[^;}]*\d+px[^;}]*[;}]", css)
-    assert [sel.strip() for sel in in_px] == [".cap"], in_px
+    assert [sel.strip() for sel in in_px] == [".g-num", ".g-cap", ".cap"], in_px  # all three are text inside an SVG (the dial and the charts)
     assert not re.search(r"font-size:\s*\d+px", css)
     assert "html{-webkit-text-size-adjust:100%}" in css and "font-size:62.5%" not in css  # the root size is the browser's
 
@@ -251,6 +251,8 @@ def test_motion_is_short_and_off_under_reduced_motion_and_nothing_loops_except_t
     for d in re.findall(r"(?:animation|transition)[^;{}]*?(\d*\.?\d+)s", css):
         assert 0.2 <= float(d) <= 1.6, d  # 200 to 300 ms for a screen and a disclosure; the skeleton pulses (and stops under reduced motion)
     assert css.count("infinite") == 1 and "pulse" in css.split("infinite")[0].splitlines()[-1]
+    for name in ("ping", "live"):  # DEC-84 (c): the beacon and the live dot play three times, 4.8 s in all (WCAG 2.2.2: nothing that moves for more than 5 s), and not at all under reduced motion
+        assert re.search(rf"animation:{name} 1\.6s ease-out 3[;}}]", css), name
 
 
 def test_the_glass_is_on_the_navigation_bar_only_and_has_an_opaque_fallback():
@@ -269,15 +271,15 @@ def test_targets_are_44_pixels_and_the_focus_ring_is_two_pixels_for_everything()
         assert rule and re.search(r"min-height:2\.75rem", rule.group(0)), sel  # 2.75 rem = 44 px at the default size, and more when the text is larger
     assert not re.search(r"min-height:44px", css)
     assert re.search(r":focus-visible\{outline:2px solid var\(--accent\)", css)
-    rest = css.replace("main{max-width:1080px;margin:0 auto;padding:24px 16px 32px;outline:none}", "").replace(".tile-link:focus-visible{outline:none}", "")
+    rest = css.replace("main{max-width:1200px;margin:0 auto;padding:24px 20px 32px;outline:none}", "").replace(".tile-link:focus-visible{outline:none}", "")
     assert "outline:none" not in rest  # only the programmatic focus of <main> has no ring, and the id link of a fleet card (its ring is drawn round the whole card, next line)
     assert ".tile-link:focus-visible::after{outline:2px solid var(--accent)" in css
     assert re.search(r"\.hit \.hitarea\{fill:transparent\}", css) and 'r: 14' in FILES["app.js"]  # a dot of the history has a 28 px target
 
 
-def test_the_layout_has_no_fixed_width_that_would_scroll_a_phone_and_the_cards_are_20_pixels():
+def test_the_layout_has_no_fixed_width_that_would_scroll_a_phone_and_the_cards_are_rounded():
     css = FILES["app.css"]
-    assert css.count("border-radius:20px") >= 4 and "@media (max-width:640px)" in css and "minmax(min(100%,380px),1fr)" in css
+    assert len(re.findall(r"border-radius:2[0-9]px", css)) >= 6 and "@media (max-width:640px)" in css and "minmax(min(100%,380px),1fr)" in css  # cards, tiles, panels and sheets are rounded 20 to 28 px
     assert "overflow-x:auto" in css  # only inside the flight chooser and a table, never on the page
     wide = [m for m in re.findall(r"min-width:([^;}]+)", re.sub(r"minmax\([^)]*\)", "", css)) if m.strip() not in ("0", "4px")]
     assert wide == [], wide  # no min-width that would force a scroll (0 lets a flex child shrink; 4px keeps a tiny meter visible)
@@ -301,7 +303,7 @@ def test_the_number_and_time_formats_of_the_page_are_those_of_the_python_view_mo
 # ---------------------------------------------------------------------------------------------- the review of /apple-design (DEC-83 (f))
 def test_a_fleet_card_is_one_link_named_by_its_aircraft_and_the_link_covers_the_card():
     js, css = code_of(FILES["app.js"]), FILES["app.css"]
-    assert 'el("h2", { class: "tile-id" }, el("a", { class: "tile-link", href: c.href }, c.id))' in js and 'el("article", { class: "tile s-"' in js
+    assert 'el("h2", { class: "tile-id" }, el("a", { class: "tile-link", href: c.href }, el("span", { class: "plate" }, c.id)))' in js and 'el("article", { class: "tile s-"' in js
     assert re.search(r"\.tile\{position:relative", css) and '.tile-link::after{content:"";position:absolute;inset:0' in css
 
 
@@ -309,3 +311,74 @@ def test_each_show_the_numbers_says_which_numbers_to_a_screen_reader():
     js = code_of(FILES["app.js"])
     assert "function disclosure(key, summary, suffix, ...kids)" in js and 'el("span", { class: "vh" }, " " + suffix)' in js
     assert "ui.show_numbers, c.numbers_for" in js and "ui.show_numbers, h.numbers_for" in js
+
+
+# ---------------------------------------------------------------------------------------------- DEC-84: the aviation look
+@pytest.mark.parametrize("which", [0, 1], ids=["light", "dark"])
+def test_the_panel_the_sky_and_the_bright_state_colours_keep_the_contrast(which):
+    t = themes()[which]
+    for need in ("bg-hi", "hero-a", "hero-b", "hero-c", "on-attention", "on-caution", "on-noflag", "on-neutral"):
+        assert need in t, need
+    for text in ("label", "label2", "link"):
+        assert ratio(t[text], t["bg-hi"]) >= 4.5, (text, "on the brightest tone of the sky of the page")  # bare text (the back link, the footer) sits on that sky
+    for ground in ("hero-a", "hero-b"):
+        assert ratio("#FFFFFF", t[ground]) >= 4.5, ground  # the white text of a panel sits on the dark two thirds of its gradient (hero-c is only where the picture is)
+    chip = mix("#020A2D", t["hero-b"], 0.40)  # a state glyph is always inside a dark chip or pill (40 to 55% of #020A2D over the gradient): the lightest of them
+    for icon in ("on-attention", "on-caution", "on-noflag", "on-neutral"):
+        assert ratio(t[icon], chip) >= 3.0 and ratio(t[icon], "#0A1A3A") >= 4.5, icon  # a state glyph on a panel, and on the dark art of a card
+    assert ratio("#FFFFFF", "#0A1F5E") >= 4.5  # the text on the dark art of a fleet card (its darkest gradient stop is #0A1F5E; the pills there are darker still)
+
+
+def test_no_state_is_green_and_green_means_only_a_stream_that_is_live_or_an_audit_that_passed():
+    css = FILES["app.css"]
+    rules = re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", css, flags=re.S))
+    users = {sel.strip() for sel, body in rules if "--c-ok" in body} - {":root"}  # (the two blocks of tokens define it)
+    assert users == {".live-dot", ".v-check"}, users
+    for state, colour in (("attention", "attention"), ("caution", "caution"), ("no_flag", "noflag"), ("awaiting", "neutral")):
+        assert re.search(rf"\.s-{state}[^{{]*\{{--c:var\(--c-{colour}\);--cb:var\(--on-{colour}\)\}}", css), state  # a colour and a bright colour for each state
+    assert "--on-ok" not in css and "c-ok" not in re.search(r"\.s-no_flag[^}]*\}", css).group(0)
+
+
+def test_the_sprite_is_hidden_and_every_use_in_the_script_has_its_symbol():
+    html, js = FILES["index.html"], code_of(FILES["app.js"])
+    symbols = set(re.findall(r'<symbol id="([\w-]+)"', html))
+    used = set(re.findall(r'href: "#([\w-]+)"', js)) | {m for m in re.findall(r'href: "#" \+ (\w+)', js)}
+    assert {"cessna", "i-shield", "i-lens", "i-rule", "i-seal"} <= symbols
+    assert re.search(r'<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">', html)  # a drawing that no one has to hear
+    assert "cessna" in js and all(sym in symbols for sym in re.findall(r'href: "#([\w-]+)"', js))
+    assert set(re.findall(r'BADGES = \{(.*?)\};', js, flags=re.S)[0].replace('"', " ").replace(":", " ").replace("[", " ").replace("]", " ").replace(",", " ").split()) >= {"i-shield", "i-lens", "i-rule", "i-seal"}
+    for ref in re.findall(r"url\(([^)]*)\)", html.replace("data:image", "")):  # in the page, only a reference inside the same document (a gradient of the drawing)
+        assert ref.startswith("#") and ref[1:] in set(re.findall(r'<linearGradient id="([\w-]+)"', html)), ref
+    assert "href=\"http" not in html and "xlink:href" not in html
+
+
+def test_every_phase_has_a_band_colour_in_both_themes_and_the_page_cannot_be_given_a_class_by_a_report():
+    css, js = FILES["app.css"], code_of(FILES["app.js"])
+    from serve.webui import copy as C
+    for key in C.PHASE_NAMES:
+        assert f".band.p-{key}{{fill:var(--ph-{key})}}" in css, key
+        assert css.count(f"--ph-{key}:") == 2, key  # one value for the light theme and one for the dark
+    assert 'String(p.key || "").replace(/[^a-z_]/g, "")' in js  # a phase key from the service becomes letters and underscores only before it is a class name
+
+
+def test_the_text_of_a_panel_is_white_and_a_panel_is_never_glass():
+    css = FILES["app.css"]
+    rule = re.search(r"\.panel\{[^}]*\}", css).group(0)
+    assert "color:#fff" in rule and "backdrop-filter" not in rule and "var(--hero-a)" in rule and "var(--hero-b)" in rule and "var(--hero-c)" in rule
+
+
+def test_the_beacon_is_drawn_in_the_colour_of_the_state_and_the_aircraft_and_the_scenes_are_hidden_from_a_screen_reader():
+    js = code_of(FILES["app.js"])
+    assert re.search(r"\.beacon\{fill:var\(--cb,#fff\)\}", FILES["app.css"]) and "beacon-ring" in FILES["app.css"]
+    for fn in ("planeArt", "scene", "gauge"):
+        body = re.search(rf"function {fn}\((.*?)\n\}}\n", js, flags=re.S).group(0)
+        assert '"aria-hidden": "true"' in body, fn  # the sentence next to a picture says the same in words
+    assert 'role: "meter"' in js and '"aria-valuetext": u.score_text' in js  # the dial of "How sure" is a meter with a value in words
+
+
+def test_a_fleet_card_does_not_clip_its_own_focus_ring():
+    """The ring of a fleet card is an outline drawn outside the card (the link covers the card). `overflow:hidden` on the card would cut it off: only the picture area is clipped,
+    to the round top corners of the card. (Found with the keyboard in the browser: the first version of the new look had the ring cut off.)"""
+    css = FILES["app.css"]
+    assert "overflow" not in re.search(r"\.tile\{[^}]*\}", css).group(0)
+    assert re.search(r"\.tile-art\{[^}]*overflow:hidden[^}]*border-radius:25px 25px 0 0", css)

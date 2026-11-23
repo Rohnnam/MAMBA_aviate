@@ -216,7 +216,10 @@ def fleet_view(fleet, histories=None):
     cards.sort(key=lambda c: (STATE_ORDER.index(c["state"]["code"]), -(c["score"] if isinstance(c["score"], (int, float)) else -1.0), c["id"]))
     counts = {k: sum(c["state"]["code"] == k for c in cards) for k in STATE_ORDER}
     counts["total"] = len(cards)
-    view = {"kind": "fleet", "title": C.COPY["fleet_title"], "counts": counts, "cards": cards, "hero": None, "detail": None, "empty": None}
+    legend = [{**state_view(k), "count": counts[k]} for k in STATE_ORDER if k != "broken" or counts["broken"]]
+    for item in legend:
+        item.pop("sub", None)
+    view = {"kind": "fleet", "title": C.COPY["fleet_title"], "counts": counts, "legend": legend, "cards": cards, "hero": None, "detail": None, "empty": None}
     if not cards:
         view["empty"] = {"title": C.COPY["fleet_empty_title"], "text": C.COPY["fleet_empty_text"]}
     else:
@@ -451,7 +454,7 @@ def sensor_view(x, channels, meta, report, info):
     """{'charts': {channel: chart}, 'phases': [...]} for the top sensors of the report that the log has. A chart holds the drawn points (decimated, so a spike stays), the phase
     bands, the extremes, and a table of the lowest, average and highest value in each phase."""
     hz = float(meta.get("hz", 1) or 1)
-    phases = [{"phase": phase_name(p["phase"]), "start": float(p["start_s"]), "end": float(p["end_s"])} for p in report.get("phases") or []]
+    phases = [{"phase": phase_name(p["phase"]), "key": str(p["phase"]), "start": float(p["start_s"]), "end": float(p["end_s"])} for p in report.get("phases") or []]
     top = list(((report.get("validity_evidence") or {}).get("attribution") or {}).get("top_channels") or [])[:TOP_SENSORS]
     t_max = max([(x.shape[0] - 1) / hz] + [p["end"] for p in phases])
     charts = {}
@@ -491,7 +494,7 @@ def no_sensors(kind):
 # ---------------------------------------------------------------------------------------------- screen 3: how this was checked
 def assurance_view(audit=None, error=None):
     """`audit`: dashdata.load_audit(...); or `error`: the readable reason that the records could not be read. The limits are shown in both cases."""
-    view = {"kind": "assurance", "title": C.COPY["as_title"], "hero": None, "cards": [], "limits_title": C.COPY["as_limits_title"], "limits": C.limits(), "missing": None}
+    view = {"kind": "assurance", "title": C.COPY["as_title"], "hero": None, "stats": [], "cards": [], "limits_title": C.COPY["as_limits_title"], "limits": C.limits(), "missing": None}
     if audit is None:
         view["missing"] = C.text("as_missing", why=error or na())
         return view
@@ -499,14 +502,17 @@ def assurance_view(audit=None, error=None):
     row = next((r for r in dd.flight_status_rows(clean) if r.get("Group") == "all"), None)
     if row:
         view["hero"] = C.text("as_hero", n=fmt_int(row.get("Flights")), a=fmt_int(row.get("VALIDATED")), b=fmt_int(row.get("CONTEXT-DRIVEN")), c=fmt_int(row.get("INCONCLUSIVE")))
+    if row:
+        view["stats"] = [{"key": k, "value": fmt_int(row.get(col)), "label": C.COPY["as_stat_" + k]}
+                         for k, col in (("flights", "Flights"), ("validated", "VALIDATED"), ("context", "CONTEXT-DRIVEN"), ("inconclusive", "INCONCLUSIVE"))]
     folds = clean.get("folds") or []
     passed = sum(1 for f in folds if (f.get("binary_task") or {}).get("class_audit") == "PASS")
-    cards = [{"title": C.COPY["as_binary_title"], "text": C.text("as_binary", n=len(folds), p=passed)}, {"title": C.COPY["as_what_title"], "text": C.COPY["as_what"]}]
+    cards = [{"key": "binary", "title": C.COPY["as_binary_title"], "text": C.text("as_binary", n=len(folds), p=passed)}, {"key": "what", "title": C.COPY["as_what_title"], "text": C.COPY["as_what"]}]
     w = r81.get("widened") or {}
     s, g = w.get("shortcut") or {}, w.get("genuine") or {}
     if s and g:
-        cards.append({"title": C.COPY["as_rule_title"], "text": C.text("as_rule", n=s["n"] + g["n"], hit=s["hit"], n_shortcut=s["n"], fa=g["false_alarm"], n_genuine=g["n"])})
-    cards.append({"title": C.COPY["as_valid_title"], "text": C.COPY["as_valid"]})
+        cards.append({"key": "rule", "title": C.COPY["as_rule_title"], "text": C.text("as_rule", n=s["n"] + g["n"], hit=s["hit"], n_shortcut=s["n"], fa=g["false_alarm"], n_genuine=g["n"])})
+    cards.append({"key": "valid", "title": C.COPY["as_valid_title"], "text": C.COPY["as_valid"]})
     view["cards"] = cards
     return view
 

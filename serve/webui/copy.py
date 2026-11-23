@@ -161,6 +161,10 @@ COPY = {
     # ---- screen 3: how this was checked
     "as_title": "How this was checked",
     "as_hero": "Across {n} development flights, {a} had a validated explanation, {b} were context-driven and {c} inconclusive.",
+    "as_stat_flights": "Development flights",
+    "as_stat_validated": "Validated",
+    "as_stat_context": "Context-driven",
+    "as_stat_inconclusive": "Inconclusive",
     "as_binary_title": "The audit of the flag",
     "as_binary": "The check that the flag does not just read the flight profile was run on {n} models trained on different parts of the development data. {p} of {n} passed.",
     "as_what_title": "What the audit asks",

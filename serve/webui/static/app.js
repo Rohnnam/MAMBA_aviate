@@ -47,6 +47,34 @@ function stateIcon(code, shape) {
 const pill = s => el("span", { class: "pill s-" + s.code }, stateIcon(s.code, s.shape), el("span", {}, s.label));
 const live = o => (o.live ? el("span", { class: "live", "aria-label": o.live_label }, el("span", { class: "live-dot", "aria-hidden": "true" }), o.live_text) : null);
 
+/* ---------- the drawn aircraft, the instrument ring, the round gauges (decorative: hidden from assistive technology; the sentence next to each says the same in words) ---------- */
+const beacon = (x, y, r) => sv("g", {}, sv("circle", { class: "beacon", cx: x, cy: y, r }), sv("circle", { class: "beacon-ring", cx: x, cy: y, r })); // the anti-collision light, in the colour of the state
+function planeArt() {
+  return sv("svg", { class: "plane", viewBox: "0 0 640 260", "aria-hidden": "true", focusable: "false" },
+    sv("ellipse", { class: "gshadow", cx: 338, cy: 240, rx: 270, ry: 8 }), sv("use", { href: "#cessna", width: 640, height: 260 }), beacon(132, 33, 7));
+}
+function scene(code, withPlane) {
+  const g = sv("svg", { class: "art s-" + code, viewBox: "0 0 600 300", "aria-hidden": "true", focusable: "false" });
+  g.append(sv("circle", { class: "rg faint", cx: 430, cy: 150, r: 142 }), sv("circle", { class: "rg tick", cx: 430, cy: 150, r: 142 }), sv("circle", { class: "rg", cx: 430, cy: 150, r: 98 }), sv("circle", { class: "rg faint", cx: 430, cy: 150, r: 54 }),
+    sv("ellipse", { class: "cloud", cx: 110, cy: 270, rx: 150, ry: 26 }), sv("ellipse", { class: "cloud", cx: 310, cy: 292, rx: 210, ry: 30 }), sv("ellipse", { class: "cloud", cx: 540, cy: 276, rx: 120, ry: 22 }));
+  if (withPlane) g.append(sv("path", { class: "trail", d: "M168 158C110 166 60 158 8 170", "stroke-dasharray": "1 11" }), sv("path", { class: "trail", d: "M180 170C130 180 90 176 40 188", "stroke-dasharray": "1 15", opacity: ".6" }),
+    sv("g", { transform: "rotate(-6 340 150)" }, sv("use", { href: "#cessna", x: 130, y: 66, width: 420, height: 170 }), beacon(217, 88, 4.6)));
+  else g.append(sv("polygon", { class: "bug", points: "430,2 438,18 422,18" }), sv("path", { class: "trail", d: "M430 150 L430 70 M430 150 L486 176" }), sv("circle", { class: "bug", cx: 430, cy: 150, r: 6 }));
+  return g;
+}
+function arcXY(cx, cy, r, f) { const a = Math.PI * (1 - f); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
+function gauge(score, big, text) { // a half-round dial from 0 to 1
+  const f = Math.min(1, Math.max(0, Number(score) || 0)), cx = big ? 150 : 40, cy = big ? 150 : 42, r = big ? 110 : 32, [x, y] = arcXY(cx, cy, r, f);
+  const g = sv("svg", { class: big ? "gauge" : "gauge-mini", viewBox: big ? "0 0 300 190" : "0 0 80 48", width: big ? 300 : 80, height: big ? 190 : 48, "aria-hidden": "true", focusable: "false" });
+  g.append(sv("path", { class: "g-track", d: `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}` }));
+  if (f > 0) g.append(sv("path", { class: "g-val", d: `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}` }));
+  if (big) {
+    for (let i = 0; i <= 10; i++) { const [a, b] = arcXY(cx, cy, r + 16, i / 10), [c, d] = arcXY(cx, cy, r + (i % 5 ? 22 : 28), i / 10); g.append(sv("line", { class: "g-tick", x1: a.toFixed(1), y1: b.toFixed(1), x2: c.toFixed(1), y2: d.toFixed(1) })); }
+    g.append(sv("text", { class: "g-num", x: cx, y: cy - 6 }, text), sv("text", { class: "g-cap", x: cx - r, y: cy + 22 }, "0"), sv("text", { class: "g-cap", x: cx + r, y: cy + 22 }, "1"));
+  }
+  return g;
+}
+
 /* ---------- charts (hand drawn SVG, drawn at the width of their box) ---------- */
 const watch = (box, draw) => { const ro = new ResizeObserver(() => draw()); ro.observe(box); observers.push(ro); };
 function textEl(x, y, str, cls, anchor) { return sv("text", { x, y, class: cls, "text-anchor": anchor || "start" }, str); }
@@ -89,9 +117,10 @@ function sensorChart(c) {
     const pw = W - L - R, span = c.y_max - c.y_min || 1;
     const x = t => L + (c.t_max ? t / c.t_max : 0) * pw, y = v => T + ph - (c.y_max === c.y_min ? 0.5 : (v - c.y_min) / span) * ph;
     const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "chart", "aria-hidden": "true", focusable: "false" });
-    c.phases.forEach((p, i) => {
+    c.phases.forEach(p => {
       const x0 = x(p.start), x1 = x(p.end);
-      svg.append(sv("rect", { class: "band b" + (i % 2), x: x0, y: T, width: Math.max(0, x1 - x0), height: ph }));
+      svg.append(sv("rect", { class: "band p-" + String(p.key || "").replace(/[^a-z_]/g, ""), x: x0, y: T, width: Math.max(0, x1 - x0), height: ph })); // a colour for each phase; the name is written in the band
+
       if (x1 - x0 >= p.phase.length * 6.4 + 8) svg.append(textEl(x0 + 4, 16, p.phase, "cap"));
     });
     svg.append(sv("line", { class: "grid", x1: L, x2: W - R, y1: y(c.y_max), y2: y(c.y_max) }), sv("line", { class: "grid", x1: L, x2: W - R, y1: y(c.y_min), y2: y(c.y_min) }));
@@ -146,7 +175,8 @@ function historyChart(h) {
 }
 
 /* ---------- building blocks ---------- */
-const card = (id, title, ...kids) => el("section", { class: "card", "aria-labelledby": id }, el("h2", { id }, title), ...kids);
+const card = (id, title, ...kids) => el("section", { class: "card " + id, "aria-labelledby": id }, el("h2", { id }, title), ...kids);
+const readout = (label, value, detail) => el("div", { class: "readout" }, el("dt", {}, label), el("dd", {}, value, detail ? el("span", { class: "sub" }, detail) : null));
 const row = (label, value, detail) => el("div", { class: "kv" }, el("dt", {}, label), el("dd", {}, el("span", {}, value), detail ? el("span", { class: "sub" }, detail) : null));
 function disclosure(key, summary, suffix, ...kids) { // `suffix`: words that only a screen reader hears, so that three "Show the numbers" are told apart
   return el("details", { class: "disc", "data-k": key, open: openKeys.has(key) }, el("summary", {}, summary, suffix ? el("span", { class: "vh" }, " " + suffix) : null), el("div", { class: "disc-body" }, ...kids));
@@ -156,15 +186,21 @@ function table(head, rows, keys) {
 }
 
 /* ---------- screens ---------- */
+const panel = (code, text, art, ...more) => el("section", { class: "panel s-" + code }, el("div", { class: "panel-in" }, el("div", { class: "panel-text" }, ...text), art, ...more));
+
 function renderFleet(v) {
-  if (v.empty) return [el("h1", { class: "hero" }, v.empty.title), el("p", { class: "lead" }, v.empty.text)];
+  if (v.empty) return [panel("awaiting", [el("p", { class: "eyebrow" }, ui.nav_fleet), el("h1", { class: "display" }, v.empty.title), el("p", { class: "lead" }, v.empty.text)], scene("awaiting", true))];
+  const top = (v.cards.find(c => c.state.code !== "broken") || v.cards[0]).state.code; // the beacon of the picture is the colour of the worst state in the fleet
   return [
-    el("h1", { class: "hero" }, v.hero), v.detail ? el("p", { class: "lead" }, v.detail) : null,
+    panel(top, [el("p", { class: "eyebrow" }, ui.nav_fleet), el("h1", { class: "display" }, v.hero), v.detail ? el("p", { class: "lead" }, v.detail) : null,
+      el("ul", { class: "chips" }, v.legend.map(s => el("li", { class: "stat s-" + s.code }, stateIcon(s.code, s.shape), el("b", {}, s.count), el("span", {}, s.label))))], scene(top, true)),
     el("ul", { class: "tiles" }, v.cards.map(c => el("li", {}, el("article", { class: "tile s-" + c.state.code },
-      el("div", { class: "tile-top" }, el("h2", { class: "tile-id" }, el("a", { class: "tile-link", href: c.href }, c.id)), pill(c.state)),
-      el("p", { class: "tile-sub" }, c.state.sub), el("p", { class: "tile-meta" }, c.meta),
-      c.history ? el("div", { class: "tile-hist" }, miniHistory(c.history, c.history_label), c.score_text ? el("span", { class: "tile-score" }, c.score_text) : null) : null,
-      el("div", { class: "tile-foot" }, live(c), el("span", {}, c.maintenance)))))),
+      el("div", { class: "tile-art" }, planeArt(), el("div", { class: "tile-top" }, pill(c.state), live(c))),
+      el("div", { class: "tile-body" },
+        el("h2", { class: "tile-id" }, el("a", { class: "tile-link", href: c.href }, el("span", { class: "plate" }, c.id))),
+        el("p", { class: "tile-sub" }, c.state.sub), el("p", { class: "tile-meta" }, c.meta),
+        c.history ? el("div", { class: "tile-hist" }, el("div", { class: "gauge-s" }, typeof c.score === "number" ? gauge(c.score, false) : null, c.score_text ? el("span", { class: "tile-score" }, c.score_text) : null), miniHistory(c.history, c.history_label)) : null,
+        el("div", { class: "tile-foot" }, el("span", {}, c.maintenance))))))),
   ];
 }
 
@@ -179,42 +215,41 @@ function sensorBlock(s, w) {
 
 function renderAircraft(v) {
   const out = [el("a", { class: "back", href: "#/" }, "‹ " + ui.nav_fleet)];
-  out.push(el("header", { class: "card hdr" },
-    el("div", { class: "hdr-top" }, el("h1", { class: "title" }, v.id), pill(v.state), live(v)),
-    el("p", { class: "lead" }, v.headline), el("p", { class: "note" }, v.maintenance),
+  out.push(el("header", { class: "panel hdr s-" + v.state.code }, el("div", { class: "panel-in" },
+    el("div", { class: "panel-text" }, el("p", { class: "eyebrow" }, ui.nav_aircraft),
+      el("div", { class: "hdr-top" }, el("h1", { class: "plate" }, v.id), pill(v.state), live(v)),
+      el("p", { class: "lead" }, v.headline), el("p", { class: "note" }, v.maintenance)), scene(v.state.code, true),
     v.flights.length ? el("nav", { class: "flights", "aria-label": v.flights_label }, el("ul", {}, v.flights.map(f => el("li", {}, el("a", { class: "chip s-" + f.state, href: f.href, "aria-label": f.aria, "aria-current": f.selected ? "true" : null },
       sv("svg", { class: "chipico", viewBox: "0 0 14 14", width: 14, height: 14, "aria-hidden": "true", focusable: "false" }, glyph(f.shape, 7, 7, 5.5, "dot s-" + f.state)),
-      el("span", {}, f.flight_id), el("span", { class: "chip-score" }, f.score_text)))))) : null));
+      el("span", {}, f.flight_id), el("span", { class: "chip-score" }, f.score_text)))))) : null)));
   if (v.broken) out.push(el("p", { class: "card note" }, v.broken));
   const s = v.sections;
   if (!s) return out;
   if (s.where) {
     const w = s.where;
     out.push(card("h-where", w.title,
-      el("dl", { class: "inset" }, w.system ? row(w.system.label, w.system.name, w.system.detail) : null, w.issue ? row(w.issue.label, w.issue.name, w.issue.of) : null),
+      el("dl", { class: "readouts" }, w.system ? readout(w.system.label, w.system.name, w.system.detail) : null, w.issue ? readout(w.issue.label, w.issue.name, w.issue.of) : null),
       w.no_system ? el("p", { class: "note" }, w.no_system) : null, w.issue_none ? el("p", { class: "note" }, w.issue_none) : null,
       w.issue && w.issue.all.length ? disclosure("issues", w.issue.all_label, null, el("ul", { class: "plain" }, w.issue.all.map(n => el("li", {}, n)))) : null,
       el("h3", { class: "sec" }, w.sensors_title), w.sensors_none ? el("p", { class: "note" }, w.sensors_none) : null,
-      w.sensors.map(x => sensorBlock(x, w)),
+      w.sensors.length ? el("div", { class: "sensors" }, w.sensors.map(x => sensorBlock(x, w))) : null,
       w.match ? el("p", {}, w.match) : null, w.units_note ? el("p", { class: "note" }, w.units_note) : null, el("p", { class: "note" }, w.draft), el("p", { class: "note" }, w.weak)));
   }
   const u = s.sure;
-  const meter = el("div", { class: "meter", role: "meter", "aria-valuemin": 0, "aria-valuemax": 1, "aria-valuenow": u.score, "aria-valuetext": u.score_text, "aria-label": u.label }, el("div", { class: "fill" }));
-  meter.firstChild.style.width = Math.round(u.score * 100) + "%";
-  out.push(card("h-sure", u.title, el("p", { class: "meter-head" }, el("span", { class: "big" }, u.score_text), el("span", { class: "sub" }, u.label)), meter,
-    el("p", { class: "note" }, u.what), el("p", { class: "note" }, u.coverage + " " + u.holdout)));
+  const meter = el("div", { class: "gauge-box", role: "meter", "aria-valuemin": 0, "aria-valuemax": 1, "aria-valuenow": u.score, "aria-valuetext": u.score_text, "aria-label": u.label }, gauge(u.score, true, u.score_text), el("span", { class: "sub" }, u.label));
+  const cSure = card("h-sure", u.title, meter, el("p", { class: "note" }, u.what), el("p", { class: "note" }, u.coverage + " " + u.holdout));
   const t = s.trust;
   const bar = t.bar ? el("div", { class: "stack", role: "img", "aria-label": t.bar.aria }, t.bar.segments.map(g => { const seg = el("div", { class: "seg-" + g.key }); seg.style.flexGrow = Math.max(g.share, 0.001); return seg; })) : null;
-  out.push(card("h-trust", t.title,
+  const cTrust = card("h-trust", t.title,
     el("p", { class: "verdict" }, sv("svg", { class: "ico v-" + t.icon, viewBox: "0 0 18 18", width: 18, height: 18, "aria-hidden": "true", focusable: "false" },
       t.icon === "check" ? [sv("circle", { class: "fill", cx: 9, cy: 9, r: 8 }), sv("path", { class: "markline", d: "M5.2 9.3l2.5 2.5 5-5.4" })]
         : t.icon === "alert" ? [glyph("diamond", 9, 9, 8, "fill"), sv("rect", { class: "mark", x: 8.2, y: 5.6, width: 1.6, height: 4.4, rx: 0.8 }), sv("circle", { class: "mark", cx: 9, cy: 12, r: 1 })]
           : [sv("circle", { class: "ring", cx: 9, cy: 9, r: 7.2 }), sv("rect", { class: "fill", x: 5.6, y: 8.2, width: 6.8, height: 1.6, rx: 0.8 })]), el("span", {}, t.text)),
     t.bar ? [el("h3", { class: "sec" }, t.bar.title), bar, el("ul", { class: "legend" }, t.bar.segments.map(g => el("li", {}, el("span", { class: "sw sw-" + g.key, "aria-hidden": "true" }), el("span", {}, g.label), el("span", { class: "pct" }, g.percent))))] : null,
-    t.no_shares ? el("p", { class: "note" }, t.no_shares) : null, t.basis ? el("p", { class: "note" }, t.basis) : null));
+    t.no_shares ? el("p", { class: "note" }, t.no_shares) : null, t.basis ? el("p", { class: "note" }, t.basis) : null);
   const l = s.limits;
-  out.push(card("h-env", l.title, el("p", { class: l.state === "some" ? "strong" : "" }, l.text), l.rows.length ? el("ul", { class: "plain" }, l.rows.map(r => el("li", {}, r.text))) : null, l.caution ? el("p", { class: "note" }, l.caution) : null));
-  if (s.context) out.push(card("h-ntsb", s.context.title, el("p", {}, s.context.text)));
+  const cEnv = card("h-env", l.title, el("p", { class: l.state === "some" ? "strong" : "" }, l.text), l.rows.length ? el("ul", { class: "plain" }, l.rows.map(r => el("li", {}, r.text))) : null, l.caution ? el("p", { class: "note" }, l.caution) : null);
+  out.push(el("div", { class: "grid2" }, cSure, cTrust), el("div", { class: "grid2" }, cEnv, s.context ? card("h-ntsb", s.context.title, el("p", {}, s.context.text)) : null));
   const h = s.history;
   out.push(card("h-hist", h.title, h.points.length ? [historyChart(h), el("p", { class: "note" }, h.order),
     disclosure("hist", ui.show_numbers, h.numbers_for, table({ flight: h.table_head.flight, score: h.table_head.score, state: h.table_head.state }, h.points.map(p => ({ flight: p.flight_id, score: p.score_text, state: p.state_label })), ["flight", "score", "state"]))] : null));
@@ -227,9 +262,11 @@ function renderAircraft(v) {
   return out;
 }
 
+const BADGES = { binary: ["i-shield", "b0"], what: ["i-lens", "b1"], rule: ["i-rule", "b2"], valid: ["i-seal", "b3"] };
 function renderAssurance(v) {
-  return [el("h1", { class: "hero" }, v.hero || v.title), v.missing ? el("p", { class: "lead" }, v.missing) : null,
-    el("div", { class: "grid2" }, v.cards.map((c, i) => card("as" + i, c.title, el("p", {}, c.text)))),
+  return [panel("awaiting", [el("p", { class: "eyebrow" }, ui.nav_assurance), el("h1", { class: "display sm" }, v.hero || v.title), v.missing ? el("p", { class: "lead" }, v.missing) : null], scene("awaiting", false)),
+    v.stats && v.stats.length ? el("ul", { class: "nums" }, v.stats.map(n => el("li", { class: "num n-" + n.key }, el("b", {}, n.value), el("span", {}, n.label)))) : null,
+    el("div", { class: "grid2" }, v.cards.map((c, i) => { const b = BADGES[c.key] || BADGES.valid; return card("as" + i, c.title, el("span", { class: "badge " + b[1] }, sv("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }, sv("use", { href: "#" + b[0] }))), el("p", {}, c.text)); })),
     card("as-limits", v.limits_title, el("ul", { class: "plain limits" }, v.limits.map(x => el("li", {}, x)))),
     v.engineering ? el("p", {}, el("a", { class: "link", href: v.engineering.url, rel: "noopener noreferrer" }, v.engineering.label)) : null];
 }

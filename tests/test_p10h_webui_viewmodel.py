@@ -451,3 +451,41 @@ def test_the_error_screens():
     assert n["text"] == "There is no aircraft N9 in the fleet." and n["back"] is True and n["retry"] is False
     assert V.error_view("bad", url="u")["error"]["title"] == "The service answered with something unreadable" and V.error_view("page")["error"]["retry"] is True
     assert pycopy.deepcopy(V.error_view("unreachable"))["error"]["text"].endswith("Retrying.")
+
+
+# ---------------------------------------------------------------------------------------------- DEC-84: what the new look reads from the view models
+def test_the_fleet_legend_has_a_line_for_each_state_with_its_count_its_label_and_its_shape():
+    rows = [row("A-awaiting"), row("B-noflag", G.report("B", "f", 0.2, flag=False)), row("C-caution", G.report("C", "f", 0.7, status="INCONCLUSIVE")),
+            row("D-attn-low", G.report("D", "f", 0.8)), row("E-attn-high", G.report("E", "f", 0.99))]
+    lg = V.fleet_view(rows)["legend"]
+    assert [(i["code"], i["count"]) for i in lg] == [("attention", 2), ("caution", 1), ("no_flag", 1), ("awaiting", 1)]
+    assert [i["label"] for i in lg] == [C.COPY["state_attention"], C.COPY["state_caution"], C.COPY["state_no_flag"], C.COPY["state_awaiting"]]
+    assert [i["shape"] for i in lg] == ["triangle", "diamond", "circle", "dash"] and all("sub" not in i for i in lg)  # a shape for every state; the sub-label is the card's, not the legend's
+
+
+def test_a_state_with_no_aircraft_still_has_its_line_and_the_unreadable_line_is_there_only_when_one_is_unreadable():
+    lg = V.fleet_view([row("B", G.report("B", "f", 0.2, flag=False))])["legend"]
+    assert [(i["code"], i["count"]) for i in lg] == [("attention", 0), ("caution", 0), ("no_flag", 1), ("awaiting", 0)]  # a zero is shown as a zero, not left out
+    bad = {"aircraft_id": "BAD", "n_flights": "many", "last_flight_id": "x", "validity_status": "VALIDATED", "flag_raised": True}
+    lg = V.fleet_view([row("A", good()), bad])["legend"]
+    assert [(i["code"], i["count"]) for i in lg][-1] == ("broken", 1) and len(lg) == 5
+    assert [i["count"] for i in V.fleet_view([])["legend"]] == [0, 0, 0, 0]
+
+
+def test_the_assurance_numbers_are_the_ones_of_the_sentence_and_the_cards_have_keys():
+    audit = dd.load_audit(ROOT)
+    v = V.assurance_view(audit)
+    row_all = next(r for r in dd.flight_status_rows(audit["clean"]) if r["Group"] == "all")
+    assert [s["key"] for s in v["stats"]] == ["flights", "validated", "context", "inconclusive"]
+    assert [s["value"] for s in v["stats"]] == [f"{row_all[c]:,}" for c in ("Flights", "VALIDATED", "CONTEXT-DRIVEN", "INCONCLUSIVE")]
+    assert [s["label"] for s in v["stats"]] == ["Development flights", "Validated", "Context-driven", "Inconclusive"]
+    assert all(s["value"] in v["hero"] for s in v["stats"])  # the readouts and the sentence cannot disagree: both come from the same row
+    assert [c["key"] for c in v["cards"]] == ["binary", "what", "rule", "valid"]
+    assert V.assurance_view(error="why")["stats"] == []
+
+
+def test_a_phase_of_a_chart_has_its_key_so_that_the_band_has_one_colour_for_one_phase():
+    rep = good(top=("E1 RPM",))
+    c = V.sensor_view(G.flight_x(1), G.CHANNELS, {"hz": 1}, rep, {})["charts"]["E1 RPM"]
+    assert c["phases"]
+    assert all(p["key"] in C.PHASE_NAMES and C.PHASE_NAMES[p["key"]] == p["phase"] for p in c["phases"])  # the key and the written name are one phase

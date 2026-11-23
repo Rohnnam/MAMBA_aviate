@@ -1,4 +1,4 @@
-"""DEC-82 and DEC-83 (package P10H) and what the web UI is not allowed to do: read only, no model, no HOLDOUT, no text from a model; and the sentence table is in step with the code.
+"""DEC-82, DEC-83 and DEC-84 (package P10H) and what the web UI is not allowed to do: read only, no model, no HOLDOUT, no text from a model; and the sentence table is in step with the code.
 
 The records are read from docs/decisions.md and the table of sentences from docs/webui_copy.md.
 """
@@ -77,6 +77,19 @@ def test_dec83_names_the_limits_and_the_flag_that_the_owner_flips():
     assert "HOLDOUT_EVALUATED" in d and "sets it to True when P11.1 is done" in d
     for words in ("airworthiness determination", "not a clearance", "37%", "one flight school", "40 to 45 in 100", "9 of 19", "drafts", "four development models", "one training seed", "NTSB counts are context only"):
         assert words in d, words
+
+
+def test_dec84_is_present_once_after_dec83_and_says_what_it_changes_and_what_it_does_not():
+    heads = re.findall(r"(?m)^## (DEC-\d+)\s*$", (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
+    assert heads.count("DEC-84") == 1 and heads.index("DEC-84") == heads.index("DEC-83") + 1
+    d = records()["DEC-84"]
+    for item in "abcdefghi":
+        assert f"\n({item}) " in d, item
+    for word in ("Do not drift", "bland", "Cessna 172", "not a statement about the aircraft", "No state is green", "cyan", "WCAG 2.2.2", "three times", "56 KB", "Docker", "R10", "R17",
+                 "legend", "stats", "as_stat_*", "docs/webui_copy.md", "never glass", "No test of safety", "Safari", "screen reader", "no screen, route, sentence or limit"):
+        assert word.lower() in d.lower(), word
+    for k in ("state_attention", "state_caution", "state_no_flag", "state_awaiting", "as_stat_flights", "as_stat_validated", "as_stat_context", "as_stat_inconclusive"):
+        assert C.COPY[k] in d, k  # the labels of the record are the labels of the page
 
 
 def test_no_tag_was_made_and_the_locked_paths_are_untouched():

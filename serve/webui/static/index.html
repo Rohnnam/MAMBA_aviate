@@ -5,15 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>{{app_name}}</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23007AFF' d='M12 2.5c1 0 1.6.9 1.6 2.2V9l8.4 4.6v2l-8.4-2.2v4.1l2.2 1.6v1.6L12 20l-3.8.7v-1.6l2.2-1.6v-4.1L2 15.6v-2L10.4 9V4.7c0-1.3.6-2.2 1.6-2.2z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230A66FF'/%3E%3Cpath fill='%23fff' d='M12 3.5c.9 0 1.4.8 1.4 1.9V9.5l7 3.8v1.7l-7-1.8v3.4l1.8 1.3v1.4L12 18.9l-3.2.4v-1.4l1.8-1.3v-3.4l-7 1.8v-1.7l7-3.8V5.4c0-1.1.5-1.9 1.4-1.9z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 <a class="skip" href="#main">{{skip_link}}</a>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E9EFFA"/><stop offset="1" stop-color="#A9B7D2"/></linearGradient>
+    <linearGradient id="gWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BCC8E0"/></linearGradient>
+    <linearGradient id="gStripe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22D3F5"/><stop offset=".55" stop-color="#2D7CFF"/><stop offset="1" stop-color="#7A4DFF"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1B45"/><stop offset="1" stop-color="#3A6BC4"/></linearGradient>
+    <symbol id="cessna" viewBox="0 0 640 260">
+      <ellipse cx="338" cy="240" rx="270" ry="8" fill="#000" opacity=".3"/>
+      <path d="M238 114 160 36 104 36 72 128 130 132z" fill="url(#gBody)"/>
+      <path d="M160 36 104 36 96 58 182 58z" fill="url(#gStripe)"/>
+      <path d="M110 40 90 126" stroke="#9FB0CF" stroke-width="1.4" fill="none"/>
+      <path d="M58 134C110 118 170 120 214 128L206 136C160 134 110 138 58 142z" fill="url(#gWing)"/>
+      <path d="M58 138 140 128C190 123 232 117 268 106 285 100 292 92 308 88L396 84C414 84 426 92 446 108L452 112C500 116 560 122 598 130 608 134 612 142 612 152 612 166 606 174 596 178L470 185C440 186 420 186 400 186L300 185C240 183 150 160 58 142z" fill="url(#gBody)"/>
+      <path d="M96 143C170 141 250 139 330 135L452 130C520 130 572 136 602 147L602 155C572 146 520 140 452 141L330 146C250 150 170 150 96 148z" fill="url(#gStripe)"/>
+      <path d="M318 98 396 95C410 95 424 103 446 117L446 123 318 123zM272 110 306 100 306 123 262 124z" fill="url(#gGlass)"/>
+      <path d="M332 99 362 98 344 121 324 121z" fill="#fff" opacity=".2"/>
+      <path d="M372 96 372 123" stroke="#DDE5F4" stroke-width="4"/>
+      <path d="M456 114C462 140 462 160 458 184" stroke="#B5C2DA" stroke-width="1.5" fill="none"/>
+      <path d="M560 158C574 156 590 158 596 164L596 172C584 174 568 172 560 168z" fill="#1B2438" opacity=".85"/>
+      <path d="M404 186 386 84" stroke="#7F8FB0" stroke-width="6" stroke-linecap="round"/>
+      <path d="M404 186 386 84" stroke="#D3DCEE" stroke-width="2" stroke-linecap="round" transform="translate(-1.5 0)"/>
+      <path d="M334 64 444 62C454 62 460 67 460 73 460 79 454 83 444 83L334 86C327 86 324 80 324 75 324 69 327 64 334 64z" fill="url(#gWing)"/>
+      <path d="M330 85 444 82" stroke="#8D9CBB" stroke-width="1.5" fill="none"/>
+      <path d="M372 184 366 212M512 184 522 210" stroke="#7F8FB0" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="370" cy="226" r="14" fill="#141A2C"/><circle cx="526" cy="227" r="13" fill="#141A2C"/>
+      <ellipse cx="368" cy="219" rx="36" ry="16" fill="url(#gBody)"/><ellipse cx="526" cy="218" rx="22" ry="11" fill="url(#gBody)"/>
+      <ellipse cx="606" cy="154" rx="5" ry="66" fill="#fff" opacity=".2"/>
+      <path d="M606 92 606 216" stroke="#fff" stroke-width="3" opacity=".4"/>
+      <path d="M598 134C616 138 630 148 632 154 630 160 616 170 598 174z" fill="url(#gBody)"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 4.8 5.6v5.7c0 4.4 3 7.9 7.2 9.4 4.2-1.5 7.2-5 7.2-9.4V5.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m8.6 12 2.4 2.4 4.4-4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15.2 15.2 5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-rule" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="9" cy="7" r="2.3" fill="#fff" stroke="currentColor" stroke-width="1.9"/><circle cx="15.5" cy="12" r="2.3" fill="#fff" stroke="currentColor" stroke-width="1.9"/><circle cx="8" cy="17" r="2.3" fill="#fff" stroke="currentColor" stroke-width="1.9"/></symbol>
+    <symbol id="i-seal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m8.2 12.2 2.6 2.6 5-5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
 <header class="bar">
   <div class="bar-in">
     <a class="brand" href="#/">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 2.5c1 0 1.6.9 1.6 2.2V9l8.4 4.6v2l-8.4-2.2v4.1l2.2 1.6v1.6L12 20l-3.8.7v-1.6l2.2-1.6v-4.1L2 15.6v-2L10.4 9V4.7c0-1.3.6-2.2 1.6-2.2z"/></svg>
+      <span class="mark"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2.5c1 0 1.6.9 1.6 2.2V9l8.4 4.6v2l-8.4-2.2v4.1l2.2 1.6v1.6L12 20l-3.8.7v-1.6l2.2-1.6v-4.1L2 15.6v-2L10.4 9V4.7c0-1.3.6-2.2 1.6-2.2z"/></svg></span>
       <span>{{app_name}}</span>
     </a>
     <nav class="seg" aria-label="{{nav_label}}">
@@ -25,7 +61,7 @@
   </div>
 </header>
 <main id="main" tabindex="-1" aria-busy="true">
-  <div class="skeleton" aria-hidden="true"><div class="sk sk-hero"></div><div class="sk sk-line"></div><div class="sk-grid"><div class="sk sk-card"></div><div class="sk sk-card"></div></div></div>
+  <div class="skeleton" aria-hidden="true"><div class="sk sk-panel"></div><div class="sk-grid"><div class="sk sk-card"></div><div class="sk sk-card"></div></div></div>
 </main>
 <footer class="foot"><button type="button" class="linkbtn" id="about-open">{{about_link}}</button></footer>
 <dialog id="about" aria-labelledby="about-title"></dialog>

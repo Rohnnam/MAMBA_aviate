@@ -157,6 +157,10 @@ The README that the brief of P10.H mentions is not in the repository; the claims
 | `fleet_detail_broken` | {b} could not be read. | the UI's own wording |
 | `as_title` | How this was checked | the UI's own wording |
 | `as_hero` | Across {n} development flights, {a} had a validated explanation, {b} were context-driven and {c} inconclusive. | docs/results/P8_clean.json `status_counts.all` (flight_status_rows of serve/dashdata.py); DEC-67 (a): 8726 VALIDATED, 3 CONTEXT-DRIVEN, 427 INCONCLUSIVE of 9156 DEV flights |
+| `as_stat_flights` | Development flights | the UI's own wording; the number under it is the one of `as_hero` (docs/results/P8_clean.json `status_counts.all`; DEC-67 (a)) |
+| `as_stat_validated` | Validated | the UI's own wording; the number under it is the one of `as_hero` (docs/results/P8_clean.json `status_counts.all`; DEC-67 (a)) |
+| `as_stat_context` | Context-driven | the UI's own wording; the number under it is the one of `as_hero` (docs/results/P8_clean.json `status_counts.all`; DEC-67 (a)) |
+| `as_stat_inconclusive` | Inconclusive | the UI's own wording; the number under it is the one of `as_hero` (docs/results/P8_clean.json `status_counts.all`; DEC-67 (a)) |
 | `as_binary_title` | The audit of the flag | the UI's own wording |
 | `as_binary` | The check that the flag does not just read the flight profile was run on {n} models trained on different parts of the development data. {p} of {n} passed. | docs/results/P8_clean.json `folds[].binary_task.class_audit`; DEC-67 (a): PASS in 4 of 4 fold models |
 | `as_what_title` | What the audit asks | the UI's own wording |
