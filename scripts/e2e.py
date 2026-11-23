@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """P10.11. The end-to-end check of the Dockerized service (G10.4), the same check against a service that runs already, the comparison of the CPU image and the GPU
-image (G10.5) and the numbers of R10.1.  Rules and readings: DEC-79.
+image (G10.5) and the numbers of R10.1.  Rules and readings: DEC-79. Since DEC-85 the dashboard of the images is the web UI (serve/webui), and the checks of it are web_ui_checks.
 
   python scripts/e2e.py run [--variant cpu|gpu]      1. start compose (own project name, own volumes, free local ports)
                                                      2. upload 3 DEV flights (CSV)    3. stream 1 DEV flight (WebSocket)    4. check all reports
@@ -312,7 +312,7 @@ def validate_schema(text):
         return f"{type(e).__name__}: {str(e)[:400]}"
 
 
-def run_checks(*, api_url, root, cache_dir, names, flights, expect, tol, r_source, dashboard_url=None, echo=True):
+def run_checks(*, api_url, root, cache_dir, names, flights, expect, tol, r_source, dashboard_url=None, dashboard_kind="webui", echo=True):
     """Steps 2 to 4 against a service that answers at api_url. Returns the result dict (without the Docker parts)."""
     import httpx
     import numpy as np
@@ -442,8 +442,10 @@ def run_checks(*, api_url, root, cache_dir, names, flights, expect, tol, r_sourc
             result["r"] = {k: [float(v) for v in vec] for k, vec in up.items()}
         elif r_source is not None:
             ck.add("R: stream against upload is checked on R", False, "no representation was read from the store")
-        # the dashboard answers
-        if dashboard_url:
+        # the dashboard answers (DEC-85: the web UI is the dashboard of the images; the Streamlit checks of the first run stay for --dashboard-kind streamlit)
+        if dashboard_url and dashboard_kind == "webui":
+            web_ui_checks(ck, client, dashboard_url, parsed, flights, fid0)
+        elif dashboard_url:
             try:
                 d = client.get(dashboard_url.rstrip("/") + "/_stcore/health")
                 ck.add("dashboard: /_stcore/health", d.status_code == 200 and d.text.strip() == "ok", f"HTTP {d.status_code}, {d.text.strip()[:40]!r}")
@@ -460,6 +462,58 @@ def run_checks(*, api_url, root, cache_dir, names, flights, expect, tol, r_sourc
     result["passed"] = ck.passed
     return result
 
+
+def web_ui_checks(ck, client, base, parsed, flights, fid0):
+    """DEC-85: the web UI of the images (serve/webui) answers, and what it shows for the two aircraft is what the service reported. Reads only (GET).
+    The state rule is written out here on purpose (DEC-83 (d)): flag not raised = no flag; raised and VALIDATED = attention; raised otherwise = caution."""
+    base = base.rstrip("/")
+
+    def expected_state(rep):
+        if not rep["binary_flag"]["value"]:
+            return "no_flag"
+        return "attention" if rep["validity_status"] == "VALIDATED" else "caution"
+
+    try:
+        h = client.get(base + "/healthz")
+        ck.add("web UI: /healthz", h.status_code == 200 and h.json() == {"ok": True}, f"HTTP {h.status_code}, {h.text.strip()[:40]!r}")
+    except Exception as e:
+        ck.add("web UI: /healthz", False, f"{type(e).__name__}: {e}")
+    try:
+        pg = client.get(base + "/")
+        csp = pg.headers.get("content-security-policy", "")
+        has_boot = 'id="boot"' in pg.text
+        ck.add("web UI: the page is served with its content security policy", pg.status_code == 200 and has_boot and "default-src 'self'" in csp,
+               f"HTTP {pg.status_code}, boot data {has_boot}, policy {csp[:40]!r}")
+    except Exception as e:
+        ck.add("web UI: the page is served with its content security policy", False, f"{type(e).__name__}: {e}")
+    latest = {AIRCRAFT_UP: f"e2e-{flights[-1][0]}", AIRCRAFT_STREAM: fid0}
+    try:
+        fl = client.get(base + "/api/fleet")
+        cards = {c["id"]: c for c in fl.json().get("cards", [])} if fl.status_code == 200 else {}
+        bad = [a for a, f in latest.items() if (a, f) in parsed and cards.get(a, {}).get("state", {}).get("code") != expected_state(parsed[(a, f)])]
+        ck.add("web UI: the fleet screen has both aircraft, each in the state of its latest report", fl.status_code == 200 and AIRCRAFT_UP in cards and AIRCRAFT_STREAM in cards and not bad,
+               f"HTTP {fl.status_code}, aircraft {sorted(cards)}, wrong state: {bad}")
+    except Exception as e:
+        ck.add("web UI: the fleet screen has both aircraft, each in the state of its latest report", False, f"{type(e).__name__}: {e}")
+    for ac, fid in latest.items():
+        name = f"web UI: the screen of {ac} shows its latest flight, its state and its score"
+        try:
+            rep = parsed.get((ac, fid))
+            if rep is None:
+                ck.add(name, False, "no report to compare with (its upload or stream failed)")
+                continue
+            r = client.get(f"{base}/api/aircraft/{ac}")
+            v = r.json() if r.status_code == 200 else {}
+            sure = ((v.get("sections") or {}).get("sure") or {})
+            ck.add(name, r.status_code == 200 and v.get("selected") == fid and v.get("state", {}).get("code") == expected_state(rep) and sure.get("score") == rep["maintenance_score"],
+                   f"HTTP {r.status_code}, flight {v.get('selected')!r}, state {v.get('state', {}).get('code')!r}, score {sure.get('score')!r}")
+        except Exception as e:
+            ck.add(name, False, f"{type(e).__name__}: {e}")
+    try:
+        r = client.get(base + "/api/aircraft/NO-SUCH-AIRCRAFT")
+        ck.add("web UI: an aircraft that does not exist is a 404 with a plain message", r.status_code == 404, f"HTTP {r.status_code}")
+    except Exception as e:
+        ck.add("web UI: an aircraft that does not exist is a 404 with a plain message", False, f"{type(e).__name__}: {e}")
 
 # ---------------------------------------------------------------------------------------------- G10.5
 def compare(cpu, gpu, tol):
@@ -571,13 +625,13 @@ def cmd_run(a):
                 return res
 
             res = run_checks(api_url=a.api_url, root=root, cache_dir=a.cache_dir, names=names, flights=flights, expect=expect, tol=tol, r_source=r_source if db else None,
-                             dashboard_url=a.dashboard_url)
+                             dashboard_url=a.dashboard_url, dashboard_kind=a.dashboard_kind)
         else:
             out["host"] = docker_prechecks(a.variant, root)
             cp = Compose(root, a.variant)
             logdir = Path(tempfile.mkdtemp(prefix="fleetstate_e2e_"))
             log = logdir / f"up_{a.variant}.log"
-            print(f"1. docker compose up ({a.variant} images, project {PROJECT}, api on 127.0.0.1:{cp.api_port}, dashboard on 127.0.0.1:{cp.dashboard_port}); log: {log}", flush=True)
+            print(f"1. docker compose up ({a.variant} images, project {PROJECT}, api on 127.0.0.1:{cp.api_port}, web UI on 127.0.0.1:{cp.dashboard_port}); log: {log}", flush=True)
             rc, secs = cp.up(log)
             out["timings_s"] = {"compose_up": secs}
             print(f"   exit {rc} after {secs:.0f} s", flush=True)
@@ -588,7 +642,7 @@ def cmd_run(a):
                 return write_result(out, a, 1)
             out["images"] = cp.images()
             res = run_checks(api_url=f"http://127.0.0.1:{cp.api_port}", root=root, cache_dir=a.cache_dir, names=names, flights=flights, expect=expect, tol=tol, r_source=cp.r_of,
-                             dashboard_url=f"http://127.0.0.1:{cp.dashboard_port}")
+                             dashboard_url=f"http://127.0.0.1:{cp.dashboard_port}", dashboard_kind="webui")
             if not res["passed"]:
                 print("--- the container logs:\n" + cp.logs_tail(60))
         t = out.get("timings_s", {})
@@ -642,7 +696,8 @@ def build_parser():
     ap.add_argument("--root", default=str(REPO), help="the repository (default: the one of this script)")
     ap.add_argument("--cache-dir", default=os.environ.get("FLEETSTATE_FLIGHT_CACHE"), help="the folder of the flight .npz files (default: <root>/data/cache/ngafid)")
     ap.add_argument("--api-url", help="test a service that runs already; no Docker is used")
-    ap.add_argument("--dashboard-url")
+    ap.add_argument("--dashboard-url", help="the web UI (or, with --dashboard-kind streamlit, the Streamlit dashboard) that runs already")
+    ap.add_argument("--dashboard-kind", choices=["webui", "streamlit"], default="webui", help="what the dashboard url is (DEC-85); the images run the web UI")
     ap.add_argument("--db", help="with --api-url: the SQLite file of that service (to read R)")
     ap.add_argument("--keep", action="store_true", help="leave the compose project up")
     ap.add_argument("--out")

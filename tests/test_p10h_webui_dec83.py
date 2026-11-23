@@ -94,7 +94,7 @@ def test_dec84_is_present_once_after_dec83_and_says_what_it_changes_and_what_it_
 
 def test_no_tag_was_made_and_the_locked_paths_are_untouched():
     assert subprocess.run(["git", "rev-parse", "-q", "--verify", "refs/tags/lock-P10"], cwd=ROOT, capture_output=True).returncode != 0 or not (ROOT / ".git").exists()
-    for p in ("docker/compose.yaml", "docker/Dockerfile.cpu", "docker/Dockerfile.gpu", "scripts/e2e.py", "requirements.lock", ".dockerignore"):
+    for p in ("requirements.lock", ".dockerignore"):  # DEC-85 (P10.I) changed the docker files and scripts/e2e.py on purpose; tests/test_p10i_docker_webui.py pins their changed lines
         r = subprocess.run(["git", "--no-pager", "diff", "--name-only", "e60914f", "--", p], cwd=ROOT, capture_output=True, text=True)
         if (ROOT / ".git").exists() and r.returncode == 0:
             assert r.stdout.strip() == "", p  # this package does not touch them
