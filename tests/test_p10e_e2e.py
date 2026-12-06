@@ -261,7 +261,7 @@ def test_an_R_that_is_missing_for_a_flight_fails(live):
     assert not res["passed"] and any(n.startswith("R: one stored representation") for n in failed(res))
 
 
-def test_the_dashboard_checks_pass_and_fail(live):
+def test_the_streamlit_dashboard_checks_still_pass_and_fail_when_asked_for(live):  # DEC-85: the images run the web UI; these are the checks of the first run
     from http.server import BaseHTTPRequestHandler, HTTPServer
 
     class H(BaseHTTPRequestHandler):
@@ -277,13 +277,195 @@ def test_the_dashboard_checks_pass_and_fail(live):
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
     try:
-        res = run(live, dashboard_url=f"http://127.0.0.1:{srv.server_port}")
+        res = run(live, dashboard_url=f"http://127.0.0.1:{srv.server_port}", dashboard_kind="streamlit")
         assert res["passed"] and any(c["name"].startswith("dashboard: /_stcore/health") and c["ok"] for c in res["checks"])
     finally:
         srv.shutdown()
-    res = run(live, dashboard_url="http://127.0.0.1:1")  # nothing listens there
+    res = run(live, dashboard_url="http://127.0.0.1:1", dashboard_kind="streamlit")  # nothing listens there
     assert not res["passed"] and any(n.startswith("dashboard:") for n in failed(res))
 
+
+
+# ---------------------------------------------------------------------------------------------- DEC-85: the web UI is the dashboard of the images
+def webui_server(w, api_url=None):
+    """The real web UI (serve/webui) on a free port, reading the toy service of the world. Returns (server, thread, url)."""
+    from serve import dashdata as dd
+    from serve.webui.app import create_app
+
+    ui = create_app(dd.ApiClient(api_url or w.url), logs=w.tmp / "logs", root=w.root, engineering=None)
+    server, th, port = start_server(ui)
+    return server, th, f"http://127.0.0.1:{port}"
+
+
+def stop_server(server, th):
+    server.should_exit = True
+    th.join(timeout=20)
+
+
+def test_the_web_ui_checks_pass_against_the_real_web_ui(live):
+    server, th, url = webui_server(live)
+    try:
+        res = run(live, dashboard_url=url)
+    finally:
+        stop_server(server, th)
+    names = [c["name"] for c in res["checks"] if c["name"].startswith("web UI:")]
+    assert res["passed"], failed(res)
+    assert len(names) == 6 and not any(c["name"].startswith("dashboard:") for c in res["checks"]), names  # healthz, page, fleet, two aircraft, a 404
+
+
+def test_the_web_ui_checks_fail_when_nothing_answers(live):
+    res = run(live, dashboard_url="http://127.0.0.1:1")
+    f = failed(res)
+    assert not res["passed"] and "web UI: /healthz" in f and any(n.startswith("web UI: the fleet screen") for n in f)
+
+
+def test_the_web_ui_checks_fail_when_the_ui_shows_a_state_that_the_service_did_not_report(live, monkeypatch):
+    from serve.webui import viewmodel as V
+
+    monkeypatch.setattr(V, "state_code", lambda *a, **k: "awaiting")  # a UI that shows every aircraft as waiting
+    server, th, url = webui_server(live)
+    try:
+        res = run(live, dashboard_url=url)
+    finally:
+        stop_server(server, th)
+    f = failed(res)
+    assert not res["passed"] and any(n.startswith("web UI: the fleet screen") for n in f) and any(n.startswith("web UI: the screen of E2E-UP") for n in f)
+
+
+def test_the_web_ui_checks_fail_when_the_ui_reads_another_service(live, tmp_path):
+    # a web UI whose service is not the one under test: it cannot show the aircraft of this run
+    server, th, url = webui_server(live, api_url="http://127.0.0.1:1")
+    try:
+        res = run(live, dashboard_url=url)
+    finally:
+        stop_server(server, th)
+    assert not res["passed"] and any(n.startswith("web UI: the fleet screen") for n in failed(res))
+
+
+def test_the_streamlit_checks_are_not_run_for_the_web_ui_and_the_web_ui_checks_are_not_run_without_an_address(live):
+    res = run(live)  # no dashboard address: no dashboard check at all
+    assert res["passed"] and not any(c["name"].startswith(("web UI:", "dashboard:")) for c in res["checks"])
+
+
+# ---------------------------------------------------------------------------------------------- DEC-85: web_ui_checks against a made-up web UI (every state, every way to be wrong)
+class _Resp:
+    def __init__(self, status=200, body=None, text=None, headers=None):
+        self.status_code, self._body, self.headers = status, body, headers or {}
+        self.text = text if text is not None else json.dumps(body)
+
+    def json(self):
+        return self._body
+
+
+class _UI:
+    """A stand-in web UI: a table from path to response. Answers 404 to a path that is not in it, and records every path that was asked (GET is the only method it has)."""
+
+    def __init__(self, routes):
+        self.routes, self.asked = routes, []
+
+    def get(self, url, **kw):
+        path = "/" + url.split("//", 1)[1].split("/", 1)[1]
+        self.asked.append(path)
+        return self.routes.get(path, _Resp(404, {}))
+
+
+def _rep(flag, status, score):
+    return {"binary_flag": {"value": flag}, "validity_status": status, "maintenance_score": score}
+
+
+FLIGHTS3 = [(5, None), (7, None), (9, None)]  # only the ids are read: the latest uploaded flight is e2e-9
+LATEST = {e2e.AIRCRAFT_UP: "e2e-9", e2e.AIRCRAFT_STREAM: "5"}
+
+
+def _good_ui(parsed, **change):
+    """The routes of a web UI that shows what the service reported; `change` replaces one route (by a key of the table below) to make it wrong."""
+    code = lambda r: "no_flag" if not r["binary_flag"]["value"] else "attention" if r["validity_status"] == "VALIDATED" else "caution"  # noqa: E731  the rule of DEC-83 (d), written again here
+    cards = [{"id": a, "state": {"code": code(parsed[(a, f)])}} for a, f in LATEST.items()]
+    r = {"/healthz": _Resp(200, {"ok": True}),
+         "/": _Resp(200, text='<html><script id="boot"></script></html>', headers={"content-security-policy": "default-src 'self'; img-src 'self'"}),
+         "/api/fleet": _Resp(200, {"cards": cards})}
+    for a, f in LATEST.items():
+        rep = parsed[(a, f)]
+        r[f"/api/aircraft/{a}"] = _Resp(200, {"selected": f, "state": {"code": code(rep)}, "sections": {"sure": {"score": rep["maintenance_score"]}}})
+    r["/api/aircraft/NO-SUCH-AIRCRAFT"] = _Resp(404, {"kind": "error"})
+    r.update(change)
+    return r
+
+
+def _ck(routes, parsed):
+    ck = e2e.Checks(echo=False)
+    ui = _UI(routes)
+    e2e.web_ui_checks(ck, ui, "http://ui", parsed, FLIGHTS3, LATEST[e2e.AIRCRAFT_STREAM])
+    return ck, ui
+
+
+STATES = [(False, "VALIDATED"), (False, "INCONCLUSIVE"), (True, "VALIDATED"), (True, "CONTEXT-DRIVEN"), (True, "INCONCLUSIVE")]
+
+
+@pytest.mark.parametrize("flag,status", STATES)
+def test_the_web_ui_checks_pass_for_every_state_when_the_ui_shows_what_the_service_reported(flag, status):
+    parsed = {(e2e.AIRCRAFT_UP, "e2e-9"): _rep(flag, status, 0.91), (e2e.AIRCRAFT_STREAM, "5"): _rep(True, "VALIDATED", 0.42)}
+    ck, ui = _ck(_good_ui(parsed), parsed)
+    assert ck.passed and len(ck.rows) == 6, [r for r in ck.rows if not r["ok"]]
+    assert set(ui.asked) == {"/healthz", "/", "/api/fleet", f"/api/aircraft/{e2e.AIRCRAFT_UP}", f"/api/aircraft/{e2e.AIRCRAFT_STREAM}", "/api/aircraft/NO-SUCH-AIRCRAFT"}  # nothing else was asked
+
+
+def _wrong(parsed, what):
+    """One thing wrong in the web UI: returns the routes and the name that must fail."""
+    up, st = f"/api/aircraft/{e2e.AIRCRAFT_UP}", f"/api/aircraft/{e2e.AIRCRAFT_STREAM}"
+    good = _good_ui(parsed)
+    fleet = good["/api/fleet"].json()
+    if what == "healthz":
+        return {"/healthz": _Resp(200, {"ok": False})}, "web UI: /healthz"
+    if what == "page without boot data":
+        return {"/": _Resp(200, text="<html></html>", headers={"content-security-policy": "default-src 'self'"})}, "web UI: the page is served"
+    if what == "page without policy":
+        return {"/": _Resp(200, text='<script id="boot"></script>')}, "web UI: the page is served"
+    if what == "card state":
+        cards = [{**c, "state": {"code": "awaiting"}} for c in fleet["cards"]]
+        return {"/api/fleet": _Resp(200, {"cards": cards})}, "web UI: the fleet screen"
+    if what == "one aircraft missing from the fleet":
+        return {"/api/fleet": _Resp(200, {"cards": fleet["cards"][:1]})}, "web UI: the fleet screen"
+    if what == "screen state":
+        v = {**good[up].json(), "state": {"code": "awaiting"}}
+        return {up: _Resp(200, v)}, f"web UI: the screen of {e2e.AIRCRAFT_UP}"
+    if what == "screen score":
+        v = good[st].json()
+        return {st: _Resp(200, {**v, "sections": {"sure": {"score": v["sections"]["sure"]["score"] + 0.01}}})}, f"web UI: the screen of {e2e.AIRCRAFT_STREAM}"
+    if what == "screen shows an older flight":
+        return {up: _Resp(200, {**good[up].json(), "selected": "e2e-5"})}, f"web UI: the screen of {e2e.AIRCRAFT_UP}"
+    if what == "screen is an error":
+        return {st: _Resp(502, {"kind": "error"})}, f"web UI: the screen of {e2e.AIRCRAFT_STREAM}"
+    if what == "missing aircraft is shown":
+        return {"/api/aircraft/NO-SUCH-AIRCRAFT": _Resp(200, {"kind": "aircraft"})}, "web UI: an aircraft that does not exist"
+    raise AssertionError(what)
+
+
+@pytest.mark.parametrize("what", ["healthz", "page without boot data", "page without policy", "card state", "one aircraft missing from the fleet", "screen state", "screen score",
+                                  "screen shows an older flight", "screen is an error", "missing aircraft is shown"])
+def test_each_web_ui_check_fails_when_its_own_thing_is_wrong_and_the_others_do_not(what):
+    parsed = {(e2e.AIRCRAFT_UP, "e2e-9"): _rep(True, "CONTEXT-DRIVEN", 0.91), (e2e.AIRCRAFT_STREAM, "5"): _rep(True, "VALIDATED", 0.42)}
+    change, name = _wrong(parsed, what)
+    ck, _ = _ck(_good_ui(parsed, **change), parsed)
+    bad = [r["name"] for r in ck.rows if not r["ok"]]
+    assert len(bad) == 1 and bad[0].startswith(name), (what, bad)  # exactly the check that looks at that thing
+
+
+def test_the_wrong_state_is_caught_for_each_state_of_the_rule():
+    # the rule of DEC-83 (d): a flagged VALIDATED report is attention and not caution, a flagged CONTEXT-DRIVEN or INCONCLUSIVE one is caution and not attention, an unflagged one is no flag
+    for flag, status, shown in [(True, "VALIDATED", "caution"), (True, "CONTEXT-DRIVEN", "attention"), (True, "INCONCLUSIVE", "attention"), (False, "VALIDATED", "attention"), (True, "VALIDATED", "no_flag")]:
+        parsed = {(e2e.AIRCRAFT_UP, "e2e-9"): _rep(flag, status, 0.5), (e2e.AIRCRAFT_STREAM, "5"): _rep(True, "VALIDATED", 0.42)}
+        routes = _good_ui(parsed)
+        routes["/api/fleet"] = _Resp(200, {"cards": [{"id": e2e.AIRCRAFT_UP, "state": {"code": shown}}, {"id": e2e.AIRCRAFT_STREAM, "state": {"code": "attention"}}]})
+        ck, _ = _ck(routes, parsed)
+        assert not ck.passed and any(r["name"].startswith("web UI: the fleet screen") and not r["ok"] for r in ck.rows), (flag, status, shown)
+
+
+def test_a_report_that_did_not_arrive_makes_its_screen_check_fail_and_does_not_crash():
+    parsed = {(e2e.AIRCRAFT_UP, "e2e-9"): _rep(True, "VALIDATED", 0.9)}  # the stream failed: no report of E2E-STREAM
+    routes = _good_ui({**parsed, (e2e.AIRCRAFT_STREAM, "5"): _rep(True, "VALIDATED", 0.42)})
+    ck, _ = _ck(routes, parsed)
+    assert not ck.passed and any(r["name"].startswith(f"web UI: the screen of {e2e.AIRCRAFT_STREAM}") and not r["ok"] for r in ck.rows)
 
 def test_the_cli_against_a_running_service_writes_the_record(live, capsys):
     out = live.tmp / "res.json"
@@ -465,37 +647,23 @@ class FakeDocker:
         return self.up_rc
 
 
-def dashboard_stub():
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-
-    class H(BaseHTTPRequestHandler):
-        def do_GET(self):
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(b"ok" if self.path.endswith("/_stcore/health") else b"<html></html>")
-
-        def log_message(self, *a):
-            pass
-
-    return H, HTTPServer
-
-
 def test_the_whole_run_with_a_fake_docker_passes_and_takes_the_project_down(world, monkeypatch, tmp_path, capsys):
     fd = FakeDocker(world)
     monkeypatch.setattr(e2e, "sh", fd.sh)
     monkeypatch.setattr(e2e, "run_to_file", fd.run_to_file)
     monkeypatch.setattr(e2e, "free_port", e2e.free_port)
-    H, HTTPServer = dashboard_stub()
-    # the dashboard of the fake: a small http server on the port the script will choose; the script picks its ports in Compose(), so start it when `up` is called
+    # the web UI of the fake: the real web UI on the port the script will choose; the script picks its ports in Compose(), so start it when `up` is called
     srv_holder = {}
     real_up = fd.run_to_file
 
     def up_with_dashboard(cmd, cwd, env, log_path, timeout):
         rc = real_up(cmd, cwd, env, log_path, timeout)
         if rc == 0 and "up" in cmd:
-            srv = HTTPServer(("127.0.0.1", int(env["FLEETSTATE_DASHBOARD_PORT"])), H)
-            threading.Thread(target=srv.serve_forever, daemon=True).start()
-            srv_holder["srv"] = srv
+            from serve import dashdata as dd
+            from serve.webui.app import create_app
+
+            ui = create_app(dd.ApiClient(f"http://127.0.0.1:{env['FLEETSTATE_API_PORT']}"), logs=world.tmp / "logs", root=world.root, engineering=None)
+            srv_holder["srv"], srv_holder["th"], _ = start_server(ui, int(env["FLEETSTATE_DASHBOARD_PORT"]))
         return rc
 
     monkeypatch.setattr(e2e, "run_to_file", up_with_dashboard)
@@ -504,12 +672,12 @@ def test_the_whole_run_with_a_fake_docker_passes_and_takes_the_project_down(worl
         rc = e2e.main(["run", "--root", str(world.root), "--cache-dir", str(world.cache), "--variant", "cpu", "--out", str(out)])
     finally:
         if "srv" in srv_holder:
-            srv_holder["srv"].shutdown()
+            stop_server(srv_holder["srv"], srv_holder["th"])
     text = capsys.readouterr().out
     assert rc == 0, text
     d = json.loads(out.read_text(encoding="utf-8"))
     assert d["mode"] == "compose" and d["passed"] and d["images"] == {"fleetstate:cpu": 987654321} and "compose_up" in d["timings_s"] and d["host"]["docker_root"] == "/var/lib/docker"
-    assert any(c["name"].startswith("dashboard: /_stcore/health") and c["ok"] for c in d["checks"])
+    assert any(c["name"] == "web UI: /healthz" and c["ok"] for c in d["checks"]) and not any(c["name"].startswith("dashboard:") for c in d["checks"])
     assert any(" up -d --build --wait --wait-timeout 900" in c for c in fd.calls) and any(" down -v --remove-orphans" in c for c in fd.calls)
     assert "R10.1" in text and "image fleetstate:cpu 0.99 GB" in text
 

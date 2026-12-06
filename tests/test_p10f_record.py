@@ -32,11 +32,14 @@ CPU_JSON = ROOT / "docs" / "results" / "P10E_e2e_cpu.json"
 G105_JSON = ROOT / "docs" / "results" / "P10E_g105.json"
 CPU_JSON_SHA = "ff93b7a7cf0b236dea4319694ef9f84eb0a7deb1638b3cd83ef50dbac6aea4d6"
 E2E_NEW_SHA = "a7f6406142f52d2da87056583165e57bfcb025356f0f46993525fc1f24beaeec"
+E2E_P10I_SHA = "d9741209a0a09c37b7a5d560750888ae5f49e78005c16523592a401d4291ded5"  # scripts/e2e.py after DEC-85 (P10.I): the web UI checks. E2E_NEW_SHA above is the file that DEC-80 names and that made no run
 E2E_OLD_SHA = "c43045e590e0dcb6a5cab312544d9a1ca22045c8037c53be08bb00007eaef5f9"  # the file that made the run (commit bda101a)
 CHECKS_SRC_SHA = "a2ffc235c9610df42fe6058083ba9a3b76dd25aafa011ca72e03ff3250857ac8"  # sha256 of the SOURCE TEXT of the 23 calls ck.add(...) of the file that made the run (text, not a syntax tree: ast.dump differs between Python versions)
 GPU_IMAGE_BYTES = 14828451713
 SERVICE_PATHS = ["serve", "docker", "grounding/report.py", "weights/MANIFEST.json", "requirements.lock"]  # lock-P10 paths and the lock of the dependencies
 DASHBOARD_FILES = ["serve/dashboard.py", "serve/dashdata.py"]  # the one part of serve/ that may change after the run (DEC-80 (k)); a change there has its own DEC
+DOCKER_P10I = ["docker/compose.yaml", "docker/Dockerfile.cpu", "docker/Dockerfile.gpu"]  # DEC-85: the web UI replaces the Streamlit app in the images; the exact changed lines are pinned in tests/test_p10i_docker_webui.py
+WEBUI_PATHS = ["serve/webui"]  # P10.H (DEC-83): a second app that the run did not describe (it is not in any image or compose file); a new folder, not a change of a service file
 
 
 def cpu():
@@ -89,8 +92,8 @@ def test_the_run_was_made_on_the_commit_of_p10e_and_the_service_files_are_unchan
     c = cpu()["git"]["commit"]
     assert git("merge-base", "--is-ancestor", c, "HEAD")[0] == 0
     assert git("log", "-1", "--format=%s", c)[1].startswith("P10.E: ")
-    rc, names = git("diff", "--name-only", c, "--", *SERVICE_PATHS, *[f":(exclude){f}" for f in DASHBOARD_FILES])
-    assert rc == 0 and names == "", names  # the run describes these files; lock-P10 will lock them (the two dashboard files are left out, DEC-80 (k))
+    rc, names = git("diff", "--name-only", c, "--", *SERVICE_PATHS, *[f":(exclude){f}" for f in DASHBOARD_FILES + WEBUI_PATHS + DOCKER_P10I])
+    assert rc == 0 and names == "", names  # the run describes these files; lock-P10 will lock them (the two dashboard files and the web UI are left out, DEC-80 (k), DEC-83; the three docker files of DEC-85 are left out and pinned line by line in test_p10i_docker_webui.py)
 
 
 @REAL_ONLY
@@ -122,11 +125,15 @@ def test_the_skipped_record_is_refused_for_a_cpu_run_that_did_not_pass():
 
 
 # ---------------------------------------------------------------------------------------------- scripts/e2e.py: what changed, what did not
-def _check_calls(source):
-    """The source text of every call ck.add(...) in the file, in file order."""
+def _check_calls(source, skip_function=None):
+    """The source text of every call ck.add(...) in the file, in file order. Calls inside the function `skip_function` are left out (DEC-85: web_ui_checks)."""
     tree = ast.parse(source)
+    skipped = set()
+    for fn in ast.walk(tree):
+        if isinstance(fn, ast.FunctionDef) and fn.name == skip_function:
+            skipped.update(id(n) for n in ast.walk(fn))
     nodes = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "add"
-             and isinstance(n.func.value, ast.Name) and n.func.value.id == "ck"]
+             and isinstance(n.func.value, ast.Name) and n.func.value.id == "ck" and id(n) not in skipped]
     nodes.sort(key=lambda n: (n.lineno, n.col_offset))
     segments = [ast.get_source_segment(source, n) for n in nodes]
     assert all(segments)
@@ -134,13 +141,15 @@ def _check_calls(source):
 
 
 def test_the_checks_of_the_script_are_those_of_the_run_that_made_g104():
-    segments = _check_calls((ROOT / "scripts" / "e2e.py").read_text(encoding="utf-8"))
+    # DEC-85 added web_ui_checks (new calls, in their own function); the 23 calls of the run (the Streamlit ones among them) are still in the file, in the same order, word for word
+    segments = _check_calls((ROOT / "scripts" / "e2e.py").read_text(encoding="utf-8"), skip_function="web_ui_checks")
     assert len(segments) == 23
     assert hashlib.sha256("\n".join(segments).encode()).hexdigest() == CHECKS_SRC_SHA
 
 
-def test_the_script_is_the_file_that_dec80_names():
-    assert hashlib.sha256((ROOT / "scripts" / "e2e.py").read_bytes()).hexdigest() == E2E_NEW_SHA
+def test_the_script_is_the_file_that_dec85_names_and_dec80_named_the_one_before():
+    assert hashlib.sha256((ROOT / "scripts" / "e2e.py").read_bytes()).hexdigest() == E2E_P10I_SHA
+    assert E2E_P10I_SHA in records()["DEC-85"] and E2E_NEW_SHA in records()["DEC-85"]  # DEC-85 names the file it changed
     d = records()["DEC-80"]
     assert E2E_NEW_SHA in d and E2E_OLD_SHA in d
 

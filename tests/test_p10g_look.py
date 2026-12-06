@@ -51,7 +51,8 @@ def test_the_images_carry_the_theme_file_to_the_folder_that_the_dashboard_starts
     for f in ("Dockerfile.cpu", "Dockerfile.gpu"):
         text = (ROOT / "docker" / f).read_text(encoding="utf-8")
         assert re.search(r"(?m)^WORKDIR /app$", text) and re.search(r"(?m)^COPY .*\. /app$", text), f  # the whole repository root, so .streamlit/ too
-    assert re.search(r"streamlit.*run.*serve/dashboard\.py", (ROOT / "docker" / "compose.yaml").read_text(encoding="utf-8"))  # started in /app, where the file is
+    # DEC-85: compose does not start the Streamlit app any more (the web UI is the dashboard of the images); the Streamlit app and its theme file stay in the image and in the repository (the engineering view)
+    assert "streamlit" not in (ROOT / "docker" / "compose.yaml").read_text(encoding="utf-8").lower().replace("not the streamlit app", "")
 
 
 # ---------------------------------------------------------------------------------------------- HTML, imports

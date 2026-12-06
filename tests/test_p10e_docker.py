@@ -133,7 +133,7 @@ def test_an_image_is_pinned_runs_as_a_user_and_starts_one_worker(df):
     assert users == ["fleet"] and [k for k, _ in parse_dockerfile(df)].index("USER") < [k for k, _ in parse_dockerfile(df)].index("CMD")
     cmd = json.loads(instr(df, "CMD")[0])
     assert cmd[:2] == ["uvicorn", "serve.api:app"] and "--workers" not in cmd and cmd[cmd.index("--port") + 1] == "8000"
-    assert instr(df, "EXPOSE") == ["8000 8501"] and instr(df, "WORKDIR") == ["/app"]
+    assert instr(df, "EXPOSE") == ["8000 8502"]  # DEC-85: the web UI is on 8502 and instr(df, "WORKDIR") == ["/app"]
 
 
 @pytest.mark.parametrize("df", [CPU, GPU], ids=["cpu", "gpu"])
@@ -503,9 +503,9 @@ def test_the_paths_of_the_volumes_are_the_paths_of_the_images():
 def test_the_ports_are_local_and_the_health_checks_ask_the_port_of_the_server():
     c = compose()
     api, dash = c["services"]["api"], c["services"]["dashboard"]
-    assert api["ports"] == ["127.0.0.1:${FLEETSTATE_API_PORT:-8000}:8000"] and dash["ports"] == ["127.0.0.1:${FLEETSTATE_DASHBOARD_PORT:-8501}:8501"]
-    assert "127.0.0.1:8000/v1/health" in api["healthcheck"]["test"][-1] and "127.0.0.1:8501/_stcore/health" in dash["healthcheck"]["test"][-1]
-    assert "--server.port=8501" in dash["command"] and "--server.address=0.0.0.0" in dash["command"] and "--global.developmentMode=false" in dash["command"] and "--server.headless=true" in dash["command"]
+    assert api["ports"] == ["127.0.0.1:${FLEETSTATE_API_PORT:-8000}:8000"] and dash["ports"] == ["127.0.0.1:${FLEETSTATE_DASHBOARD_PORT:-8502}:8502"]
+    assert "127.0.0.1:8000/v1/health" in api["healthcheck"]["test"][-1] and "127.0.0.1:8502/healthz" in dash["healthcheck"]["test"][-1]
+    assert dash["command"] == ["uvicorn", "serve.webui.app:app", "--host", "0.0.0.0", "--port", "8502"]  # DEC-85: one worker, the web UI (no Streamlit)
     assert dash["environment"] == {"FLEETSTATE_API": "http://api:8000"}
     assert dash["depends_on"] == {"api": {"condition": "service_healthy"}}
     for s in (api, dash):
@@ -557,5 +557,5 @@ def test_docker_compose_accepts_the_files_and_merges_them_as_intended(files):
     else:
         assert api["build"]["dockerfile"] == "docker/Dockerfile.cpu" and api["image"] == "fleetstate-api:cpu" and "deploy" not in api
     ports = {p["target"]: (p["host_ip"], str(p["published"])) for s in d["services"].values() for p in s["ports"]}
-    assert ports == {8000: ("127.0.0.1", "18000"), 8501: ("127.0.0.1", "18501")}
+    assert ports == {8000: ("127.0.0.1", "18000"), 8502: ("127.0.0.1", "18501")}
     assert Path([v["source"] for v in api["volumes"] if v["target"] == "/app/weights"][0]) == ROOT / "weights"

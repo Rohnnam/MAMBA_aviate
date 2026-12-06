@@ -1,8 +1,8 @@
-# FleetState: the service (api) and its dashboard (PLAN P10.10, DEC-79).
+# FleetState: the service (api) and its dashboard (PLAN P10.10, DEC-79). Since DEC-85 the dashboard is the web UI of DEC-83 and DEC-84 (serve/webui), not the Streamlit app.
 #   docker compose -f docker/compose.yaml up --build            the CPU image (works on any machine)
 #   docker compose -f docker/compose.yaml -f docker/compose.gpu.yaml up --build     the GPU image (needs the NVIDIA container toolkit)
 # Volumes: the weights (a folder of the repository, read only), the SQLite file and the flight logs (named volumes that Docker keeps).
-# The ports are bound to 127.0.0.1: the service has no authentication and no TLS (DEC-77 (q)). Change the ports with FLEETSTATE_API_PORT and FLEETSTATE_DASHBOARD_PORT.
+# The ports are bound to 127.0.0.1: the service has no authentication and no TLS (DEC-77 (q)). Change the ports with FLEETSTATE_API_PORT and FLEETSTATE_DASHBOARD_PORT (the web UI is on 8502, as it is when it runs outside Docker).
 name: fleetstate
 
 services:
@@ -32,18 +32,18 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.cpu
     image: fleetstate-dashboard:cpu
-    command: ["streamlit", "run", "serve/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true", "--global.developmentMode=false", "--browser.gatherUsageStats=false"]
+    command: ["uvicorn", "serve.webui.app:app", "--host", "0.0.0.0", "--port", "8502"]
     environment:
       FLEETSTATE_API: http://api:8000
     ports:
-      - "127.0.0.1:${FLEETSTATE_DASHBOARD_PORT:-8501}:8501"
+      - "127.0.0.1:${FLEETSTATE_DASHBOARD_PORT:-8502}:8502"
     volumes:
       - fleetstate_logs:/state/flight_logs:ro
     depends_on:
       api:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5).status == 200 else 1)"]
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8502/healthz', timeout=5).status == 200 else 1)"]
       interval: 5s
       timeout: 10s
       retries: 60

@@ -215,7 +215,7 @@ def test_the_audit_page_shows_the_records_as_they_are(app):
     assert m["False alarms on genuine instances"] == f"{r81['genuine']['false_alarm']} of {r81['genuine']['n']}"
     folds = frame(at, "Fold")
     assert len(folds) == len(audit["clean"]["folds"])
-    classes = frame(at, "Class")
+    classes = next(t.value for t in at.table if t.value.columns[0] == "Class")  # a wrapping table since P10.H (DEC-82): a cell of a dataframe cut the verdicts
     assert len(classes) == len(audit["clean"]["by_class"])
     assert [h.value for h in at.subheader] == ["Induced-failure suite: confusion matrix", "Clean audit of the DEV folds: binary task",
                                               "Clean audit of the DEV folds: per issue class", "Status of the DEV flights"]

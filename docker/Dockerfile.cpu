@@ -31,9 +31,9 @@ ENV FLEETSTATE_ROOT=/app \
     FLEETSTATE_BACKEND=ref \
     STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 
-# 3. A check at build time: the service and the dashboard import (the model is not loaded here; it needs the weights volume).
-RUN python -c "import serve.api, serve.dashboard; print('serve.api and serve.dashboard import')"
+# 3. A check at build time: the service, the Streamlit dashboard and the web UI import (DEC-85: compose runs the web UI as the dashboard) (the model is not loaded here; it needs the weights volume).
+RUN python -c "import serve.api, serve.dashboard, serve.webui.app; print('serve.api, serve.dashboard and serve.webui.app import')"
 
-EXPOSE 8000 8501
+EXPOSE 8000 8502
 # One worker: one lock serialises the model and the streams of the aircraft live in the process (DEC-77).
 CMD ["uvicorn", "serve.api:app", "--host", "0.0.0.0", "--port", "8000"]
