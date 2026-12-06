@@ -160,8 +160,8 @@ def test_the_ports_and_the_variables_are_the_ones_that_the_compose_file_reads():
 def test_dec85_follows_dec84_and_says_what_it_does_not_show():
     text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
     heads = re.findall(r"(?m)^## (DEC-\d+)\s*$", text)
-    assert heads.count("DEC-85") == 1 and heads.index("DEC-85") == heads.index("DEC-84") + 1 and heads[-1] == "DEC-85"
-    d = text.split("## DEC-85", 1)[1]
+    assert heads.count("DEC-85") == 1 and heads.index("DEC-85") == heads.index("DEC-84") + 1  # DEC-85 is not the last record after DEC-86 (P10.J)
+    d = re.split(r"(?m)^## DEC-\d+\s*$", text.split("## DEC-85", 1)[1])[0]  # the text of DEC-85 only
     for word in ("G10.4", "Streamlit", "bda101a", "not run again", "The user decides", "lock-P10", "R9", "R10", "docker/compose.yaml", "scripts/e2e.py", "CHECKS_SRC_SHA", "E2E_NEW_SHA", "fleetstate-dashboard:cpu",
                  "does not show that the containers run", "FLEETSTATE_DASHBOARD_PORT", "P10I_e2e_cpu.json", "No tag"):
         assert word in d, word

@@ -1,0 +1,429 @@
+{
+ "schema": "p10e_e2e/1",
+ "started_at": "2026-12-03T17:15:12+00:00",
+ "variant": "cpu",
+ "mode": "compose",
+ "tol_rel_equiv": 0.001,
+ "git": {
+  "commit": "f0f39b32593fe4e4a3d8a9c37870a3a78a7cecfd",
+  "tracked_files_clean": true,
+  "git_dir": true,
+  "root": "/tmp/fs_clean"
+ },
+ "what": "The end-to-end check of the service (PLAN P10.11): 3 DEV flights uploaded, 1 DEV flight streamed, every report checked. Not a result about the model.",
+ "cache_dir": "/home/rohan-nambiar/Documents/VSCODE/MAMBA_aviate/data/cache/ngafid",
+ "host": {
+  "docker_root": "/var/lib/docker",
+  "free_gb": 11.8,
+  "runtimes": [
+   "io.containerd.runc.v2",
+   "runc"
+  ]
+ },
+ "timings_s": {
+  "compose_up": 13.535223720999966,
+  "upload_wall": [
+   173.47633317299983,
+   185.70183691400007,
+   155.50522747399987
+  ],
+  "upload_processing_header": [
+   172.655,
+   185.646,
+   155.457
+  ],
+  "stream_wall": 178.830716382
+ },
+ "images": {
+  "fleetstate-api:cpu": 1976854026,
+  "fleetstate-dashboard:cpu": 1976854032
+ },
+ "flights": [
+  {
+   "master_index": 2872,
+   "flight_id": "e2e-2872",
+   "rows": 1477,
+   "split": "dev"
+  },
+  {
+   "master_index": 2928,
+   "flight_id": "e2e-2928",
+   "rows": 1492,
+   "split": "dev"
+  },
+  {
+   "master_index": 2947,
+   "flight_id": "e2e-2947",
+   "rows": 1400,
+   "split": "dev"
+  }
+ ],
+ "scores": {},
+ "health": {
+  "device": "cpu",
+  "backend": "ref",
+  "n_params": 208980,
+  "model_version": "66d583e7745cb016fb420412bf3ca59f1e3e3b1becb1f9ad870224bfc2fcbeef",
+  "weights_file": "weights/fstar_alldev_s0.pt"
+ },
+ "stream_vs_upload_R_rel_err": 0.0,
+ "r": {
+  "e2e-2872": [
+   -0.7920764088630676,
+   -0.3499569594860077,
+   -0.011535211466252804,
+   -1.0603904724121094,
+   -0.2619878351688385,
+   0.3650042414665222,
+   0.4304336905479431,
+   0.22146755456924438,
+   -0.15051506459712982,
+   -0.5580863952636719,
+   -0.23466765880584717,
+   -0.9631233811378479,
+   0.9351154565811157,
+   -0.8089710474014282,
+   -0.11912328004837036,
+   -1.5307613611221313,
+   0.48941749334335327,
+   0.12994244694709778,
+   0.49992892146110535,
+   -0.367925763130188,
+   1.7693837881088257,
+   -0.12913505733013153,
+   0.5856538414955139,
+   0.34474942088127136,
+   1.1525123119354248,
+   -0.6309337615966797,
+   -0.0845487043261528,
+   0.41821616888046265,
+   -0.10827966034412384,
+   -0.2329283207654953,
+   -1.249713659286499,
+   -0.8205910325050354,
+   0.6520642042160034,
+   -0.23223362863063812,
+   -0.5550800561904907,
+   0.248590886592865,
+   -0.3230218291282654,
+   -0.025551749393343925,
+   0.7157390117645264,
+   -0.5112515687942505,
+   0.1260390430688858,
+   -0.8619401454925537,
+   -1.0808509588241577,
+   -0.3343290686607361,
+   -0.5473775863647461,
+   -1.0847365856170654,
+   1.3618577718734741,
+   -0.7867134213447571,
+   -0.7879810333251953,
+   -0.372818261384964,
+   0.1921251118183136,
+   -0.9859060645103455,
+   0.7431765198707581,
+   -0.42632317543029785,
+   0.7522875070571899,
+   -0.04032998904585838,
+   -0.7898640036582947,
+   -1.1902170181274414,
+   -1.5835996866226196,
+   -0.6975356340408325,
+   -0.8474678993225098,
+   0.11235924810171127,
+   1.1442826986312866,
+   0.5791875720024109
+  ],
+  "e2e-2928": [
+   0.39038580656051636,
+   -0.3591979146003723,
+   0.22313860058784485,
+   -0.4853995144367218,
+   -0.08991025388240814,
+   -0.15302534401416779,
+   0.5397442579269409,
+   0.69968181848526,
+   -0.2179226577281952,
+   -0.4606752097606659,
+   0.13382025063037872,
+   -0.5276082754135132,
+   0.09181299060583115,
+   -0.4441530406475067,
+   0.6126418709754944,
+   -0.255534291267395,
+   0.6488656997680664,
+   0.22917158901691437,
+   0.192207932472229,
+   -0.5022209882736206,
+   1.50568425655365,
+   -0.43742141127586365,
+   -0.16627006232738495,
+   0.32894423604011536,
+   1.3800005912780762,
+   -0.42753148078918457,
+   -0.011260146275162697,
+   -0.09742587804794312,
+   -0.23853404819965363,
+   -0.21658030152320862,
+   -1.0109199285507202,
+   -0.46922287344932556,
+   0.18646329641342163,
+   0.31161248683929443,
+   -0.3414716422557831,
+   -0.47826117277145386,
+   -0.2670672535896301,
+   0.3698790669441223,
+   0.8544867634773254,
+   0.06255990266799927,
+   -0.03866850584745407,
+   -0.3961617350578308,
+   -0.4760762155056,
+   0.1621321439743042,
+   -0.19614465534687042,
+   -1.2485564947128296,
+   1.2453205585479736,
+   -0.39392971992492676,
+   -0.5556302070617676,
+   -0.049533113837242126,
+   0.3383582532405853,
+   -1.273879885673523,
+   0.6177048087120056,
+   -0.31461670994758606,
+   1.0289682149887085,
+   0.6624336242675781,
+   -0.6854761242866516,
+   -0.5497382283210754,
+   -0.9303272366523743,
+   -0.9840766191482544,
+   -0.6124100089073181,
+   0.35901501774787903,
+   0.9171053171157837,
+   0.6332853436470032
+  ],
+  "e2e-2947": [
+   0.09695829451084137,
+   -0.8853139877319336,
+   1.9323368072509766,
+   0.34622934460639954,
+   -1.578647494316101,
+   -0.8457609415054321,
+   -0.6317664980888367,
+   -0.7833357453346252,
+   -1.2662160396575928,
+   -0.2721792757511139,
+   -0.45923569798469543,
+   -0.01450047455728054,
+   -0.06470102816820145,
+   0.4785025417804718,
+   0.23188476264476776,
+   0.8758246898651123,
+   -0.4311676025390625,
+   -2.0345513820648193,
+   1.0601869821548462,
+   0.06466357409954071,
+   0.08212852478027344,
+   -0.7535487413406372,
+   -0.18888069689273834,
+   0.9963861703872681,
+   0.7971895337104797,
+   -0.9743996858596802,
+   0.3418081998825073,
+   0.563765287399292,
+   1.1461445093154907,
+   -1.1963768005371094,
+   -0.4165862500667572,
+   -0.3331452012062073,
+   -0.25615736842155457,
+   1.2739137411117554,
+   -0.5648278594017029,
+   -0.9406648278236389,
+   -0.796735405921936,
+   1.7043973207473755,
+   -0.4431285858154297,
+   1.4908963441848755,
+   0.7657830119132996,
+   -1.298452615737915,
+   0.6913809180259705,
+   -0.16061873733997345,
+   -0.5336403250694275,
+   -0.42600589990615845,
+   1.5368835926055908,
+   -0.871576726436615,
+   -0.0890503078699112,
+   -0.5008693933486938,
+   -0.453928142786026,
+   -0.004205203149467707,
+   1.670915126800537,
+   0.8915120363235474,
+   1.2266227006912231,
+   0.7506506443023682,
+   -0.9183186292648315,
+   1.2872313261032104,
+   0.9863412976264954,
+   0.7341461181640625,
+   -0.13090583682060242,
+   0.5033416748046875,
+   -0.9061367511749268,
+   -1.109649896621704
+  ]
+ },
+ "checks": [
+  {
+   "name": "health",
+   "ok": true,
+   "detail": "HTTP 200, status 'ok'"
+  },
+  {
+   "name": "health: model_version is the sha256 of weights/fstar in the manifest",
+   "ok": true,
+   "detail": "66d583e7745cb016... against 66d583e7745cb016..."
+  },
+  {
+   "name": "health: device is cpu",
+   "ok": true,
+   "detail": "the service says 'cpu'"
+  },
+  {
+   "name": "health: backend is ref",
+   "ok": true,
+   "detail": "the service says 'ref'"
+  },
+  {
+   "name": "upload e2e-2872 (1477 rows)",
+   "ok": true,
+   "detail": "HTTP 200, 173.5 s"
+  },
+  {
+   "name": "upload e2e-2928 (1492 rows)",
+   "ok": true,
+   "detail": "HTTP 200, 185.7 s"
+  },
+  {
+   "name": "upload e2e-2947 (1400 rows)",
+   "ok": true,
+   "detail": "HTTP 200, 155.5 s"
+  },
+  {
+   "name": "stream: ready message with the channels of the service",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "stream: a score every score_interval_s rows",
+   "ok": true,
+   "detail": "147 scores for 1477 rows, interval 10"
+  },
+  {
+   "name": "stream: the report arrived",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "G10.1 schema: report E2E-STREAM/e2e-2872",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "identity: report E2E-STREAM/e2e-2872",
+   "ok": true,
+   "detail": "aircraft 'E2E-STREAM', flight 'e2e-2872', model_version 66d583e7745cb016..."
+  },
+  {
+   "name": "G10.1 schema: report E2E-UP/e2e-2872",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "identity: report E2E-UP/e2e-2872",
+   "ok": true,
+   "detail": "aircraft 'E2E-UP', flight 'e2e-2872', model_version 66d583e7745cb016..."
+  },
+  {
+   "name": "G10.1 schema: report E2E-UP/e2e-2928",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "identity: report E2E-UP/e2e-2928",
+   "ok": true,
+   "detail": "aircraft 'E2E-UP', flight 'e2e-2928', model_version 66d583e7745cb016..."
+  },
+  {
+   "name": "G10.1 schema: report E2E-UP/e2e-2947",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "identity: report E2E-UP/e2e-2947",
+   "ok": true,
+   "detail": "aircraft 'E2E-UP', flight 'e2e-2947', model_version 66d583e7745cb016..."
+  },
+  {
+   "name": "stored: GET reports of E2E-UP equal the reports that were returned",
+   "ok": true,
+   "detail": "HTTP 200, 3 stored, 3 expected"
+  },
+  {
+   "name": "stored: GET reports of E2E-STREAM equal the reports that were returned",
+   "ok": true,
+   "detail": "HTTP 200, 1 stored, 1 expected"
+  },
+  {
+   "name": "fleet: both aircraft, with the status of their latest report",
+   "ok": true,
+   "detail": "HTTP 200, aircraft ['E2E-STREAM', 'E2E-UP']"
+  },
+  {
+   "name": "equivalence: maintenance_score, stream against upload",
+   "ok": true,
+   "detail": "relative error 0.000e+00, limit 0.001"
+  },
+  {
+   "name": "equivalence: flag, issue set, status, phases, envelopes, model_version equal",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "R: one stored representation for each uploaded flight and for the streamed flight",
+   "ok": true,
+   "detail": "uploaded ['e2e-2872', 'e2e-2928', 'e2e-2947'], streamed ['e2e-2872']"
+  },
+  {
+   "name": "equivalence: R, stream against upload (G10.3 through the containers)",
+   "ok": true,
+   "detail": "relative error 0.000e+00, limit 0.001"
+  },
+  {
+   "name": "web UI: /healthz",
+   "ok": true,
+   "detail": "HTTP 200, '{\"ok\":true}'"
+  },
+  {
+   "name": "web UI: the page is served with its content security policy",
+   "ok": true,
+   "detail": "HTTP 200, boot data True, policy \"default-src 'self'; img-src 'self' data:\""
+  },
+  {
+   "name": "web UI: the fleet screen has both aircraft, each in the state of its latest report",
+   "ok": true,
+   "detail": "HTTP 200, aircraft ['E2E-STREAM', 'E2E-UP'], wrong state: []"
+  },
+  {
+   "name": "web UI: the screen of E2E-UP shows its latest flight, its state and its score",
+   "ok": true,
+   "detail": "HTTP 200, flight 'e2e-2947', state 'no_flag', score 0.007689630393626983"
+  },
+  {
+   "name": "web UI: the screen of E2E-STREAM shows its latest flight, its state and its score",
+   "ok": true,
+   "detail": "HTTP 200, flight 'e2e-2872', state 'attention', score 0.9909496850290079"
+  },
+  {
+   "name": "web UI: an aircraft that does not exist is a 404 with a plain message",
+   "ok": true,
+   "detail": "HTTP 404"
+  }
+ ],
+ "passed": true,
+ "finished_at": "2026-12-03T17:27:00+00:00"
+}
