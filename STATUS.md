@@ -1,9 +1,38 @@
 # STATUS
-Current phase: P10
-Phase start date: 2026-11-20 (the user said go at 22:18 IST)
-Time box (days): 8    Days used: 17
+Current phase: P11
+Phase start date: none yet (it starts when the user says go)
+Time box (days): 5    Days used: 0
 
 ## Tasks
+| Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
+|---|---|---|---|
+| P11.1 | TODO | | CAUTION: do this task one time only. Evaluate the final F* and A0 on HOLDOUT: E1 metrics, conformal coverage and mean set size, status counts with the locked thresholds, attribution fractions. (AMD-3: one seed, no spread.) |
+| P11.2 | TODO | | docs/results.md with all tables; the run ID for each number. |
+| P11.3 | TODO | | scripts/trace.py: each number in docs/results.md has a run ID with a metrics file. |
+| P11.4 | TODO | | scripts/claims.py: each claim status from Table P11-A. |
+| P11.5 | TODO | | One literature check, at most 1 day. README text only; no change to experiments. |
+| P11.6 | TODO | | README.md: summary, cited and claimed work (CONTEXT 14), claim statuses, Rule C1 finding, results summary, run instructions. |
+| P11.7 | TODO | | Tag v1.0, push to GitHub, publish the images to GHCR. |
+| P11.8 | TODO | | Give docs/BACKLOG.md to the user. A v2 is a new plan. |
+
+## Checks
+| Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
+|---|---|---|---|---|
+| G11.1 | GATE | not run | 0 | |
+| G11.2 | GATE | not run | 0 | |
+| R11.1 | RECORD | not run | 0 | |
+
+## Fallbacks applied
+- none
+
+## Blockers
+- none
+
+## Backlog lines added this session
+- 0
+
+## P10 task and check rows (as at the lock of P10; the record of the checks is `locks/P10.md`)
+### Tasks of P10
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
 | P10.1 | DONE | P10.A, P10.A2 | Final F* and A0 on all DEV, seed 0 only (2 runs; AMD-3, DEC-74), 22 epochs each, no validation set. F* 0.89 GPU h (sha256 66d583e7745cb016), A0 0.60 GPU h (sha256 2ac930398aa9dda1). Weights in weights/, manifest weights/MANIFEST.json (DEC-75). |
@@ -18,7 +47,7 @@ Time box (days): 8    Days used: 17
 | P10.10 | DONE | P10.E, P10.F | docker/Dockerfile.cpu, docker/Dockerfile.gpu, docker/compose.yaml and docker/compose.gpu.yaml (services api, dashboard), .dockerignore; DEC-79, DEC-80. The CPU images were built and ran from a clean clone (G10.4). The GPU image was built (14828451713 bytes) and its mamba_ssm and causal_conv1d import without a GPU; it has never been run (G10.5 skipped). P10.I (DEC-85): the dashboard service runs the web UI (port 8502, health check /healthz); the CPU images were built again and ran from a clean clone, 31 of 31 checks (docs/results/P10I_e2e_cpu.json, G10.4, DEC-86). The GPU image was not rebuilt with these lines. |
 | P10.11 | DONE | P10.E, P10.F | scripts/e2e.py (run, build, compare, check), tests/test_p10e_e2e.py, tests/test_p10f_record.py. G10.4: python scripts/e2e.py run --variant cpu from a fresh clone, 27 of 27 checks passed (docs/results/P10E_e2e_cpu.json). P10.F: the build of the gpu image no longer asks for the NVIDIA runtime; progress lines before uploads and the stream (DEC-80 (e)). P10.I (DEC-85): web_ui_checks (6 checks, GET only) and the argument --dashboard-kind; G10.4 again with the images that run the web UI: python scripts/e2e.py run --variant cpu from a fresh clone, 31 of 31 checks passed (docs/results/P10I_e2e_cpu.json, DEC-86). |
 
-## Checks
+### Checks of P10
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
 |---|---|---|---|---|
 | G10.1 | GATE | PASS | 0 | docs/results/P10E_e2e_cpu.json: the 4 reports of the end-to-end run (3 uploads, 1 stream) agree with the FlightReport schema, real service, real F*; tests/test_p10b_report.py checks 784 made-up reports (DEC-80 (b)). Second time: the 4 reports of the run with the images that run the web UI agree with the schema too (docs/results/P10I_e2e_cpu.json, DEC-86). |
@@ -27,14 +56,6 @@ Time box (days): 8    Days used: 17
 | G10.4 | GATE | PASS | 0 | docs/results/P10E_e2e_cpu.json (sha256 ff93b7a7cf0b236d): scripts/e2e.py run --variant cpu in a fresh git clone at commit bda101a, tracked files clean, 27 of 27 checks; CPU variant only (DEC-79 (h), DEC-80 (a)). For the images as they are after DEC-85 (the web UI is the dashboard): docs/results/P10I_e2e_cpu.json (sha256 a121586bdad42f7a): scripts/e2e.py run --variant cpu in a fresh git clone at commit f0f39b3, tracked files clean, 31 of 31 checks; CPU variant only (DEC-86). The record above is the run with the Streamlit dashboard. |
 | G10.5 | GATE | skipped | 0 | docs/results/P10E_g105.json: no NVIDIA container toolkit in Docker, so the GPU image was not run (built, 14828451713 bytes); the CPU side is on file (DEC-79 (i), DEC-80 (f)). |
 | R10.1 | RECORD | CPU: upload 180, 186, 159 s per flight (1477, 1492, 1400 rows), stream 181 s, compose up 19 s; images 1.97 GB (CPU), 14.83 GB (GPU, built, never run); GPU processing time not measured | 0 | docs/results/P10E_e2e_cpu.json: one run, one computer, no spread (DEC-80 (c), (d)). Second record, images that run the web UI (DEC-85): upload 173, 186, 156 s per flight (1477, 1492, 1400 rows), stream 179 s, compose up 14 s, images 1.98 GB each (docs/results/P10I_e2e_cpu.json, DEC-86). |
-## Fallbacks applied
-- none
-
-## Blockers
-- none
-
-## Backlog lines added this session
-- 0
 
 ## Earlier phases
 - P3 is locked (tag lock-P3, record `locks/P3.md`). The P3 task table is in the git history before the lock commit.
@@ -44,3 +65,4 @@ Time box (days): 8    Days used: 17
 - P7 is locked (tag lock-P7, record `locks/P7.md`). The P7 task table is in the git history before the lock commit.
 - P8 is locked (tags lock-P8a and lock-P8b, records `locks/P8a.md` and `locks/P8b.md`). The P8 task table is in the git history before the lock commits.
 - P9 is locked (tag lock-P9, record `locks/P9.md`). The P9 task table is in the git history before the lock commits.
+- P10 is locked (tag lock-P10, record `locks/P10.md`). Its task and check rows are kept in the section above.
