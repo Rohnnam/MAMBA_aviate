@@ -1,12 +1,12 @@
 # STATUS
 Current phase: P11
-Phase start date: none yet (it starts when the user says go)
+Phase start date: 2026-12-20
 Time box (days): 5    Days used: 0
 
 ## Tasks
 | Task | Status (TODO / IN_PROGRESS / DONE / BLOCKED) | Commit | Note |
 |---|---|---|---|
-| P11.1 | TODO | | CAUTION: do this task one time only. Evaluate the final F* and A0 on HOLDOUT: E1 metrics, conformal coverage and mean set size, status counts with the locked thresholds, attribution fractions. (AMD-3: one seed, no spread.) |
+| P11.1 | IN_PROGRESS |  | CAUTION: do this task one time only. Evaluate the final F* and A0 on HOLDOUT: E1 metrics, conformal coverage and mean set size, status counts with the locked thresholds, attribution fractions. (AMD-3: one seed, no spread.) Tools installed (P11A, DEC-88); the HOLDOUT has not been opened. |
 | P11.2 | TODO | | docs/results.md with all tables; the run ID for each number. |
 | P11.3 | TODO | | scripts/trace.py: each number in docs/results.md has a run ID with a metrics file. |
 | P11.4 | TODO | | scripts/claims.py: each claim status from Table P11-A. |
