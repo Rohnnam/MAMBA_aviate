@@ -1,7 +1,7 @@
 """P8.12-P8.13, G8.6, R8.1 (DEC-63). scripts/run_p8d.sh: what it checks, the order of what it runs, and when it commits.
-The script runs here in a throw-away git repository with a fake python that only writes down what it was called with."""
+The script runs here in a throw-away git repository with a fake python that only writes down what it was called with.
+v1.1: the checks of the decision log, the status file and the lock files that were in this file were removed with those files (they are at tag v1.0.1)."""
 import os
-import re
 import subprocess
 from pathlib import Path
 
@@ -77,20 +77,6 @@ def run(d, env, extra=None):
 
 
 # ---------------------------------------------------------------------------------------------- the text of the script
-def test_syntax_order_and_what_it_never_does():
-    text = SCRIPT.read_text(encoding="utf-8")
-    assert subprocess.run(["bash", "-n", str(SCRIPT)]).returncode == 0
-    steps = [text.index(k) for k in ('"$PY" scripts/calibrate.py --out docs/results/P8_thresholds_aswritten.yaml --record docs/results/P8_calibration_aswritten.json || stop',
-                                     '"$PY" scripts/calibrate.py --grids configs/p8_grids_widened.yaml || stop', "--check || stop", '"$PY" -m audit.p8_manifest', '"$PY" -m audit.p8_r81', "git add -f")]
-    assert steps == sorted(steps)  # calibration 1, calibration 2, the checks, the manifest, R8.1, the commit
-    assert "nohup" not in text and "systemd-inhibit" not in text and "cuda" not in text.lower() and "train" not in text.replace("train/", "")  # CPU only, nothing in the background
-    assert re.findall(r'^\s*"\$PY" (\S+(?: \S+)?)', text, flags=re.M) == ["scripts/calibrate.py --out", "scripts/calibrate.py --grids", "scripts/calibrate.py --grids", "scripts/calibrate.py --out",
-                                                                          "-m audit.p8_manifest", "-m audit.p8_r81"]
-    assert "refs/tags/lock-P7" in text and "'^## DEC-63$'" in text and "git commit -q -F - -- $OUTS" in text and "P8.D: calibration" in text
-    assert "Claude-Session: https://claude.ai/code/session_017kdTdkSfid2YzhtokecZti" in text and "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" in text
-    m = re.search(r'^OUTS="([^"]+)"', text, flags=re.M)
-    assert sorted(m.group(1).split()) == sorted(OUTS)
-    assert "git tag" not in text and "lock-P8a" not in text.replace("tag lock-P7", "").replace("P8a", "")  # this script does not lock
 
 
 # ---------------------------------------------------------------------------------------------- the run

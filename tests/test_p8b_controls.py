@@ -1,4 +1,5 @@
-"""P8.2, P8.3 (DEC-61). The two control variants, the checks of their input, the run ids and the launcher. No training here (see test_p8b_train.py)."""
+"""P8.2, P8.3 (DEC-61). The two control variants, the checks of their input, the run ids and the launcher. No training here (see test_p8b_train.py).
+v1.1: the checks of the decision log, the status file and the lock files that were in this file were removed with those files (they are at tag v1.0.1)."""
 import pickle
 
 import numpy as np
@@ -219,16 +220,3 @@ def test_dry_run_prints_four_commands(capsys, tmp_path):
 
 
 # ---------------------------------------------------------------------------------------------- the run script
-def test_run_script_syntax_and_steps():
-    import subprocess
-    from pathlib import Path
-
-    path = Path(__file__).resolve().parents[1] / "scripts" / "run_p8b.sh"
-    text = path.read_text(encoding="utf-8")
-    assert subprocess.run(["bash", "-n", str(path)]).returncode == 0
-    worker = [text.index(k) for k in ("-m audit.p8_prep dtw --fold 0", "-m train.run_p8 --stage controls", "-m audit.p8_controls", "git add -f")]
-    assert worker == sorted(worker)  # in the background: DTW, the runs, the record, the commit
-    front = [text.index(k) for k in ("-m train.train_p8", "--smoke", "nohup")]
-    assert front == sorted(front) and front[0] > worker[-1]  # in the foreground: the smoke runs, then the background job starts
-    assert "docs/results/P8B_controls.json" in text and "refs/tags/lock-P7" in text and "'^## DEC-61$'" in text
-    assert "git commit -q -F - -- \"$RECORD\"" in text  # the commit takes the record by path only

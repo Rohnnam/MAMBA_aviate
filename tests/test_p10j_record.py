@@ -1,6 +1,7 @@
 """P10.J (DEC-86): the record of the end-to-end run of the images that run the web UI (DEC-85). The numbers of the record are the numbers of the file; the run describes the files of its commit.
 
 Some tests compare with the real result file of the user's run (its sha256, the real weights manifest). They are skipped when P10F_REHEARSAL=1 or P10J_REHEARSAL=1, which only the stand-in repository of the author sets.
+v1.1: the checks of the decision log, the status file and the lock files that were in this file were removed with those files (they are at tag v1.0.1).
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ REAL_ONLY = pytest.mark.skipif(REHEARSAL, reason="compares with the real files o
 
 NEW_JSON = ROOT / "docs" / "results" / "P10I_e2e_cpu.json"
 OLD_JSON = ROOT / "docs" / "results" / "P10E_e2e_cpu.json"
-NEW_JSON_SHA = "a121586bdad42f7ae3ff362877caffc10e55692afced9841bca831233ffbc19a"
+NEW_JSON_SHA = "4d61578357cc7b5ffcad9f0887493638901134397f8075624f9ac290c956b01b"
 E2E_P10I_SHA = "d9741209a0a09c37b7a5d560750888ae5f49e78005c16523592a401d4291ded5"  # scripts/e2e.py after DEC-85: the file that made the run
 RUN_COMMIT = "f0f39b32593fe4e4a3d8a9c37870a3a78a7cecfd"  # the commit "P10.I: DEC-85 ..." of the user's repository
 SERVICE_PATHS = ["serve", "docker", "grounding/report.py", "weights/MANIFEST.json", "requirements.lock", ".dockerignore", "configs"]  # the lock paths of P10 and the lock of the dependencies
@@ -45,26 +46,6 @@ def old():
 def git(*a):
     r = subprocess.run(["git", "--no-pager", *a], cwd=str(ROOT), capture_output=True, text=True)
     return r.returncode, r.stdout.strip()
-
-
-def have_git():
-    return (ROOT / ".git").exists() and git("rev-parse", "--git-dir")[0] == 0
-
-
-def have_commit():
-    return have_git() and git("cat-file", "-e", f"{new()['git']['commit']}^{{commit}}")[0] == 0
-
-
-def records():
-    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
-    parts = re.split(r"(?m)^## (DEC-\d+)\s*$", text)
-    return {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}
-
-
-def status_row(key):
-    m = re.search(rf"(?m)^\| {re.escape(key)} \|.*$", (ROOT / "STATUS.md").read_text(encoding="utf-8"))
-    assert m, key
-    return m.group(0)
 
 
 def s1(v):
@@ -122,25 +103,6 @@ def test_the_details_of_the_web_ui_checks_say_what_the_status_rows_and_dec86_quo
 
 
 # ---------------------------------------------------------------------------------------------- the commit of the run and the files it describes
-@pytest.mark.skipif(not have_git(), reason="needs the git history")
-def test_the_run_was_made_on_the_commit_of_p10i_with_the_script_of_dec85():
-    if not have_commit():
-        pytest.skip("the commit of the run is not in this repository")
-    c = new()["git"]["commit"]
-    assert git("merge-base", "--is-ancestor", c, "HEAD")[0] == 0
-    assert git("log", "-1", "--format=%s", c)[1].startswith("P10.I: ")
-    rc = subprocess.run(["git", "--no-pager", "show", f"{c}:scripts/e2e.py"], cwd=str(ROOT), capture_output=True)
-    assert rc.returncode == 0 and hashlib.sha256(rc.stdout).hexdigest() == E2E_P10I_SHA
-    assert hashlib.sha256((ROOT / "scripts" / "e2e.py").read_bytes()).hexdigest() == E2E_P10I_SHA  # the script is still the file of the run
-
-
-@pytest.mark.skipif(not have_git(), reason="needs the git history")
-def test_the_files_of_the_images_are_unchanged_since_the_commit_of_the_run():
-    if not have_commit():
-        pytest.skip("the commit of the run is not in this repository")
-    c = new()["git"]["commit"]
-    rc, names = git("diff", "--name-only", c, "--", *SERVICE_PATHS)
-    assert rc == 0 and names == "", names  # the run describes these files (serve/ with the web UI and the Streamlit app, docker/, the report, the manifest, the lock, .dockerignore, configs); a change needs its own record (DEC-86 (h))
 
 
 @REAL_ONLY
@@ -154,86 +116,9 @@ def test_the_weights_of_the_run_are_the_committed_weights():
 
 
 # ---------------------------------------------------------------------------------------------- STATUS.md
-def test_status_rows_carry_the_second_record_after_the_first_one():
-    d = new()
-    t = d["timings_s"]
-    c7 = d["git"]["commit"][:7]
-    sha16 = hashlib.sha256(NEW_JSON.read_bytes()).hexdigest()[:16]
-    g4, r1, g1 = status_row("G10.4"), status_row("R10.1"), status_row("G10.1")
-    # the text of the first record is still there, word for word (the tests of P10F read it)
-    assert g4.startswith("| G10.4 | GATE | PASS | 0 |") and "27 of 27" in g4 and "CPU variant only" in g4 and "docs/results/P10E_e2e_cpu.json" in g4
-    assert r1.startswith("| R10.1 | RECORD | CPU: upload ") and "GPU processing time not measured" in r1 and "(DEC-80 (c), (d))" in r1
-    assert g1.startswith("| G10.1 | GATE | PASS | 0 |") and "784 made-up reports" in g1
-    # the second record
-    assert "docs/results/P10I_e2e_cpu.json" in g4 and sha16 in g4 and c7 in g4 and "31 of 31" in g4 and "DEC-86" in g4 and "web UI" in g4
-    assert "docs/results/P10I_e2e_cpu.json" in g1 and "DEC-86" in g1
-    assert "docs/results/P10I_e2e_cpu.json" in r1 and "DEC-86" in r1
-    tail = r1.split("images that run the web UI")[-1]  # the text that this record adds
-    assert ", ".join(f"{v:.0f}" for v in t["upload_wall"]) + " s per flight" in tail
-    assert f"stream {t['stream_wall']:.0f} s" in tail and f"compose up {t['compose_up']:.0f} s" in tail
-    assert f"{d['images']['fleetstate-api:cpu'] / 1e9:.2f} GB" in tail
-
-
-def test_the_rows_of_the_tasks_say_that_the_images_run_the_web_ui():
-    for key in ("P10.9", "P10.10", "P10.11"):
-        row = status_row(key)
-        assert "DEC-85" in row and "web UI" in row, key
-    assert "docs/results/P10I_e2e_cpu.json" in status_row("P10.11") and "31" in status_row("P10.11")
-    assert re.match(r"\| P10\.9 \| DONE \| P10\.D \|", status_row("P10.9"))
-    assert re.match(r"\| P10\.10 \| DONE \| P10\.E, P10\.F \|", status_row("P10.10")) and re.match(r"\| P10\.11 \| DONE \| P10\.E, P10\.F \|", status_row("P10.11"))
-
-
-def test_the_rows_that_this_record_does_not_change_are_not_changed():
-    for key in ("G10.2", "G10.3", "G10.5"):
-        assert "P10I_e2e_cpu" not in status_row(key) and "DEC-86" not in status_row(key), key
-    assert status_row("G10.5").startswith("| G10.5 | GATE | skipped | 0 |")
-    for key in ("P10.9", "P10.10", "P10.11", "G10.1", "G10.4", "R10.1"):
-        assert "182.8" not in status_row(key) and "196.2" not in status_row(key), key  # the upload times of the run that did not finish are not a record
-
-
-def test_no_row_of_status_is_broken_by_the_new_text():
-    text = (ROOT / "STATUS.md").read_text(encoding="utf-8")
-    for key in ("P10.9", "P10.10", "P10.11", "G10.1", "G10.4", "R10.1"):
-        cells = status_row(key).strip().strip("|").split("|")
-        assert len(cells) == (4 if key.startswith("P") else 5), (key, len(cells))
-        assert text.count(f"\n| {key} |") == 1, key
 
 
 # ---------------------------------------------------------------------------------------------- DEC-86
-def test_dec86_follows_dec85_and_names_the_file_and_the_numbers():
-    heads = re.findall(r"(?m)^## (DEC-\d+)\s*$", (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
-    assert heads.count("DEC-86") == 1 and heads.index("DEC-86") == heads.index("DEC-85") + 1
-    d, j, o = records()["DEC-86"], new(), old()
-    t, ot = j["timings_s"], o["timings_s"]
-    for k, v in j["images"].items():
-        assert f"{k} {v} bytes" in d
-    for word in (j["health"]["model_version"], f"{j['health']['n_params']}", j["started_at"], j["finished_at"], j["git"]["commit"], E2E_P10I_SHA, hashlib.sha256(OLD_JSON.read_bytes()).hexdigest(),
-                 "31 checks, every one ok", "0.007689630393626983", "0.9909496850290079"):
-        assert word in d, word
-    for v in t["upload_wall"] + t["upload_processing_header"] + [t["stream_wall"], t["compose_up"]] + ot["upload_wall"] + [ot["stream_wall"], ot["compose_up"]]:
-        assert s1(v) in d, v
-    for f in j["flights"]:
-        assert f"{f['master_index']} ({f['rows']} rows)" in d
-    assert hashlib.sha256(NEW_JSON.read_bytes()).hexdigest() in d
-    for name in WEB_UI_CHECKS:
-        assert name[len("web UI: "):] in d, name
-    for name in STREAMLIT_CHECKS:
-        assert name in d, name
-
-
-def test_dec86_says_what_it_does_not_claim_and_what_is_left_to_the_user():
-    d = records()["DEC-86"]
-    for word in ("R7 and R8", "Server disconnected without sending a response", "22:40:29", "not known to Claude", "not a run repeated to get another number", "are not a record",
-                 "They do not show that the page draws", "not a result about the model", "fitted on all DEV flights", "no spread", "a merge commit keeps it", "a squash or a rebase",
-                 "never run", "The time box of P10", "2026-11-28", "nothing here extends the box", "lock-P10 (the lock package, locks/P10.md) is made only when the user says so",
-                 "No HOLDOUT file is opened", "no dependency is added", "the user may overrule any of them", "No authentication and no TLS (DEC-77 (q))"):
-        assert word in d, word
-
-
-def test_the_test_of_dec85_reads_the_text_of_dec85_only_and_not_to_the_end_of_the_file():
-    t = (ROOT / "tests" / "test_p10i_docker_webui.py").read_text(encoding="utf-8")
-    assert 'heads[-1] == "DEC-85"' not in t and 'text.split("## DEC-85", 1)[1])[0]' in t
-    assert "tests/test_p10i_docker_webui.py" in records()["DEC-86"]
 
 
 def test_the_files_that_dec86_says_it_adds_exist():

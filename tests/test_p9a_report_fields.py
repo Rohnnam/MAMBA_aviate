@@ -2,6 +2,7 @@
 
 The pydantic FlightReport is written in P10.8. Until then the schema is the JSON block of CONTEXT 11.4. CONTEXT11_4 below is a copy of that
 block, made by Claude from the project document 'context' on 2026-11-20. If the repository holds a CONTEXT.md, the block in that file is compared too.
+v1.1: the checks of the decision log, the status file and the lock files that were in this file were removed with those files (they are at tag v1.0.1).
 """
 import copy
 import json
@@ -56,22 +57,6 @@ def test_the_field_names_are_those_of_context_11_4():
     assert k["grounding"] == rf.GROUNDING_KEYS
     assert isinstance(s["issue_class_set"], list)
     assert set(rf.TOP_LEVEL) <= set(s)
-
-
-def test_the_block_in_a_context_md_file_if_the_repository_has_one():
-    for p in (im.ROOT / "CONTEXT.md", im.ROOT / "docs" / "CONTEXT.md"):
-        if not p.is_file():
-            continue
-        t = p.read_text(encoding="utf-8")
-        h = re.search(r"^#+ .*FlightReport schema.*$", t, flags=re.M)
-        b = re.search(r"```json\n(.*?)\n```", t[h.end():], flags=re.S) if h else None
-        if not b:
-            pytest.skip(f"{p.name} has no heading 'FlightReport schema' followed by a json block; the copy in this test is the reference")
-        s = json.loads(b.group(1))
-        k = _keys_of(s)
-        assert k["binary_flag"] == rf.BINARY_FLAG_KEYS and k["envelope_violations"] == rf.ENVELOPE_VIOLATION_KEYS and k["grounding"] == rf.GROUNDING_KEYS
-        return
-    pytest.skip("the repository has no CONTEXT.md; the copy in this test is the reference")
 
 
 def verified(e):

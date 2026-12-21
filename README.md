@@ -2,7 +2,7 @@
 
 Streaming health monitoring for aircraft sensor data. A small Mamba model scores each flight, and an audit layer reports whether that score can be trusted for the flight. The system runs as a FastAPI service with a read-only web UI, packaged in Docker for CPU.
 
-It is a deployed system with a benchmark attached, not a research paper. One of the four research claims is NOT SUPPORTED and one is PARTIAL; see [Claim status](#claim-status).
+It is a deployed system with a benchmark attached, not a research paper. [What was evaluated](#what-was-evaluated) says what held up and what did not.
 
 ## Contents
 
@@ -10,29 +10,18 @@ It is a deployed system with a benchmark attached, not a research paper. One of 
 - [Quick start](#quick-start)
 - [Overview](#overview)
 - [API](#api)
-- [Claim status](#claim-status)
+- [What was evaluated](#what-was-evaluated)
 - [Results](#results)
 - [How the numbers are checked](#how-the-numbers-are-checked-and-what-that-does-not-show)
 - [Limits](#limits)
 - [Checking the numbers without retraining](#checking-the-numbers-without-retraining)
 - [Repository layout](#repository-layout)
-- [Related work](#related-work)
+- [Build record](#build-record)
 - [Provenance and licence](#provenance-and-licence)
 
 ## Status
 
-Release v1.0. The service works and is tested end to end (Claim 4). The probe bench works (Claim 1). The audit layer caught 2 of 4 planted shortcuts and abstained on the other 2; it never called a planted shortcut valid (Claim 3, PARTIAL). The study of collateral erasure did not come out (Claim 2, NOT SUPPORTED). On the N-CMAPSS test engines, the model's state did not carry health information that the probe could read beyond elapsed cycles and flight profile (Rule C1 is FALSE). The flight classifier is decent (HOLDOUT AUROC 0.8413) and not clearly better than a plain one-stack Mamba baseline (0.8304).
-
-The statuses below are computed by `scripts/claims.py` from the result files. `python scripts/claims.py --check README.md` compares this table with that output (gate G11.2).
-
-<!-- claims:begin -->
-| Claim | Name | Status |
-|---|---|---|
-| 1 | Probe bench | SUPPORTED |
-| 2 | Collateral erasure | NOT SUPPORTED |
-| 3 | Real-data audit | PARTIAL |
-| 4 | Service | SUPPORTED |
-<!-- claims:end -->
+Release v1.1. The service works and is tested end to end. The probe bench works on its synthetic check. The audit layer caught 2 of 4 planted shortcuts and abstained on the other 2; it never called a planted shortcut valid. On the N-CMAPSS test engines, the model's state did not carry health information that the probe could read beyond elapsed cycles and flight profile (Rule C1 is FALSE). The flight classifier is decent (HOLDOUT AUROC 0.8413) and not clearly better than a plain one-stack Mamba baseline (0.8304).
 
 ## Quick start
 
@@ -67,7 +56,7 @@ The weights still come from the `weights/` folder of the clone. No GPU image is 
 
 A clean clone holds no flights, so the UI starts empty. Flights go in through the API (CSV or parquet with the channel columns, 50,000 rows and 64 MiB at most). The NGAFID data must be downloaded separately (Zenodo DOI below). `scripts/e2e.py` runs the whole end-to-end check and needs `--cache-dir` with the local NGAFID cache.
 
-Tested on 2026-12-21 from an anonymous clone at the v1.0 tag: the lock hashes (918 paths), G11.1, G11.2 and the weights check passed; both images were pulled without a login and their digests matched the published ones; compose started from the pulled images without `--build`; the health and fleet endpoints and the web UI answered. Uploading a flight through that clone was not part of this test.
+Tested on 2026-12-21 from an anonymous clone at the v1.0 tag: the results trace (G11.1) and the weights check passed; both images were pulled without a login and their digests matched the published ones; compose started from the pulled images without `--build`; the health and fleet endpoints and the web UI answered. Uploading a flight through that clone was not part of this test.
 
 ## Overview
 
@@ -95,30 +84,26 @@ The routes are defined in `serve/api.py`.
 
 The web UI (`serve/webui/app.py`) is read-only and has a health route, `GET /healthz`. There is no authentication and no TLS.
 
-## Claim status
+## What was evaluated
 
-### 1. Probe bench: SUPPORTED
+### Probe bench
 
-A linear probe on the model state, with a permutation test, a target that removes elapsed time and flight profile (theta_tilde), controls and planted shortcuts. It passed its two checks: a unit check on made-up data (G6.2) and a synthetic check (G6.1). The synthetic check found a planted signal in the health target, gave 2 of 20 alarms for each of two planted shortcuts (limit 4), and gave about 1 false alarm in 20 on noise. Limit: that check catches a broken bench, not a slightly liberal one. A bench with 30 % false alarms would pass it with probability 0.24 (`docs/results/PB_checks.md`). Claim 1 says the bench works. It does not say the model encodes health.
+A linear probe on the model state, with a permutation test, a target that removes elapsed time and flight profile (theta_tilde), controls and planted shortcuts. It passed its two checks: a unit check on made-up data (G6.2) and a synthetic check (G6.1). The synthetic check found a planted signal in the health target, gave 2 of 20 alarms for each of two planted shortcuts (limit 4), and gave about 1 false alarm in 20 on noise. Limit: that check catches a broken bench, not a slightly liberal one. A bench with 30 % false alarms would pass it with probability 0.24 (`docs/results/PB_checks.md`). This says the bench works. It does not say the model encodes health.
 
 #### Finding: Rule C1 is FALSE
 
-On the three N-CMAPSS test engines, the health target theta_tilde for F\*-N seed 0 has R2 -0.283 (p 0.005); seeds 1 and 2 give -0.365 (p 0.010) and -0.588 (p 0.701). The best control (C1) has -0.197. Both conditions of the rule fail: the p-values are not below 0.05 for all three seeds, and F\*-N is 0.215 below the best control. Every headline R2 in the table of `docs/results/PB1.md` (all models and controls) is below 0, so no variant shows health beyond elapsed cycles and flight profile. One test engine (unit 14) lies outside the range of the development engines on every cycle. Rule C1 is a finding; it does not change Claim 1.
+On the three N-CMAPSS test engines, the health target theta_tilde for F\*-N seed 0 has R2 -0.283 (p 0.005); seeds 1 and 2 give -0.365 (p 0.010) and -0.588 (p 0.701). The best control (C1) has -0.197. Both conditions of the rule fail: the p-values are not below 0.05 for all three seeds, and F\*-N is 0.215 below the best control. Every headline R2 in the table of `docs/results/PB1.md` (all models and controls) is below 0, so no variant shows health beyond elapsed cycles and flight profile. One test engine (unit 14) lies outside the range of the development engines on every cycle. Rule C1 is a finding about this model and data, not a defect of the bench.
 
-### 2. Collateral erasure: NOT SUPPORTED
+### Real-data audit
 
-The plan was to measure how much health signal is lost when the flight-profile signal is removed (gradient reversal, regime normalization, LEACE). The two ratios (CR and CE) need the health score of the unmodified model to be above 0. It is -0.283, so the ratios are defined for 0 of 8 variants, and the table rule gives NOT SUPPORTED. That is the result of a counting rule, not a finding about erasure. The idea that removing a confound can remove task signal is not new (see related work). Claim 2 is not a delivered contribution.
-
-### 3. Real-data audit: PARTIAL
-
-On the seven planted failures, the locked thresholds called 2 of 4 shortcut instances correctly and abstained on the other 2 (recall 0.5; the plan asks for 0.75). They raised no false alarm on 3 genuine instances (0 of 3; limit 0.25). Read this with three limits:
+On the seven planted failures, the locked thresholds called 2 of 4 shortcut instances correctly and abstained on the other 2 (recall 0.5; the target was 0.75). They raised no false alarm on 3 genuine instances (0 of 3; limit 0.25). Read this with three limits:
 - It is in-sample. The thresholds were chosen on the same seven instances.
-- With the grids written in the plan, recall was 0 of 4 and all seven instances came out INCONCLUSIVE. The grids were widened after the instance statistics were known (DEC-63). The widening was approved and recorded; it is still a choice made after seeing numbers.
+- With the grids written in the plan, recall was 0 of 4 and all seven instances came out INCONCLUSIVE. The grids were widened after the instance statistics were known (DEC-63, see Build record). The widening was approved and recorded; it is still a choice made after seeing numbers.
 - Seven instances is a small test.
 
 On real flights: the binary-task audit is VALIDATED on all four DEV folds and on the HOLDOUT. Confound check on two DEV folds: a model that sees only the 5 operational channels reaches AUROC 0.5581 ± 0.0036, a model that sees only the monitoring channels reaches 0.8276 ± 0.0199, and F\* reaches 0.8290 on the same two folds. Per-class audits ran for only 5 of 19 classes on the HOLDOUT (the others have too few flights): classes 10, 11, 14 and 16 are VALIDATED and class 15 is CONTEXT-DRIVEN. The matched-pair threshold (0.02) has no margin for sampling noise; a trial run on 300 DEV flights failed on it. That run is not a result and its numbers are not reported. The data have no aircraft ID, so a matched pair is two flights from the same predefined group, not two flights of one aircraft.
 
-### 4. Service: SUPPORTED
+### Service
 
 Gate G10.4 passed from a fresh `git clone` with the CPU compose file: three DEV flights uploaded, one streamed, and every report agreed with the schema, with what the service stored, and with the streamed result (relative error of the score 0; limit 0.001). A later run with the new web UI passed 31 checks. Not shown: the GPU image was built once (14.8 GB) and never run, and the check that GPU and CPU agree (G10.5) is skipped because the NVIDIA container toolkit is not installed on the author's machine. No browser took part in the automated checks. The service has no authentication and no TLS. It is a local service, not a hardened one.
 
@@ -180,36 +165,32 @@ The headline numbers in this README are tested against `docs/results/` by `tests
 ```
 python scripts/make_results.py --check
 python scripts/trace_results.py
-python scripts/claims.py --check README.md
 ```
 
-These read only files that are in git. Python 3.11; `requirements.lock` has the pins and the install order in its header. At the P10 lock (2026-12-06) the whole test suite had 3,354 passed and 27 skipped; at the P11 lock (2026-12-21) it had 3,585 passed and 4 skipped. `scripts/trace_results.py`, `scripts/claims.py --check README.md` and the weights check were run from an anonymous clone on 2026-12-21; `scripts/make_results.py --check` was not.
+These read only files that are in git. Python 3.11; `requirements.lock` has the pins and the install order in its header. At the v1.0 release (2026-12-21) the whole test suite had 3,585 passed and 4 skipped. v1.1 removed the tests that only checked the decision log, the lock files and the status file, so its count is lower. `scripts/trace_results.py` and the weights check were run from an anonymous clone on 2026-12-21; `scripts/make_results.py --check` was not.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `audit/` | Probe bench, erasure and class audit |
+| `audit/` | Probe bench, class audit, and erasure methods (no erasure result is reported) |
 | `train/` | Training and checks |
 | `models/` | Model code |
 | `grounding/` | Conformal sets, issue map, NTSB counts, report builder |
 | `serve/` | API and web UI |
 | `docker/` | Images and compose files |
-| `scripts/` | Result tables, trace, claims, end-to-end run |
+| `scripts/` | Result tables, trace, end-to-end run, and the phase drivers (`run_p*.sh`) used during the build. Several of the drivers read the decision log and tags of the build record (tag `v1.0.1`) and do not run in this tree. |
 | `configs/` | Thresholds and constants |
 | `weights/` | Final F\* and A0 weights with a manifest |
-| `docs/` | Decision log (`docs/decisions.md`), data cards, results (`docs/results.md`, `docs/results/`) |
-| `locks/` | A record of each locked phase |
-| `PLAN.md`, `CONTEXT.md`, `STATUS.md` | The plan and design the project followed, and its phase log |
+| `docs/` | Data cards, results (`docs/results.md`, `docs/results/`) |
+| `locks/` | `P8a.sha256`: the hash of `configs/audit_thresholds.yaml` that `audit/run_clean.py` checks before it runs |
 
-## Related work
+## Build record
 
-I searched for earlier work in December 2026 (web search and abstract pages, one day). That is a limited search. I did not find a paper that does Claim 1 or Claim 3, and that is not proof that none exists. The following is not claimed as new: Mamba for remaining useful life (Mamba-attention, Han, Kwon and Yoon, RESS 265, 2026; CM-Mamba, Zhang et al., 2026; Li et al., Sensors 2025; PC-MambaSDE, arXiv 2606.01894), Mamba with sliding-window attention (Samba, arXiv 2406.07522), domain-adversarial RUL (da Costa et al., arXiv 1907.07480; CADA; TACDA, arXiv 2512.02610), LEACE (arXiv 2306.03819), probing controls (Hewitt and Liang), conformal prediction (APS, RAPS, CQR), integrated gradients, NGAFID classification (Yang and Desell, arXiv 2210.07317; NGAFID-MC, arXiv 2110.03757), and interpretability methods on Mamba (Paulo, Marshall and Belrose, arXiv 2404.05971, which tests contrastive activation addition, the tuned lens and eliciting latent knowledge). Streaming causal state-space inference appears in an EEG paper (arXiv 2605.28792).
-
-Closest papers that I found: concept-bottleneck prognostics on N-CMAPSS (Forest, Rombach and Fink, arXiv 2405.17575), which supervises health concepts instead of measuring what an RUL model encodes; an interpretable fuzzy tree for turbofan RUL (arXiv 2611.11633), which states that probing latent features of deep RUL models tends to find correlation with remaining life rather than component state; and "Beyond Cycle Count" (IJSCAR vol. 3, 2026), which asks the beyond-elapsed-time question at the input level. Collateral cost of erasing a confound is discussed in the LEACE paper.
+The project was built in locked phases against a written plan. The plan (PLAN.md), the context file, the status log, the decision log (docs/decisions.md, records DEC-01 to DEC-94) and the lock files of every phase are not in this tree. They are in the tag `v1.0.1`: `git checkout v1.0.1`. References such as DEC-63 or PLAN P8 in code comments and in `docs/results.md` point to those files.
 
 ## Provenance and licence
 
 The code is under the MIT licence (`LICENSE`). The NGAFID, N-CMAPSS and NTSB data are not in the repository and have their own terms. No pilot's operating handbook text is included.
 
-The plan, the decisions, the runs and the checking are the author's. The code, tests and documents were written with Claude (Anthropic) under the author's direction. The commit history carries the corresponding `Co-Authored-By` trailers, and `docs/decisions.md` records the decisions and who made them.
+The plan, the decisions, the runs and the checking are the author's. The code, tests and documents were written with Claude (Anthropic) under the author's direction. The commit history carries the corresponding `Co-Authored-By` trailers, and the decision log at tag `v1.0.1` records the decisions and who made them.

@@ -2011,9 +2011,9 @@ Machine-readable records, with their sha256 as the files were when this file was
 | `docs/results/ER1_plot.svg` | 17877 | `ff9f0a66bf80e1b9e02855afdf606d2df6d59af3fab7a26e7eab68f13c28260c` |
 | `docs/results/G3_1_overfit.json` | 1073 | `3b922f6381398f10df3d0f5e5753710043a7cf3f9047dd931ee0bc9bf598953a` |
 | `docs/results/P10C_wiring.json` | 1841 | `f6c11d5fbf3ee38c9e7ad6ea66006438160ee4d9063e4c32fc59afc89d246543` |
-| `docs/results/P10E_e2e_cpu.json` | 9664 | `ff93b7a7cf0b236dea4319694ef9f84eb0a7deb1638b3cd83ef50dbac6aea4d6` |
+| `docs/results/P10E_e2e_cpu.json` | 9614 | `b29c27e220ae9554182133b6ef379b80a07fcde13ac608ba31b10b670be2d8e9` |
 | `docs/results/P10E_g105.json` | 428 | `fe03d0c8bee51f35d35a693060974470d958e25730413e0ee2d8332d3e8529ba` |
-| `docs/results/P10I_e2e_cpu.json` | 10502 | `a121586bdad42f7ae3ff362877caffc10e55692afced9841bca831233ffbc19a` |
+| `docs/results/P10I_e2e_cpu.json` | 10452 | `4d61578357cc7b5ffcad9f0887493638901134397f8075624f9ac290c956b01b` |
 | `docs/results/P10_epochs.json` | 1291 | `07163f07f7ddaeb9bff34b20199d12fb221dcca673c4030e5ce88b5f6eaf3950` |
 | `docs/results/P11_holdout.json` | 22295 | `c5e7371e42ff67fcec603ce12cdc9ce44084be5fdac0bd9a94b42ee2bd908737` |
 | `docs/results/P11_holdout_flights.csv` | 100714 | `cf8d19ef44fe307baf6571a1020dec95c380b26c6f5f798933eaf5d310dd17eb` |

@@ -96,32 +96,6 @@ def test_parsing_of_the_decision_records():
         pc.decision_section(DEC_TEXT, "DEC-99")
 
 
-def test_the_real_records_parse_to_the_known_results():
-    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
-    assert pc.decision_selected(pc.decision_section(text, "DEC-39")) == "A3x_d64_w128_m1_lr1e-3_dev0_s0"
-    assert pc.decision_selected(pc.decision_section(text, "DEC-40")) == "A3x_d64_w512_m1_lr1e-3_dev0_s0"
-    assert pc.decision_selected(pc.decision_section(text, "DEC-42")) == "A3x_d64_w512_m1_lr1e-3_dev0_s0"
-    r = pc.decision_rule_i(pc.decision_section(text, "DEC-46"))
-    assert r["swa"]["keep"] is False and r["phase_delta"]["keep"] is False and r["fstar_model"] == "A1x_d64_m1" and r["phase_delta"]["mean_gain"] == -0.0019
-
-
-def test_g52_passes_on_the_saved_results(tmp_path):
-    runs = tmp_path / "runs"
-    fake_runs(runs)
-    r = pc.check_g52(runs)
-    assert r["pass"], r["problems"]
-    assert set(r["stages"]) == {"1", "2", "3", "4"} and r["stages"]["1"]["selected_in_record"] == "A3x_d64_w128_m1_lr1e-3_dev0_s0"
-    assert r["stages"]["4"]["fstar_now"] == "A1x_d64_m1" == r["fstar_yaml_model"] and r["fstar_yaml_equals_rule_i"]
-
-
-def test_g52_fails_when_a_run_metric_differs_from_the_record(tmp_path):
-    runs = tmp_path / "runs"
-    fake_runs(runs)
-    write_metrics(runs, "A3x_d64_w128_m1_lr1e-3_dev0_s0", 0.70, n_params=246996)  # the winner of stage 1 gets a worse AUROC: the selection changes
-    r = pc.check_g52(runs)
-    assert not r["pass"] and any("stage 1" in p for p in r["problems"]) and r["stages"]["1"]["selected_now"] != r["stages"]["1"]["selected_in_record"]
-
-
 # ---------------------------------------------------------------------------------------------- G5.3
 def fstar_like(seed=0):
     torch.manual_seed(seed)
@@ -189,19 +163,6 @@ def test_g54_fails_when_the_model_file_has_a_theta_channel(tmp_path):
     store, sp = make_world(tmp_path / "w", xs_names=["T24", "T30", "T48", "T50", "P15", "P2", "P21", "P24", "Ps30", "P40", "P50", "Nf", "Nc", "fan_eff_mod"])
     with pytest.raises(AssertionError):
         pc.check_g54_live(store, sp)
-
-
-# ---------------------------------------------------------------------------------------------- main
-def test_main_writes_the_json_and_the_exit_code(tmp_path, capsys):
-    runs = tmp_path / "runs"
-    fake_runs(runs)
-    out = tmp_path / "P5_checks.json"
-    assert pc.main(["--runs-root", str(runs), "--out", str(out), "--only", "g51,g52"]) == 0
-    res = json.loads(out.read_text())
-    assert res["pass"] and set(res["checks"]) == {"G5.1", "G5.2"} and res["records"]["R5.3"].startswith("not produced")
-    (runs / "A1x_d64_m1_lr1e-3_dev2_s0" / "metrics.json").unlink()
-    assert pc.main(["--runs-root", str(runs), "--out", str(out), "--only", "g51"]) == 3
-    assert "G5.1: FAIL" in capsys.readouterr().out and not json.loads(out.read_text())["pass"]
 
 
 def test_a_check_that_cannot_run_is_a_fail_with_the_reason(tmp_path, capsys):

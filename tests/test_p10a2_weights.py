@@ -1,5 +1,6 @@
 """P10.1, the end. scripts/p10_weights.py (DEC-75): the weights of the two final models in weights/ and the manifest.
-Made-up run folders in a temporary folder, except test_the_runner_output_is_accepted, which uses the real runner (train/train_p10.py) with the tiny model of test_p10a_train.py."""
+Made-up run folders in a temporary folder, except test_the_runner_output_is_accepted, which uses the real runner (train/train_p10.py) with the tiny model of test_p10a_train.py.
+v1.1: the checks of the decision log, the status file and the lock files that were in this file were removed with those files (they are at tag v1.0.1)."""
 import importlib.util
 import json
 import shutil
@@ -378,43 +379,3 @@ def test_the_runner_output_is_accepted(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------------------------- DEC-75, STATUS.md and the real folder
-def records():
-    import re
-
-    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
-    parts = re.split(r"(?m)^(?=## DEC-\d+\s*$)", text)
-    return {re.match(r"## (DEC-\d+)", p).group(1): p for p in parts if p.startswith("## DEC-")}
-
-
-def test_dec75_is_present_once_and_right_after_dec74():
-    import re
-
-    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
-    heads = re.findall(r"(?m)^## (DEC-\d+)\s*$", text)
-    assert heads.count("DEC-75") == 1 and heads.index("DEC-75") == heads.index("DEC-74") + 1
-
-
-def test_dec75_has_its_items_and_the_file_names():
-    d = records()["DEC-75"]
-    for item in "abcdefg":
-        assert f"\n({item}) " in d, item
-    for name in ("weights/fstar_alldev_s0.pt", "weights/a0_alldev_s0.pt", "weights/MANIFEST.json", "scripts/p10_weights.py", "git add -f"):
-        assert name in d, name
-    assert pw.WEIGHTS == {"Fstar": "weights/fstar_alldev_s0.pt", "A0": "weights/a0_alldev_s0.pt"} and pw.MANIFEST == "weights/MANIFEST.json"
-
-
-def test_dec74_is_unchanged_in_its_place():
-    d = records()["DEC-74"]
-    assert "The count is 22." in d and "(i) After the runs" in d
-
-
-def test_the_real_weights_folder_equals_its_manifest():
-    if not (ROOT / pw.MANIFEST).exists():
-        pytest.skip("weights/MANIFEST.json is not there yet (P10.A2 not installed).")
-    pw.check(ROOT, log=NOLOG)
-    man = json.loads((ROOT / pw.MANIFEST).read_text())
-    assert man["epochs"] == json.loads((ROOT / pw.EPOCHS_FILE).read_text())["epochs"]
-    status = (ROOT / "STATUS.md").read_text(encoding="utf-8")
-    assert "| P10.1 | DONE |" in status and "(2 runs;" in status
-    for key in pw.KEYS:
-        assert man["models"][key]["sha256"][:16] in status

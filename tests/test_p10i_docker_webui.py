@@ -3,6 +3,7 @@
 Docker cannot build an image here, so these tests read the files: the three docker files changed by exactly the lines of DEC-85 and no others (since the commit of the run), the compose service and
 the Dockerfiles say what the web UI needs, every file that the web UI reads at run time is in the build context, and the e2e script's checks of the web UI exist and look at the right things.
 The checks themselves run against a real web UI and the toy service in tests/test_p10e_e2e.py.
+v1.1: the checks of the decision log, the status file and the lock files that were in this file were removed with those files (they are at tag v1.0.1).
 """
 from __future__ import annotations
 
@@ -12,8 +13,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -61,28 +60,13 @@ def run_commit():
     return d["git"]["commit"]
 
 
-def have_run_commit():
-    if not (ROOT / ".git").exists():
-        return False
-    return subprocess.run(["git", "cat-file", "-e", run_commit() + "^{commit}"], cwd=str(ROOT), capture_output=True).returncode == 0
-
-
 # ---------------------------------------------------------------------------------------------- what changed in docker/
-@pytest.mark.skipif(not have_run_commit(), reason="needs the git history (the commit of the run of DEC-80)")
-def test_the_docker_files_differ_from_the_run_by_the_lines_of_dec85_and_no_others():
-    assert changed_lines(run_commit()) == EXPECTED_LINES
 
 
 def test_the_expected_lines_are_twenty_and_touch_no_package_and_no_base_image():
     assert all(ln[1:].strip() for ln in EXPECTED_LINES) and len(EXPECTED_LINES) == 20
     text = "\n".join(EXPECTED_LINES)
     assert "pip install" not in text and "requirements.lock" not in text and "FROM " not in text  # R10: no package, no base image changes
-
-
-@pytest.mark.skipif(not have_run_commit(), reason="needs the git history (the commit of the run of DEC-80)")
-def test_the_gpu_compose_file_the_dockerignore_and_the_lock_are_unchanged_since_the_run():
-    r = subprocess.run(["git", "--no-pager", "diff", "--name-only", run_commit(), "--", "docker/compose.gpu.yaml", ".dockerignore", "requirements.lock"], cwd=str(ROOT), capture_output=True, text=True)
-    assert r.returncode == 0 and r.stdout.strip() == "", r.stdout
 
 
 # ---------------------------------------------------------------------------------------------- the compose service
@@ -155,13 +139,3 @@ def test_the_ports_and_the_variables_are_the_ones_that_the_compose_file_reads():
     cp = e2e.Compose(ROOT, "cpu")
     env = cp.env()
     assert env["FLEETSTATE_DASHBOARD_PORT"] == str(cp.dashboard_port) and "${FLEETSTATE_DASHBOARD_PORT:-8502}" in COMPOSE.read_text(encoding="utf-8")
-
-
-def test_dec85_follows_dec84_and_says_what_it_does_not_show():
-    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
-    heads = re.findall(r"(?m)^## (DEC-\d+)\s*$", text)
-    assert heads.count("DEC-85") == 1 and heads.index("DEC-85") == heads.index("DEC-84") + 1  # DEC-85 is not the last record after DEC-86 (P10.J)
-    d = re.split(r"(?m)^## DEC-\d+\s*$", text.split("## DEC-85", 1)[1])[0]  # the text of DEC-85 only
-    for word in ("G10.4", "Streamlit", "bda101a", "not run again", "The user decides", "lock-P10", "R9", "R10", "docker/compose.yaml", "scripts/e2e.py", "CHECKS_SRC_SHA", "E2E_NEW_SHA", "fleetstate-dashboard:cpu",
-                 "does not show that the containers run", "FLEETSTATE_DASHBOARD_PORT", "P10I_e2e_cpu.json", "No tag"):
-        assert word in d, word

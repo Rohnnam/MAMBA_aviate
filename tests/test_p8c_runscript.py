@@ -1,5 +1,6 @@
 """P8.9 (DEC-62). scripts/run_p8c.sh: what it checks, in what order it runs things, that it waits for the control runs, and when it commits.
-The script runs here in a throw-away git repository with a fake python that only writes down what it was called with."""
+The script runs here in a throw-away git repository with a fake python that only writes down what it was called with.
+v1.1: the checks of the decision log, the status file and the lock files that were in this file were removed with those files (they are at tag v1.0.1)."""
 import os
 import subprocess
 import time
@@ -80,21 +81,6 @@ def worker(d, env, extra_env=None):
 
 
 # ---------------------------------------------------------------------------------------------- the text of the script
-def test_syntax_and_the_order_of_the_steps():
-    text = SCRIPT.read_text(encoding="utf-8")
-    assert subprocess.run(["bash", "-n", str(SCRIPT)]).returncode == 0
-    start = text.index('if [ "${1:-}" = "--worker" ]')
-    mid = text.index('WORKERS="${1:-2}"')
-    bg, fg = text[start:mid], text[mid:]  # the background job, and the foreground part
-    steps = [bg.index(k) for k in ("waiting for the GPU", "-m train.train_p8c --instance", "-m audit.p8_prep dtw --fold 0", "-m train.run_p8c --stage suite", "-m audit.p8_instances --num-workers", "git add -f")]
-    assert steps == sorted(steps)  # in the background: wait, smoke runs, DTW, the 7 runs, the statistics, the commit
-    front = [fg.index(k) for k in ("-m audit.p8_suite --check", "nohup")]
-    assert front == sorted(front)  # in the foreground: the pre-flight, then the background job
-    import re
-
-    assert re.findall(r'^\s*"\$PY" -m (\S+)', fg, flags=re.M) == ["audit.p8_suite"]  # the only python the foreground starts is the CPU pre-flight
-    assert "refs/tags/lock-P7" in text and "'^## DEC-62$'" in text and "git commit -q -F - -- \"$OUT1\" \"$OUT2\"" in text
-    assert "for i in F5a F6 F7a" in text and "run_p8b.sh" in text and "p8b.pid" in text and "docs/results/P8_instances.json" in text and "docs/results/P8C_suite.json" in text
 
 
 # ---------------------------------------------------------------------------------------------- the background job

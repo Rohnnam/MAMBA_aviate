@@ -11,7 +11,7 @@
   "root": "/tmp/fs_clean"
  },
  "what": "The end-to-end check of the service (PLAN P10.11): 3 DEV flights uploaded, 1 DEV flight streamed, every report checked. Not a result about the model.",
- "cache_dir": "/home/rohan-nambiar/Documents/VSCODE/MAMBA_aviate/data/cache/ngafid",
+ "cache_dir": "data/cache/ngafid",
  "host": {
   "docker_root": "/var/lib/docker",
   "free_gb": 11.8,

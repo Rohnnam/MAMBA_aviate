@@ -1,6 +1,7 @@
 """DEC-82, DEC-83 and DEC-84 (package P10H) and what the web UI is not allowed to do: read only, no model, no HOLDOUT, no text from a model; and the sentence table is in step with the code.
 
 The records are read from docs/decisions.md and the table of sentences from docs/webui_copy.md.
+v1.1: the checks of the decision log, the status file and the lock files that were in this file were removed with those files (they are at tag v1.0.1).
 """
 import ast
 import re
@@ -8,19 +9,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 
 from serve.webui import copy as C
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBUI = sorted((ROOT / "serve" / "webui").glob("*.py"))
 DOC = ROOT / "docs" / "webui_copy.md"
-
-
-def records():
-    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
-    parts = re.split(r"(?m)^(?=## DEC-\d+\s*$)", text)
-    return {re.match(r"## (DEC-\d+)", p).group(1): p for p in parts if p.startswith("## DEC-")}
 
 
 def doc_rows():
@@ -33,63 +27,6 @@ def doc_rows():
 
 
 # ---------------------------------------------------------------------------------------------- the records
-def test_dec82_and_dec83_are_present_once_in_order_after_dec81():
-    heads = re.findall(r"(?m)^## (DEC-\d+)\s*$", (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
-    for d in ("DEC-82", "DEC-83"):
-        assert heads.count(d) == 1
-    assert heads.index("DEC-82") == heads.index("DEC-81") + 1 and heads.index("DEC-83") == heads.index("DEC-82") + 1
-
-
-def test_dec82_has_its_items_and_says_what_was_not_checked():
-    d = records()["DEC-82"]
-    for item in "abcdefg":
-        assert f"\n({item}) " in d, item
-    for word in ("Expected channels", "Pooled over the four fold models", "per-class table", "wrapped_table", "note_lines", "tests/test_p10h_cutoff.py", "five deliberate breakages",
-                 "at.table", "1024 px", "Firefox", "not changed", "unsafe_allow_html", "R10", "DEC-81"):
-        assert word in d, word
-
-
-def test_dec83_has_its_items_and_the_decisions_of_the_brief():
-    d = records()["DEC-83"]
-    for item in "abcdefghij":
-        assert f"\n({item}) " in d, item
-    for word in ("it just looks like logs", "FastAPI, not Flask", "R10", "second app", "serve/webui/", "uvicorn serve.webui.app:app --host 127.0.0.1 --port 8502", "GET-only", "no torch",
-                 "Maintenance controller", "Flight or maintenance engineer", "Safety reviewer", "Fleet", "Aircraft", "Assurance", "deny-list",
-                 "R17", "R18", "docs/webui_copy.md", "HOLDOUT_EVALUATED = False", "P11.1", "apple-design", "frontend-design", "not available in this session",
-                 "Content-Security-Policy", "createTextNode", "innerHTML", "no TLS", "textContent" if False else "setAttribute", "16 deliberate breakages",
-                 "Not done", "docker/compose.yaml", "scripts/e2e.py", "tests/test_p10f_record.py", "E2E_NEW_SHA", "CHECKS_SRC_SHA", "lock-P10", "R9", "Safari", "a screen reader",
-                 "channel names", "WEBUI_PATHS", "3156 passed in 9 min 22 s", "~/Downloads/p10h_shots.zip", "Do not drift"):
-        assert word in d, word
-
-
-def test_dec83_states_the_four_state_rule_and_the_four_ways_it_differs_from_the_brief():
-    d = records()["DEC-83"]
-    for s in ("Awaiting first report", "No flag raised", "Needs attention", "Review with caution", "DEC-76 (c)", "DEC-65 (l) 7", "DEC-67 (b)", "37.2%",
-              "The evidence is consistent", "(iii)", "(iv)", "coverage_target", "binary flag"):
-        assert s in d, s
-    for k in ("state_attention", "state_caution", "state_no_flag", "state_awaiting"):
-        assert C.COPY[k] in d, k  # the labels of the record are the labels of the page
-    assert C.COPY["state_attention_sub"] in d
-
-
-def test_dec83_names_the_limits_and_the_flag_that_the_owner_flips():
-    d = records()["DEC-83"]
-    assert "HOLDOUT_EVALUATED" in d and "sets it to True when P11.1 is done" in d
-    for words in ("airworthiness determination", "not a clearance", "37%", "one flight school", "40 to 45 in 100", "9 of 19", "drafts", "four development models", "one training seed", "NTSB counts are context only"):
-        assert words in d, words
-
-
-def test_dec84_is_present_once_after_dec83_and_says_what_it_changes_and_what_it_does_not():
-    heads = re.findall(r"(?m)^## (DEC-\d+)\s*$", (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8"))
-    assert heads.count("DEC-84") == 1 and heads.index("DEC-84") == heads.index("DEC-83") + 1
-    d = records()["DEC-84"]
-    for item in "abcdefghi":
-        assert f"\n({item}) " in d, item
-    for word in ("Do not drift", "bland", "Cessna 172", "not a statement about the aircraft", "No state is green", "cyan", "WCAG 2.2.2", "three times", "56 KB", "Docker", "R10", "R17",
-                 "legend", "stats", "as_stat_*", "docs/webui_copy.md", "never glass", "No test of safety", "Safari", "screen reader", "no screen, route, sentence or limit"):
-        assert word.lower() in d.lower(), word
-    for k in ("state_attention", "state_caution", "state_no_flag", "state_awaiting", "as_stat_flights", "as_stat_validated", "as_stat_context", "as_stat_inconclusive"):
-        assert C.COPY[k] in d, k  # the labels of the record are the labels of the page
 
 
 def test_no_tag_was_made_and_the_locked_paths_are_untouched():
