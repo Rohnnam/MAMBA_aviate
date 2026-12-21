@@ -190,27 +190,8 @@ def test_merge_models_keeps_the_earlier_rows(tmp_path):
     assert res["complete"] is False
 
 
-def test_progress_script_describes_a_run(tmp_path):
-    spec = importlib.util.spec_from_file_location("p5_progress", Path(__file__).resolve().parents[1] / "scripts" / "p5_progress.py")
-    pp = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(pp)
-    hist = [{"epoch": i + 1, "val_auroc": 0.5 + 0.01 * i, "seconds": 480.0} for i in range(7)]
-    lines = pp.describe("RID", {"epoch": 7, "best_auroc": 0.56, "best_epoch": 7, "bad": 0, "history": hist}, 30, 5, now=0.0)
-    text = "\n".join(lines)
-    assert "epoch 7/30" in text and "best 0.5600" in text and "no-improve 0/5" in text and "8.0 min per epoch" in text
-    done = pp.describe("RID", {"epoch": 30, "best_auroc": 0.7, "best_epoch": 28, "bad": 2, "history": hist}, 30, 5)
-    assert "latest finish" not in "\n".join(done)
 
 
-def test_progress_script_runs_on_a_fake_checkpoint(tmp_path):
-    torch = pytest.importorskip("torch")
-    d = tmp_path / "runs" / "A3x_d64_w64_m1_lr1e-3_dev0_s0"
-    d.mkdir(parents=True)
-    hist = [{"epoch": 1, "val_auroc": 0.6, "seconds": 400.0}]
-    torch.save({"state": {"epoch": 1, "best_auroc": 0.6, "best_epoch": 1, "bad": 0, "history": hist}}, d / "last.pt")
-    script = Path(__file__).resolve().parents[1] / "scripts" / "p5_progress.py"
-    r = subprocess.run([sys.executable, str(script), "--runs-root", str(tmp_path / "runs")], capture_output=True, text=True)
-    assert r.returncode == 0 and "training now:" in r.stdout and "epoch 1/" in r.stdout, r.stdout + r.stderr
 
 
 def test_main_stops_before_a_run_whose_batch_size_is_not_measured(tmp_path, monkeypatch, capsys):
@@ -324,26 +305,6 @@ def test_stage4_new_runs_dry_run_skips_the_complete_a1_runs_and_asks_for_the_a1p
     assert out.count("-m train.train_p5") == 2 and "--model A1px_d64_m1 --kind dev --fold 0" in out and "--model A1px_d64_m1 --kind dev --fold 1" in out
 
 
-def test_progress_script_sees_ablation_runs_and_counts_a_stage(tmp_path, capsys, monkeypatch):
-    torch = pytest.importorskip("torch")
-    script = Path(__file__).resolve().parents[1] / "scripts" / "p5_progress.py"
-    spec = importlib.util.spec_from_file_location("p5_progress", script)
-    prog = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(prog)
-    for name in ("A1x_d64_m1_lr1e-3_dev2_s0", "A1px_d64_m1_lr1e-3_dev0_s0"):
-        d = tmp_path / "runs" / name
-        d.mkdir(parents=True)
-        torch.save({"state": {"epoch": 3, "best_auroc": 0.7, "best_epoch": 2, "bad": 1, "history": [{"epoch": 3, "val_auroc": 0.7, "seconds": 100.0}]}}, d / "last.pt")
-    assert prog.main(["--runs-root", str(tmp_path / "runs")]) == 0
-    out = capsys.readouterr().out
-    assert "A1x_d64_m1_lr1e-3_dev2_s0" in out and "A1px_d64_m1_lr1e-3_dev0_s0" in out and "epoch 3/" in out
-    monkeypatch.setattr(rp, "REPO_ROOT", tmp_path)
-    assert prog.stage_line("4", tmp_path / "runs").startswith("stage 4: not counted")  # no stage 3 selection file in tmp_path
-    _selection(tmp_path, "A3x_d64_w512_m1", 1.0e-3, stage=3)
-    done = tmp_path / "runs" / "A1x_d64_m1_lr1e-3_dev0_s0"
-    done.mkdir(parents=True)
-    (done / "metrics.json").write_text("{}")
-    assert prog.stage_line("4", tmp_path / "runs") == "stage 4: 1 of 4 runs complete (25 %)\n"
 
 
 # ---------------------------------------------------------------------------------------------- Rule I (P5.5)
@@ -448,16 +409,6 @@ def test_stage4_selection_script_needs_a2_and_all_4_runs(tmp_path, monkeypatch):
         sel.main(["--stage", "4", "--runs-root", str(tmp_path / "runs"), "--out", str(tmp_path / "x.json")])
 
 
-def test_progress_describe_a_finished_run_has_no_finish_time():
-    import importlib.util as iu
-
-    spec = iu.spec_from_file_location("p5_progress", Path(__file__).resolve().parents[1] / "scripts" / "p5_progress.py")
-    prog = iu.module_from_spec(spec)
-    spec.loader.exec_module(prog)
-    state = {"epoch": 28, "best_auroc": 0.76, "best_epoch": 23, "bad": 5, "history": [{"epoch": 28, "val_auroc": 0.75, "seconds": 600.0}]}
-    assert any("latest finish" in x for x in prog.describe("r", state, 30, 5))
-    out = prog.describe("r", state, 30, 5, finished=True)
-    assert not any("latest finish" in x for x in out) and any("finished at epoch 28" in x for x in out)
 
 
 # ---------------------------------------------------------------------------------------------- DEC-44: 2 folds, stages 5 and 6, workers

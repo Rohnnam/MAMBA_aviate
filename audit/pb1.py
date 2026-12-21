@@ -60,7 +60,7 @@ PLAN_NAME = "PB2_plan.json"
 def read_rep_manifest(path):
     """{file name: SHA-256} of docs/results/P6_representations.sha256."""
     if not Path(path).is_file():
-        raise targets.InputMismatch(f"{path} is missing. Run scripts/run_p6b.sh first.")
+        raise targets.InputMismatch(f"{path} is missing. The P6b run (scripts/run_p6b.sh at tag v1.0.1) must have been done first.")
     return targets.read_manifest(path)
 
 
@@ -68,7 +68,7 @@ def load_rep(model_id, kind, reps_dir, digests, data):
     """The arrays of one representation file. Its SHA-256 must be the one in the manifest, and its cycles must be those of the targets."""
     path = Path(reps_dir) / f"{model_id}.npz"
     if not path.is_file():
-        raise targets.InputMismatch(f"{path} is missing. Run scripts/run_p6b.sh first.")
+        raise targets.InputMismatch(f"{path} is missing. The P6b run (scripts/run_p6b.sh at tag v1.0.1) must have been done first.")
     want = digests.get(path.name)
     if want is None:
         raise targets.InputMismatch(f"{path.name} is not in the representation manifest")
@@ -96,7 +96,7 @@ def check_gates(path, inp):
     """No probe of a model before G6.1 and G6.2 are on record as passed, with the W-summary file that is used now (DEC-50 j)."""
     p = Path(path)
     if not p.is_file():
-        raise targets.InputMismatch(f"{p} is missing. G6.1 and G6.2 must be run first (scripts/run_p6c.sh).")
+        raise targets.InputMismatch(f"{p} is missing. G6.1 and G6.2 must be run first (the P6c run, scripts/run_p6c.sh at tag v1.0.1).")
     d = json.loads(p.read_text(encoding="utf-8"))
     if not (d.get("g62", {}).get("pass") is True and d.get("g61", {}).get("pass") is True):
         raise targets.InputMismatch(f"{p} does not say that G6.1 and G6.2 passed. P6 stops; no model is probed (R6).")

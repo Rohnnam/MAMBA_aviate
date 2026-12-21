@@ -179,7 +179,7 @@ These read only files that are in git. Python 3.11; `requirements.lock` has the 
 | `grounding/` | Conformal sets, issue map, NTSB counts, report builder |
 | `serve/` | API and web UI |
 | `docker/` | Images and compose files |
-| `scripts/` | Result tables, trace, end-to-end run, and the phase drivers (`run_p*.sh`) used during the build. Several of the drivers read the decision log and tags of the build record (tag `v1.0.1`) and do not run in this tree. |
+| `scripts/` | Data cards and splits, cache builds, calibration, result tables and trace, HOLDOUT evaluation, end-to-end run |
 | `configs/` | Thresholds and constants |
 | `weights/` | Final F\* and A0 weights with a manifest |
 | `docs/` | Data cards, results (`docs/results.md`, `docs/results/`) |
@@ -187,7 +187,7 @@ These read only files that are in git. Python 3.11; `requirements.lock` has the 
 
 ## Build record
 
-The project was built in locked phases against a written plan. The plan (PLAN.md), the context file, the status log, the decision log (docs/decisions.md, records DEC-01 to DEC-94) and the lock files of every phase are not in this tree. They are in the tag `v1.0.1`: `git checkout v1.0.1`. References such as DEC-63 or PLAN P8 in code comments and in `docs/results.md` point to those files.
+The project was built in locked phases against a written plan. The plan (PLAN.md), the context file, the status log, the decision log (docs/decisions.md, records DEC-01 to DEC-94) and the lock files of every phase are not in this tree. They are in the tag `v1.0.1`: `git checkout v1.0.1`. It also holds the scripts that drove the build (`scripts/run_p*.sh`, the phase diagnostics and the progress watchers). References such as DEC-63 or PLAN P8 in code comments and in `docs/results.md` point to those files.
 
 ## Provenance and licence
 

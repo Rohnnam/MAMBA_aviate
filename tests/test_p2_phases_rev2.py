@@ -267,7 +267,7 @@ def test_a_second_takeoff_from_a_field_900_ft_above_the_first_climbs_out_of_taxi
     seq = names(p)
     # Height is still measured from the first field, so at the second field h = 900 ft: no TAKEOFF is possible. The aircraft leaves TAXI as soon as a flight
     # phase holds with IAS >= 40 kt for CONFIRM_S seconds. That is CRUISE (level, h >= 700) for the 23 s of the roll and the first seconds of the climb, then CLIMB.
-    # It is a known limit (BACKLOG: measure height from the field of the last stop). The point of the test: the aircraft is not trapped in TAXI.
+    # It is a known limit (open idea: measure height from the field of the last stop). The point of the test: the aircraft is not trapped in TAXI.
     assert seq[-3:] == ["TAXI", "CRUISE", "CLIMB"], seq
     last_cruise = [b for b in bands(p) if b[0] == "CRUISE"][-1]
     assert last_cruise[2] - last_cruise[1] < 30

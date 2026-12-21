@@ -124,7 +124,7 @@ def require_gates(path, reps_sha256, wsum_sha256):
     """For P7B: both gates are on record as passed, made with the representation file and the W-summary file that are in use now."""
     p = Path(path)
     if not p.is_file():
-        raise targets.InputMismatch(f"{p} is missing. G7.1 and G7.2 must be run first (scripts/run_p7a.sh).")
+        raise targets.InputMismatch(f"{p} is missing. G7.1 and G7.2 must be run first (the P7a run, scripts/run_p7a.sh at tag v1.0.1).")
     d = json.loads(p.read_text(encoding="utf-8"))
     if not (d.get("g71", {}).get("pass") is True and d.get("g72", {}).get("pass") is True):
         raise targets.InputMismatch(f"{p} does not say that G7.1 and G7.2 passed. P7 stops; no variant is probed.")

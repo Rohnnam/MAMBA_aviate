@@ -107,7 +107,7 @@ def read_runs_record(path):
     """docs/results/P7_runs.json: G7.3 must be on record as passed. Returns {run id: best_pt_sha256 of the extraction}."""
     p = Path(path)
     if not p.is_file():
-        raise targets.InputMismatch(f"{p} is missing. Run scripts/run_p7b.sh first.")
+        raise targets.InputMismatch(f"{p} is missing. The P7b run (scripts/run_p7b.sh at tag v1.0.1) must have been done first.")
     d = json.loads(p.read_text(encoding="utf-8"))
     if d.get("g73", {}).get("pass") is not True:
         raise targets.InputMismatch(f"{p} does not say that G7.3 passed. P7 stops; no variant is probed.")
@@ -683,7 +683,7 @@ def main(argv=None):
         groups, sec_unit = eval_groups(data)
         d6 = pb1.read_rep_manifest(args.p6_reps_manifest)
         if not Path(args.p7_reps_manifest).is_file():
-            raise targets.InputMismatch(f"{args.p7_reps_manifest} is missing. Run scripts/run_p7b.sh first.")
+            raise targets.InputMismatch(f"{args.p7_reps_manifest} is missing. The P7b run (scripts/run_p7b.sh at tag v1.0.1) must have been done first.")
         d7 = targets.read_manifest(args.p7_reps_manifest)
         reps = {mid: load_rep(mid, args.p6_reps_dir, d6, data, "docs/results/P6_representations.sha256") for mid in P6_IDS}
         gates7 = p7_checks.require_gates(args.p7_checks, reps[BASE_ID]["sha256"], inp["wsum_sha256"])  # G7.1 and G7.2

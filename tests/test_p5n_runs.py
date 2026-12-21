@@ -117,9 +117,6 @@ def test_preflight_with_no_batch_size_that_fits(tmp_path, monkeypatch):
         rp.batch_size_for("fstar", tmp_path)
 
 
-def test_the_shell_script_starts_the_launcher():
-    s = (Path(__file__).resolve().parents[1] / "scripts" / "run_p5n.sh").read_text()
-    assert "train.run_p5n" in s and 'pgrep -f "train.run_p5"' in s and "systemd-inhibit" in s
 
 
 def test_no_script_has_the_name_of_a_standard_module():

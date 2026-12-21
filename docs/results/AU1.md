@@ -15,7 +15,7 @@ Leakage gap (from P3; F* was not measured):
 - A0: RANDOM 0.8220 minus DEV 0.8120 = +0.0100 AUROC (R3.2, Table B1, mean over 4 folds).
 - InceptionTime: RANDOM 0.8200 minus DEV 0.8067 = +0.0132 AUROC (R3.2, Table B1, mean over 4 folds).
 - F*: not measured (R5.3 was not produced; the F* RANDOM leakage runs were removed by DEC-43).
-- Check against docs/results/B1.md: all four AUROC spellings (0.8120, 0.8220, 0.8067, 0.8200) are in the file. The gaps are as in claude/sitrep_P3.md and are not recomputed here.
+- Check against docs/results/B1.md: all four AUROC spellings (0.8120, 0.8220, 0.8067, 0.8200) are in the file. The gaps are as in the phase 3 status record of the build (not in this tree) and are not recomputed here.
 
 Confound ceiling and monitoring-only model:
 

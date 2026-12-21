@@ -10,7 +10,7 @@ from audit import status as st
 
 STATUS_ORDER = (st.VALIDATED, st.CONTEXT_DRIVEN, st.INCONCLUSIVE)
 
-# The leakage gap of R3.2 (Table B1, AUROC RANDOM minus DEV; claude/sitrep_P3.md). Not parsed or recomputed (DEC-65 (i)); the four spellings are looked for in docs/results/B1.md.
+# The leakage gap of R3.2 (Table B1, AUROC RANDOM minus DEV; the phase 3 status record of the build (not in this tree)). Not parsed or recomputed (DEC-65 (i)); the four spellings are looked for in docs/results/B1.md.
 P3_LEAKAGE = {
     "A0": {"dev": "0.8120", "random": "0.8220", "gap": "+0.0100"},
     "InceptionTime": {"dev": "0.8067", "random": "0.8200", "gap": "+0.0132"},
@@ -97,9 +97,9 @@ def _leak_lines(b1):
     if b1 is None:
         out.append("- Check against docs/results/B1.md: not done.")
     elif b1["missing"]:
-        out.append(f"- Check against docs/results/B1.md: found {', '.join(b1['found']) or 'none'}; NOT found: {', '.join(b1['missing'])}. These numbers are from claude/sitrep_P3.md and were not matched in full.")
+        out.append(f"- Check against docs/results/B1.md: found {', '.join(b1['found']) or 'none'}; NOT found: {', '.join(b1['missing'])}. These numbers are from the phase 3 status record of the build (not in this tree) and were not matched in full.")
     else:
-        out.append("- Check against docs/results/B1.md: all four AUROC spellings (0.8120, 0.8220, 0.8067, 0.8200) are in the file. The gaps are as in claude/sitrep_P3.md and are not recomputed here.")
+        out.append("- Check against docs/results/B1.md: all four AUROC spellings (0.8120, 0.8220, 0.8067, 0.8200) are in the file. The gaps are as in the phase 3 status record of the build (not in this tree) and are not recomputed here.")
     return out
 
 

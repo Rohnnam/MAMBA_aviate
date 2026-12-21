@@ -1,4 +1,4 @@
-"""P9B: grounding/g91.py. Small trial counts here (seconds); the real gate has 1,000 trials and runs on the laptop (scripts/run_p9b.sh)."""
+"""P9B: grounding/g91.py. Small trial counts here (seconds); the real gate has 1,000 trials and runs on the laptop."""
 import json
 import os
 from pathlib import Path

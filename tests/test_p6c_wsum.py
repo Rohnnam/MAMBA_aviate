@@ -26,7 +26,7 @@ def plain_checksum_reader(monkeypatch):
     subsets. These tests use a made-up list with one line, so inside the namespace of the script (bw.cks, bw.ins) the two functions that read the list
     are replaced by plain ones: read_list gives {file name: SHA-256} from the lines 'sha256 *name', subset_files gives {subset: file name} for the names
     that contain the subset name. hash_file, the readers of the HDF5 arrays and every check of the script stay the repository's own. The real list and the
-    real reader are exercised by scripts/run_p6c.sh on the real file (DEC-53)."""
+    real reader are exercised by the P6c run on the real file (DEC-53)."""
 
     def read_list(path):
         out = {}

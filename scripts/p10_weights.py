@@ -89,7 +89,7 @@ def read_final(root, key, epochs, stats_sha):
     d = Path(root) / "runs" / rid
     f = d / "final.json"
     if not f.is_file():
-        raise Stop(f"{f} is missing. The final fit of {key} is not complete (bash scripts/run_p10.sh --status).")
+        raise Stop(f"{f} is missing. The final fit of {key} is not complete (the P10 run script, scripts/run_p10.sh at tag v1.0.1).")
     r = load_json(f, "final.json")
 
     def need(cond, what):

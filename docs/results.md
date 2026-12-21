@@ -1492,7 +1492,7 @@ False-alarm rate on the genuine instances: 0 of 3 (0); abstained 1; correctly ca
 F8 is not part of the calibration. No number here is a gate (D13). The widened grids were chosen after the instance statistics were known (DEC-63).
 <!-- end block | id=R8_1 -->
 
-<!-- begin block | id=AU1 | source=docs/results/AU1.md | sha256=829845c43effcb95b33fe8eefd1af4f1af3761ee6b6c823d8d3e412cee42afbe | runs=A1x_d64_m1_lr1e-3_dev0_s0,A1x_d64_m1_lr1e-3_dev1_s0,A1x_d64_m1_lr1e-3_dev2_s0,A1x_d64_m1_lr1e-3_dev3_s0,A1x_d64_m1_mononly_lr1e-3_dev0_s0,A1x_d64_m1_mononly_lr1e-3_dev1_s0,A1x_d64_m1_oponly_lr1e-3_dev0_s0,A1x_d64_m1_oponly_lr1e-3_dev1_s0,P8_oof | data=docs/results/P8_clean.json:0b031dea076e3f7e5a330bb9f9eeced6170f7c2785b4b57009ed1c33f513bbac -->
+<!-- begin block | id=AU1 | source=docs/results/AU1.md | sha256=f10e8494c0d56ca29336eaa0b0b3412e87cd7d684f4ec500be37a721c5705bad | runs=A1x_d64_m1_lr1e-3_dev0_s0,A1x_d64_m1_lr1e-3_dev1_s0,A1x_d64_m1_lr1e-3_dev2_s0,A1x_d64_m1_lr1e-3_dev3_s0,A1x_d64_m1_mononly_lr1e-3_dev0_s0,A1x_d64_m1_mononly_lr1e-3_dev1_s0,A1x_d64_m1_oponly_lr1e-3_dev0_s0,A1x_d64_m1_oponly_lr1e-3_dev1_s0,P8_oof | data=docs/results/P8_clean.json:0b031dea076e3f7e5a330bb9f9eeced6170f7c2785b4b57009ed1c33f513bbac -->
 # AU1: clean audit of the F* out-of-fold data (R8.3, DEC-65)
 
 Made by `python -m audit.run_clean`. Read DEC-65 before reading a number here. No threshold, statistic, class list or grouping was chosen after these numbers were seen.
@@ -1510,7 +1510,7 @@ Leakage gap (from P3; F* was not measured):
 - A0: RANDOM 0.8220 minus DEV 0.8120 = +0.0100 AUROC (R3.2, Table B1, mean over 4 folds).
 - InceptionTime: RANDOM 0.8200 minus DEV 0.8067 = +0.0132 AUROC (R3.2, Table B1, mean over 4 folds).
 - F*: not measured (R5.3 was not produced; the F* RANDOM leakage runs were removed by DEC-43).
-- Check against docs/results/B1.md: all four AUROC spellings (0.8120, 0.8220, 0.8067, 0.8200) are in the file. The gaps are as in claude/sitrep_P3.md and are not recomputed here.
+- Check against docs/results/B1.md: all four AUROC spellings (0.8120, 0.8220, 0.8067, 0.8200) are in the file. The gaps are as in the phase 3 status record of the build (not in this tree) and are not recomputed here.
 
 Confound ceiling and monitoring-only model:
 
@@ -2003,7 +2003,6 @@ Machine-readable records, with their sha256 as the files were when this file was
 
 | File | Bytes | sha256 |
 |---|---|---|
-| `docs/results/.gitkeep` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `docs/results/E1.json` | 17195 | `b400a77a729f5e59da7280366a156e59bb52f5dfb19a6439c98aaea6f171f7fd` |
 | `docs/results/E2.json` | 4030 | `06a24c574e1a80fb4fbefaceb9abfeaa70cd6450ce5cd2a1ae84f59022622139` |
 | `docs/results/E3.json` | 4332 | `05524040d4a63812e8888d04ec41f3330129755f0eaa2872db70b5287df58b84` |

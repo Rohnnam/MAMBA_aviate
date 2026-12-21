@@ -2,7 +2,6 @@
 import importlib
 import importlib.util
 import json
-import sys
 import types
 from pathlib import Path
 
@@ -226,12 +225,6 @@ def test_launcher_dry_run_and_status_start_nothing(launcher, monkeypatch, tmp_pa
     assert "1 of 16 complete" in out and "A0_dev0_s0" in out
 
 
-def test_launcher_script_is_valid_bash():
-    import subprocess
-    p = ROOT / "scripts" / "run_p3a.sh"
-    assert subprocess.run(["bash", "-n", str(p)]).returncode == 0
-    t = p.read_text()
-    assert "train.run_table_p3a" in t and "nohup" in t and "systemd-inhibit" in t
 
 
 # ---------------------------------------------------------------------------------------------- Table B1
@@ -338,34 +331,6 @@ def test_g31_pass_rule(g31_world, monkeypatch, acc, steps, want):
 
 
 # ---------------------------------------------------------------------------------------------- start script, by behavior
-def test_start_script_starts_the_launcher_and_refuses_a_second_one(tmp_path):
-    import os
-    import subprocess
-    import time
-    (tmp_path / "scripts").mkdir()
-    (tmp_path / "scripts" / "run_p3a.sh").write_text((ROOT / "scripts" / "run_p3a.sh").read_text())
-    bin_ = tmp_path / "bin"
-    bin_.mkdir()
-    fake_py = bin_ / "fakepy"
-    fake_py.write_text('#!/usr/bin/env bash\necho "launcher called with: $@"\n')
-    pg = bin_ / "pgrep"
-    pg.write_text('#!/usr/bin/env bash\nexit "${FAKE_PGREP:-1}"\n')
-    inh = bin_ / "systemd-inhibit"
-    inh.write_text('#!/usr/bin/env bash\necho "inhibit: $@"\nwhile [[ "$1" == --* ]]; do shift; done\nexec "$@"\n')
-    for f in (fake_py, pg, inh):
-        f.chmod(0o755)
-    env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "FLEETSTATE_PY": str(fake_py)}
-    r = subprocess.run(["bash", str(tmp_path / "scripts" / "run_p3a.sh")], capture_output=True, text=True, env=env)
-    assert r.returncode == 0 and "started" in r.stdout
-    log = tmp_path / "runs" / "_logs" / "launcher.log"
-    for _ in range(50):
-        if log.exists() and "launcher called" in log.read_text():
-            break
-        time.sleep(0.1)
-    t = log.read_text()
-    assert "inhibit: --what=sleep:idle:handle-lid-switch" in t and "launcher called with: -m train.run_table_p3a" in t
-    r2 = subprocess.run(["bash", str(tmp_path / "scripts" / "run_p3a.sh")], capture_output=True, text=True, env={**env, "FAKE_PGREP": "0"})
-    assert r2.returncode == 1 and "STOP" in r2.stdout
 
 
 @pytest.mark.parametrize("projection,over", [(145.0, False), (155.0, True)])
