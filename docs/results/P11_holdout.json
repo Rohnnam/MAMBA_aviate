@@ -1,0 +1,940 @@
+{
+ "audit": {
+  "binary_task": {
+   "audited": true,
+   "class_audit": "PASS",
+   "label": "binary task",
+   "m": {
+    "mean": 0.8228232052338804,
+    "median": 0.8277366328135791,
+    "n": 1121,
+    "n_completeness_defined": 1121,
+    "n_undefined": 0,
+    "q25": 0.8021142919894652,
+    "q75": 0.8471131288841034,
+    "share_completeness_ok": 1.0,
+    "tolerance": 0.05
+   },
+   "n_after": 1167,
+   "n_before": 1121,
+   "n_before_raw": 1123,
+   "n_rows": 2288,
+   "n_set": 2290,
+   "reason": null,
+   "stats": {
+    "O": 0.0999661761585996,
+    "O_null_mean": 0.0005106024844442387,
+    "O_null_sd": 0.000453106952600529,
+    "excess": 0.09945557367415536,
+    "k": 3,
+    "loudness": 0.161261719389873,
+    "matched": {
+     "ba_all": 0.7654988851152761,
+     "ba_matched": 0.7923717432178351,
+     "drop": -0.026872858102559016,
+     "n_after": 1167,
+     "n_before": 1121,
+     "n_matched_flights": 926,
+     "n_pairs": 561,
+     "threshold": 0.3686539148655458
+    },
+    "mp_drop": -0.026872858102559016,
+    "n_after": 1167,
+    "n_before": 1121,
+    "n_left_out": 2,
+    "n_perm": 200,
+    "n_rows": 2288,
+    "n_set": 2290,
+    "r_eff": 18.95315284134727,
+    "ridge_alpha": 10.0,
+    "z": 219.49690487719798
+   },
+   "status": "VALIDATED",
+   "step": 5
+  },
+  "classes": [
+   {
+    "audited": false,
+    "class": 1,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 1",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 24,
+    "n_before_raw": 24,
+    "n_rows": 1191,
+    "n_set": 1191,
+    "reason": "24 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 2,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 2",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 28,
+    "n_before_raw": 28,
+    "n_rows": 1195,
+    "n_set": 1195,
+    "reason": "28 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 3,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 3",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 20,
+    "n_before_raw": 20,
+    "n_rows": 1187,
+    "n_set": 1187,
+    "reason": "20 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 4,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 4",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 35,
+    "n_before_raw": 35,
+    "n_rows": 1202,
+    "n_set": 1202,
+    "reason": "35 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 5,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 5",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 18,
+    "n_before_raw": 18,
+    "n_rows": 1185,
+    "n_set": 1185,
+    "reason": "18 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 6,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 6",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 18,
+    "n_before_raw": 18,
+    "n_rows": 1185,
+    "n_set": 1185,
+    "reason": "18 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 7,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 7",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 25,
+    "n_before_raw": 25,
+    "n_rows": 1192,
+    "n_set": 1192,
+    "reason": "25 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 8,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 8",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 14,
+    "n_before_raw": 14,
+    "n_rows": 1181,
+    "n_set": 1181,
+    "reason": "14 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 9,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 9",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 19,
+    "n_before_raw": 19,
+    "n_rows": 1186,
+    "n_set": 1186,
+    "reason": "19 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": true,
+    "class": 10,
+    "class_audit": "PASS",
+    "label": "class 10",
+    "m": {
+     "mean": 0.8225544488620049,
+     "median": 0.8248592894077864,
+     "n": 414,
+     "n_completeness_defined": 414,
+     "n_undefined": 0,
+     "q25": 0.8005996266354858,
+     "q75": 0.846152114038864,
+     "share_completeness_ok": 1.0,
+     "tolerance": 0.05
+    },
+    "n_after": 1167,
+    "n_before": 414,
+    "n_before_raw": 414,
+    "n_rows": 1581,
+    "n_set": 1581,
+    "reason": null,
+    "stats": {
+     "O": 0.059000540253623064,
+     "O_null_mean": 0.0005771330271597379,
+     "O_null_sd": 0.0005412259143049073,
+     "excess": 0.058423407226463324,
+     "k": 3,
+     "loudness": 0.2485440089998335,
+     "matched": {
+      "ba_all": 0.7533375557294189,
+      "ba_matched": 0.8146453089244852,
+      "drop": -0.06130775319506632,
+      "n_after": 1167,
+      "n_before": 414,
+      "n_matched_flights": 378,
+      "n_pairs": 207,
+      "threshold": 0.3743498172286467
+     },
+     "mp_drop": -0.06130775319506632,
+     "n_after": 1167,
+     "n_before": 414,
+     "n_left_out": 0,
+     "n_perm": 200,
+     "n_rows": 1581,
+     "n_set": 1581,
+     "r_eff": 18.290911628171056,
+     "ridge_alpha": 10.0,
+     "z": 107.94643360988378
+    },
+    "status": "VALIDATED",
+    "step": 5
+   },
+   {
+    "audited": true,
+    "class": 11,
+    "class_audit": "PASS",
+    "label": "class 11",
+    "m": {
+     "mean": 0.8236196236588187,
+     "median": 0.8392258881898822,
+     "n": 56,
+     "n_completeness_defined": 56,
+     "n_undefined": 0,
+     "q25": 0.8174010224799649,
+     "q75": 0.8551827182119098,
+     "share_completeness_ok": 1.0,
+     "tolerance": 0.05
+    },
+    "n_after": 1167,
+    "n_before": 56,
+    "n_before_raw": 57,
+    "n_rows": 1223,
+    "n_set": 1224,
+    "reason": null,
+    "stats": {
+     "O": 0.01832456561101454,
+     "O_null_mean": 0.0012711356003054155,
+     "O_null_sd": 0.0011667327645079625,
+     "excess": 0.017053430010709122,
+     "k": 3,
+     "loudness": 0.555745880222981,
+     "matched": {
+      "ba_all": 0.7814603990696536,
+      "ba_matched": 0.783068783068783,
+      "drop": -0.0016083839991294369,
+      "n_after": 1167,
+      "n_before": 56,
+      "n_matched_flights": 55,
+      "n_pairs": 28,
+      "threshold": 0.39357036631910647
+     },
+     "mp_drop": -0.0016083839991294369,
+     "n_after": 1167,
+     "n_before": 56,
+     "n_left_out": 1,
+     "n_perm": 200,
+     "n_rows": 1223,
+     "n_set": 1224,
+     "r_eff": 19.019990499071564,
+     "ridge_alpha": 10.0,
+     "z": 14.616397627181524
+    },
+    "status": "VALIDATED",
+    "step": 5
+   },
+   {
+    "audited": false,
+    "class": 12,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 12",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 14,
+    "n_before_raw": 14,
+    "n_rows": 1181,
+    "n_set": 1181,
+    "reason": "14 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 13,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 13",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 13,
+    "n_before_raw": 13,
+    "n_rows": 1180,
+    "n_set": 1180,
+    "reason": "13 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": true,
+    "class": 14,
+    "class_audit": "PASS",
+    "label": "class 14",
+    "m": {
+     "mean": 0.8256214422361964,
+     "median": 0.827749223037709,
+     "n": 205,
+     "n_completeness_defined": 205,
+     "n_undefined": 0,
+     "q25": 0.8078369295812121,
+     "q75": 0.8470161450940048,
+     "share_completeness_ok": 1.0,
+     "tolerance": 0.05
+    },
+    "n_after": 1167,
+    "n_before": 205,
+    "n_before_raw": 206,
+    "n_rows": 1372,
+    "n_set": 1373,
+    "reason": null,
+    "stats": {
+     "O": 0.06015023649013129,
+     "O_null_mean": 0.0006639701869199545,
+     "O_null_sd": 0.0006349689579053398,
+     "excess": 0.05948626630321134,
+     "k": 3,
+     "loudness": 0.27452239689694413,
+     "matched": {
+      "ba_all": 0.7886032562125107,
+      "ba_matched": 0.7992192973676309,
+      "drop": -0.01061604115512016,
+      "n_after": 1167,
+      "n_before": 205,
+      "n_matched_flights": 200,
+      "n_pairs": 103,
+      "threshold": 0.3621867848481991
+     },
+     "mp_drop": -0.01061604115512016,
+     "n_after": 1167,
+     "n_before": 205,
+     "n_left_out": 1,
+     "n_perm": 200,
+     "n_rows": 1372,
+     "n_set": 1373,
+     "r_eff": 18.822445429639142,
+     "ridge_alpha": 10.0,
+     "z": 93.68373927986487
+    },
+    "status": "VALIDATED",
+    "step": 5
+   },
+   {
+    "audited": true,
+    "class": 15,
+    "class_audit": "FAIL",
+    "label": "class 15",
+    "m": {
+     "mean": 0.8195817835336279,
+     "median": 0.823347452123913,
+     "n": 67,
+     "n_completeness_defined": 67,
+     "n_undefined": 0,
+     "q25": 0.8038456322657856,
+     "q75": 0.8481907280224252,
+     "share_completeness_ok": 1.0,
+     "tolerance": 0.05
+    },
+    "n_after": 1167,
+    "n_before": 67,
+    "n_before_raw": 67,
+    "n_rows": 1234,
+    "n_set": 1234,
+    "reason": null,
+    "stats": {
+     "O": 0.02254896536648212,
+     "O_null_mean": 0.0009860077188158835,
+     "O_null_sd": 0.0009978389506939353,
+     "excess": 0.021562957647666237,
+     "k": 3,
+     "loudness": 0.520453953838294,
+     "matched": {
+      "ba_all": 0.7692002711378838,
+      "ba_matched": 0.7459893048128342,
+      "drop": 0.023210966325049598,
+      "n_after": 1167,
+      "n_before": 67,
+      "n_matched_flights": 67,
+      "n_pairs": 34,
+      "threshold": 0.3608793322244628
+     },
+     "mp_drop": 0.023210966325049598,
+     "n_after": 1167,
+     "n_before": 67,
+     "n_left_out": 0,
+     "n_perm": 200,
+     "n_rows": 1234,
+     "n_set": 1234,
+     "r_eff": 18.718948767272487,
+     "ridge_alpha": 10.0,
+     "z": 21.609657182324398
+    },
+    "status": "CONTEXT-DRIVEN",
+    "step": 2
+   },
+   {
+    "audited": true,
+    "class": 16,
+    "class_audit": "PASS",
+    "label": "class 16",
+    "m": {
+     "mean": 0.8276895649955293,
+     "median": 0.8379922787584881,
+     "n": 58,
+     "n_completeness_defined": 58,
+     "n_undefined": 0,
+     "q25": 0.8120442946410859,
+     "q75": 0.8486203081728608,
+     "share_completeness_ok": 1.0,
+     "tolerance": 0.05
+    },
+    "n_after": 1167,
+    "n_before": 58,
+    "n_before_raw": 58,
+    "n_rows": 1225,
+    "n_set": 1225,
+    "reason": null,
+    "stats": {
+     "O": 0.05026716354891848,
+     "O_null_mean": 0.0012178058536371507,
+     "O_null_sd": 0.0010499825825588537,
+     "excess": 0.04904935769528133,
+     "k": 3,
+     "loudness": 0.34663969870636424,
+     "matched": {
+      "ba_all": 0.7765342906952692,
+      "ba_matched": 0.8767560664112388,
+      "drop": -0.10022177571596957,
+      "n_after": 1167,
+      "n_before": 58,
+      "n_matched_flights": 56,
+      "n_pairs": 29,
+      "threshold": 0.3653977841652138
+     },
+     "mp_drop": -0.10022177571596957,
+     "n_after": 1167,
+     "n_before": 58,
+     "n_left_out": 0,
+     "n_perm": 200,
+     "n_rows": 1225,
+     "n_set": 1225,
+     "r_eff": 18.826509734605587,
+     "ridge_alpha": 10.0,
+     "z": 46.71444889661492
+    },
+    "status": "VALIDATED",
+    "step": 5
+   },
+   {
+    "audited": false,
+    "class": 17,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 17",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 11,
+    "n_before_raw": 11,
+    "n_rows": 1178,
+    "n_set": 1178,
+    "reason": "11 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 18,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 18",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 42,
+    "n_before_raw": 42,
+    "n_rows": 1209,
+    "n_set": 1209,
+    "reason": "42 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   },
+   {
+    "audited": false,
+    "class": 19,
+    "class_audit": "INCONCLUSIVE",
+    "label": "class 19",
+    "m": null,
+    "n_after": 1167,
+    "n_before": 40,
+    "n_before_raw": 40,
+    "n_rows": 1207,
+    "n_set": 1207,
+    "reason": "40 before-flights among the audit rows, fewer than MIN_CLASS_FLIGHTS 50 (Table P8-A step 1)",
+    "stats": null,
+    "status": "INCONCLUSIVE",
+    "step": 1
+   }
+  ],
+  "ig": {
+   "nodes": 64,
+   "rule": "gauss_legendre"
+  },
+  "m_all": {
+   "mean": 0.8246477293983719,
+   "median": 0.8285527504162142,
+   "n": 2290,
+   "n_completeness_defined": 2290,
+   "n_undefined": 0,
+   "q25": 0.8029227582784338,
+   "q75": 0.8489958412821289,
+   "share_completeness_ok": 1.0,
+   "tolerance": 0.05
+  },
+  "m_before": {
+   "mean": 0.8231028593755537,
+   "median": 0.827749223037709,
+   "n": 1123,
+   "n_completeness_defined": 1123,
+   "n_undefined": 0,
+   "q25": 0.8022606844621059,
+   "q75": 0.8472369220243514,
+   "share_completeness_ok": 1.0,
+   "tolerance": 0.05
+  },
+  "n": 2290,
+  "n_after": 1167,
+  "n_before": 1123,
+  "n_m_defined": 2290,
+  "status_counts": {
+   "all": {
+    "CONTEXT-DRIVEN": 3,
+    "INCONCLUSIVE": 52,
+    "VALIDATED": 2235,
+    "n": 2290
+   },
+   "by_flag": {
+    "flagged": {
+     "CONTEXT-DRIVEN": 3,
+     "INCONCLUSIVE": 31,
+     "VALIDATED": 1072,
+     "n": 1106
+    },
+    "not_flagged": {
+     "CONTEXT-DRIVEN": 0,
+     "INCONCLUSIVE": 21,
+     "VALIDATED": 1163,
+     "n": 1184
+    }
+   },
+   "by_label": {
+    "after": {
+     "CONTEXT-DRIVEN": 0,
+     "INCONCLUSIVE": 23,
+     "VALIDATED": 1144,
+     "n": 1167
+    },
+    "before": {
+     "CONTEXT-DRIVEN": 3,
+     "INCONCLUSIVE": 29,
+     "VALIDATED": 1091,
+     "n": 1123
+    }
+   }
+  }
+ },
+ "conformal": {
+  "alpha": 0.1,
+  "aps_issue": {
+   "coverage": 0.9474621549421193,
+   "empty_rate": 0.0,
+   "group_average_coverage": 0.9474621549421193,
+   "mean_size": 9.838824577025823,
+   "n": 1123,
+   "n_classes": 19,
+   "per_class": {
+    "1": {
+     "coverage": 0.875,
+     "n": 24
+    },
+    "10": {
+     "coverage": 0.9710144927536232,
+     "n": 414
+    },
+    "11": {
+     "coverage": 0.9298245614035088,
+     "n": 57
+    },
+    "12": {
+     "coverage": 1.0,
+     "n": 14
+    },
+    "13": {
+     "coverage": 0.9230769230769231,
+     "n": 13
+    },
+    "14": {
+     "coverage": 0.970873786407767,
+     "n": 206
+    },
+    "15": {
+     "coverage": 0.8955223880597015,
+     "n": 67
+    },
+    "16": {
+     "coverage": 0.9827586206896551,
+     "n": 58
+    },
+    "17": {
+     "coverage": 0.8181818181818182,
+     "n": 11
+    },
+    "18": {
+     "coverage": 0.9285714285714286,
+     "n": 42
+    },
+    "19": {
+     "coverage": 0.875,
+     "n": 40
+    },
+    "2": {
+     "coverage": 0.9285714285714286,
+     "n": 28
+    },
+    "3": {
+     "coverage": 0.9,
+     "n": 20
+    },
+    "4": {
+     "coverage": 0.9428571428571428,
+     "n": 35
+    },
+    "5": {
+     "coverage": 0.8888888888888888,
+     "n": 18
+    },
+    "6": {
+     "coverage": 0.8888888888888888,
+     "n": 18
+    },
+    "7": {
+     "coverage": 0.84,
+     "n": 25
+    },
+    "8": {
+     "coverage": 0.9285714285714286,
+     "n": 14
+    },
+    "9": {
+     "coverage": 1.0,
+     "n": 19
+    }
+   },
+   "qhat": 0.9907311185634432,
+   "single_rate": 0.04452359750667854,
+   "wilson95": [
+    0.932821044971738,
+    0.9590524232371718
+   ]
+  },
+  "dev_leave_one_fold_out_reference": {
+   "aps_issue": 0.8959589194016522,
+   "lac_binary": 0.8993010048055919
+  },
+  "lac_binary": {
+   "both_classes_rate": 0.45982532751091704,
+   "by_label": {
+    "after": {
+     "coverage": 0.9271636675235647,
+     "n": 1167,
+     "wilson95": [
+      0.9108112529817124,
+      0.94071308661949
+     ]
+    },
+    "before": {
+     "coverage": 0.9358860195903829,
+     "n": 1123,
+     "wilson95": [
+      0.9200208210383501,
+      0.9487793037144087
+     ]
+    }
+   },
+   "coverage": 0.9314410480349345,
+   "empty_rate": 0.0,
+   "group_average_coverage": 0.9314410480349345,
+   "group_note": "the HOLDOUT is one group (the predefined fold), so the average over groups is the flight-level coverage (DEC-69 (3), DEC-88)",
+   "mean_size": 1.459825327510917,
+   "n": 2290,
+   "qhat": 0.8680191338062286,
+   "single_rate": 0.540174672489083,
+   "wilson95": [
+    0.9203519862902791,
+    0.941085055228666
+   ]
+  },
+  "target_coverage": 0.9
+ },
+ "data": {
+  "ids_sha256": "55400c80bf4120e913727a0168ff5928877e3301e91ea61f7352dc01d1693df4",
+  "n_after": 1167,
+  "n_before": 1123,
+  "n_flights": 2290,
+  "n_issue_classes": 19,
+  "n_with_profile": 2288
+ },
+ "decision": "DEC-88",
+ "e1": {
+  "A0": {
+   "bf16": {
+    "auroc": 0.83046734134987,
+    "balanced_accuracy": 0.7641889876013036,
+    "f1": 0.7606382978723404,
+    "issue_accuracy": 0.5138023152270703,
+    "macro_f1": 0.41303300355578,
+    "n": 2290,
+    "n_before": 1123,
+    "n_issue_classes": 19,
+    "n_positive": 1123
+   },
+   "fp32": {
+    "auroc": 0.8304440685182684,
+    "balanced_accuracy": 0.763332089572169,
+    "f1": 0.7599645704162976,
+    "issue_accuracy": 0.5138023152270703,
+    "macro_f1": 0.41551881089515486,
+    "n": 2290,
+    "n_before": 1123,
+    "n_issue_classes": 19,
+    "n_positive": 1123
+   },
+   "name": "A0"
+  },
+  "Fstar": {
+   "bf16": {
+    "auroc": 0.8412522004271519,
+    "balanced_accuracy": 0.7661801500296442,
+    "f1": 0.7604120017913122,
+    "issue_accuracy": 0.4746215494211932,
+    "macro_f1": 0.3572646182305349,
+    "n": 2290,
+    "n_before": 1123,
+    "n_issue_classes": 19,
+    "n_positive": 1123
+   },
+   "fp32": {
+    "auroc": 0.841314388485366,
+    "balanced_accuracy": 0.7652728911190112,
+    "f1": 0.7590847913862718,
+    "issue_accuracy": 0.4772929652715939,
+    "macro_f1": 0.36015261695329664,
+    "n": 2290,
+    "n_before": 1123,
+    "n_issue_classes": 19,
+    "n_positive": 1123
+   },
+   "name": "F*"
+  }
+ },
+ "e1_difference_fstar_minus_a0_fp32": {
+  "auroc": 0.010870319967097641,
+  "balanced_accuracy": 0.0019408015468421747,
+  "f1": -0.0008797790300257846,
+  "issue_accuracy": -0.03650934995547639,
+  "macro_f1": -0.05536619394185821
+ },
+ "fstar_flag_changes_fp32_to_bf16": 4,
+ "meta": {
+  "device": "cuda",
+  "fingerprint": {
+   "calibration_sha256": "f0e252336652ac657e243f32268a46f854544a0ccd8084f6371602bdf88c2f8f",
+   "holdout_ids_sha256": "55400c80bf4120e913727a0168ff5928877e3301e91ea61f7352dc01d1693df4",
+   "manifest_sha256": "dd1e035a364944a588582a571cdaa44ada53028b83d65df7098dff7520f5c4fa",
+   "script_sha256": "ff495ca4b39395c77cd16bab839d1a63ac998e0557b2ba26f249587ff23cfb2e",
+   "splits_sha256": "eea15bf10ff35a4a955fa53ca20bf8877f1bb7f8655fbf4d4986e024418b18c4",
+   "stats_sha256": "6989375817b5ed7e53d9c590c8b00bf167b1bbe72e32144e507fe6297a9e61ae",
+   "thresholds_sha256": "5efb2531c8b871aba8f6bc1438d588a2a1a0170cd80b295178e24fe6b09ffc79",
+   "weights_a0_sha256": "2ac930398aa9dda1888e3f8b61203348517e1e827c8fbbc49e1b667a3f74f32b",
+   "weights_fstar_sha256": "66d583e7745cb016fb420412bf3ca59f1e3e3b1becb1f9ad870224bfc2fcbeef"
+  },
+  "git_commit": "17cb0183716c12d16a79418414775edcd6af2cc3",
+  "mode": "holdout",
+  "python": "3.11.17",
+  "seconds_stage_a": 1635.7892518043518,
+  "seconds_stage_b": 3.8061306476593018,
+  "torch": "2.10.0+cu128",
+  "utc": "2026-12-21T11:15:16Z"
+ },
+ "mode": "holdout",
+ "reference_dev": {
+  "folds": [
+   {
+    "auroc": 0.8111191384263848,
+    "ba": 0.7384284468366862,
+    "binary_task_class_audit": "PASS",
+    "binary_task_status": "VALIDATED",
+    "fold": 0,
+    "n": 2289
+   },
+   {
+    "auroc": 0.8466371507070238,
+    "ba": 0.7626789322329246,
+    "binary_task_class_audit": "PASS",
+    "binary_task_status": "VALIDATED",
+    "fold": 1,
+    "n": 2289
+   },
+   {
+    "auroc": 0.8365531681890207,
+    "ba": 0.7587574868616667,
+    "binary_task_class_audit": "PASS",
+    "binary_task_status": "VALIDATED",
+    "fold": 2,
+    "n": 2289
+   },
+   {
+    "auroc": 0.8611256504438323,
+    "ba": 0.7778615702479339,
+    "binary_task_class_audit": "PASS",
+    "binary_task_status": "VALIDATED",
+    "fold": 3,
+    "n": 2289
+   }
+  ],
+  "note": "four fold models of F* on their own VAL flights (out-of-fold); not the final model",
+  "source": "docs/results/P8_clean.json",
+  "status_counts": {
+   "all": {
+    "CONTEXT-DRIVEN": 3,
+    "INCONCLUSIVE": 427,
+    "VALIDATED": 8726,
+    "n": 9156
+   },
+   "by_flag": {
+    "flagged": {
+     "CONTEXT-DRIVEN": 2,
+     "INCONCLUSIVE": 249,
+     "VALIDATED": 4155,
+     "n": 4406
+    },
+    "not_flagged": {
+     "CONTEXT-DRIVEN": 1,
+     "INCONCLUSIVE": 178,
+     "VALIDATED": 4571,
+     "n": 4750
+    }
+   },
+   "by_label": {
+    "after": {
+     "CONTEXT-DRIVEN": 3,
+     "INCONCLUSIVE": 186,
+     "VALIDATED": 4488,
+     "n": 4677
+    },
+    "before": {
+     "CONTEXT-DRIVEN": 0,
+     "INCONCLUSIVE": 241,
+     "VALIDATED": 4238,
+     "n": 4479
+    }
+   }
+  }
+ },
+ "schema": "p11_holdout/1",
+ "settings": {
+  "constants": {
+   "ATTR_BAND": 0.05,
+   "IG_COMPLETENESS_TOL": 0.05,
+   "MATCH_KEEP_QUANTILE": 0.5,
+   "MIN_CLASS_FLIGHTS": 50,
+   "N_PERM_AUDIT": 200,
+   "OVERLAP_K": 3
+  },
+  "ig": {
+   "nodes": 64,
+   "rule": "gauss_legendre"
+  },
+  "one_seed_no_spread": true,
+  "primary_precision": "fp32",
+  "seed": 0,
+  "sigma_duration": 2226.7152493133344,
+  "sigma_oat": 12.575533682175612,
+  "threshold_flag": 0.5,
+  "thresholds": {
+   "DELTA_STAR": 0.02,
+   "LOUD_STAR": 0.001953125,
+   "REFF_STAR": 5,
+   "TAU_STAR": 0.7,
+   "Z_STAR": 2560
+  }
+ },
+ "task": "P11.1"
+}
