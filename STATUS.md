@@ -66,3 +66,6 @@ Time box (days): 5    Days used: 2
 - P8 is locked (tags lock-P8a and lock-P8b, records `locks/P8a.md` and `locks/P8b.md`). The P8 task table is in the git history before the lock commits.
 - P9 is locked (tag lock-P9, record `locks/P9.md`). The P9 task table is in the git history before the lock commits.
 - P10 is locked (tag lock-P10, record `locks/P10.md`). Its task and check rows are kept in the section above.
+
+## Lock of P11
+- P11 is locked (tag lock-P11, tag v1.0, record `locks/P11.md`). P11.7 (push to GitHub, GHCR) and P11.8 (docs/BACKLOG.md) are still TODO in the table above until they are done. STATUS.md is not part of the lock, so they are recorded here without an unlock.
