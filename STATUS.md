@@ -19,7 +19,7 @@ Time box (days): 5    Days used: 2
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
 |---|---|---|---|---|
 | G11.1 | GATE | PASS | 0 | docs/results/P11_trace.json (sha256 57b74f0e0a7b7c83); 21 blocks |
-| G11.2 | GATE | PASS | 0 | python scripts/claims.py --check README.md; README.md sha256 e94219f3963fa86d |
+| G11.2 | GATE | PASS | 0 | python scripts/claims.py --check README.md; README.md sha256 65fd4abe02894058 |
 | R11.1 | RECORD | HOLDOUT, 2290 flights, one seed, no spread (fp32). F*: AUROC 0.8413, BA 0.7653, F1 0.7591, issue macro-F1 0.3602. A0: AUROC 0.8304, BA 0.7633, F1 0.7600, issue macro-F1 0.4155. Flag sets coverage 0.9314, mean size 1.460; issue sets coverage 0.9475, mean size 9.839 of 19. Binary-task class audit PASS; flight statuses VALIDATED/CONTEXT-DRIVEN/INCONCLUSIVE 2235/3/52 of 2290. | 0 | docs/results/P11_holdout.json (sha256 c5e7371e42ff67fc) |
 
 ## Fallbacks applied
@@ -74,3 +74,7 @@ Time box (days): 5    Days used: 2
 - The tags lock-P0 to lock-P11 and v1.0 are on GitHub (v1.0 and lock-P11 on be4d411); the branch p10h-frontend stays local.
 - Images (CPU only): ghcr.io/rohnnam/fleetstate-api:cpu sha256:22b4ef9ba3b20d35905f27605e19fb4e09f31c1067032071129ac55d9e0c3986; ghcr.io/rohnnam/fleetstate-dashboard:cpu sha256:5273c3e8b5a2956026497025a0d0ac48d4a82e8414f75132cf043b74c79d5355 (built at P10, not rebuilt at v1.0).
 - Only STATUS.md and docs/decisions.md may change after the lock (DEC-93 (a)). Anything else is the unlock procedure (PLAN 5.3), or a new plan (v2).
+
+## Unlock 01 of P11 (2026-12-21)
+- README.md written again as plain documentation (locks/UNLOCK-01.md, DEC-94). Tags lock-P11.u01 and v1.0.1 on the unlock commit; lock-P11 and v1.0 stay on be4d411.
+- README.md sha256 e94219f3963fa86d -> 65fd4abe02894058. No result value, code, test or image changed. The paths in docs/results/P10E_e2e_cpu.json and P10I_e2e_cpu.json were not changed (DEC-94 (d)).
