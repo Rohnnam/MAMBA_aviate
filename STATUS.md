@@ -12,8 +12,8 @@ Time box (days): 5    Days used: 2
 | P11.4 | DONE | P11.B | scripts/claims.py: each claim status from Table P11-A. scripts/claims.py; tests/test_p11b_claims.py. Statuses are in docs/results/P11_claims.json. G11.2 needs the README (P11.6). |
 | P11.5 | DONE | P11.C | One literature check, at most 1 day. README text only; no change to experiments. docs/lit_check_P11_5.md (DEC-90): no paper found that does Claim 1 or Claim 3; five references of CONTEXT 14 need a wording fix. |
 | P11.6 | DONE | P11.C | README.md: summary, cited and claimed work (CONTEXT 14), claim statuses, Rule C1 finding, results summary, run instructions. README.md and LICENSE (MIT); claims block checked by scripts/claims.py --check README.md; tests/test_p11c_readme.py (DEC-90). |
-| P11.7 | TODO |  | Tag v1.0, push to GitHub, publish the images to GHCR. CPU images ghcr.io/rohnnam/fleetstate-api:cpu and fleetstate-dashboard:cpu published and public (DEC-91); .gitignore lines added; tag, push and lock still TODO. |
-| P11.8 | TODO | | Give docs/BACKLOG.md to the user. A v2 is a new plan. |
+| P11.7 | DONE | be4d411 | Tag v1.0, push to GitHub, publish the images to GHCR. CPU images ghcr.io/rohnnam/fleetstate-api:cpu and fleetstate-dashboard:cpu published and public (DEC-91); .gitignore lines added. Done 2026-12-21: tag v1.0 (and lock-P11) on be4d411; main and 14 tags pushed to https://github.com/Rohnnam/MAMBA_aviate (public); images pushed by the user (package P11D, DEC-91). |
+| P11.8 | DONE | P11.F | Give docs/BACKLOG.md to the user. A v2 is a new plan. docs/BACKLOG.md (19 lines, 12 ideas, from P1, P2) given to the user on 2026-12-21 after lock-P11. A v2 is a new plan; v1 is not changed. |
 
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
@@ -69,3 +69,8 @@ Time box (days): 5    Days used: 2
 
 ## Lock of P11
 - P11 is locked (tag lock-P11, tag v1.0, record `locks/P11.md`). P11.7 (push to GitHub, GHCR) and P11.8 (docs/BACKLOG.md) are still TODO in the table above until they are done. STATUS.md is not part of the lock, so they are recorded here without an unlock.
+
+## After the lock of P11 (2026-12-21)
+- The tags lock-P0 to lock-P11 and v1.0 are on GitHub (v1.0 and lock-P11 on be4d411); the branch p10h-frontend stays local.
+- Images (CPU only): ghcr.io/rohnnam/fleetstate-api:cpu sha256:22b4ef9ba3b20d35905f27605e19fb4e09f31c1067032071129ac55d9e0c3986; ghcr.io/rohnnam/fleetstate-dashboard:cpu sha256:5273c3e8b5a2956026497025a0d0ac48d4a82e8414f75132cf043b74c79d5355 (built at P10, not rebuilt at v1.0).
+- Only STATUS.md and docs/decisions.md may change after the lock (DEC-93 (a)). Anything else is the unlock procedure (PLAN 5.3), or a new plan (v2).
