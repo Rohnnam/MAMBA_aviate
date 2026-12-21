@@ -5,7 +5,7 @@ No number is typed or recomputed here. Run in the repository root:
     python scripts/make_results.py            write docs/results.md
     python scripts/make_results.py --check    stop (exit 1) if docs/results.md is not what this script makes now
 
-Then: python scripts/trace.py (G11.1). Exit codes: 0 ok, 1 a stop.
+Then: python scripts/trace_results.py (G11.1). Exit codes: 0 ok, 1 a stop.
 """
 from __future__ import annotations
 
@@ -27,13 +27,13 @@ TITLE = {
 
 HEAD = """# FleetState v1: results
 
-Made by `python scripts/make_results.py` (P11.2, DEC-89). Do not edit by hand. `python scripts/trace.py` checks this file (G11.1).
+Made by `python scripts/make_results.py` (P11.2, DEC-89). Do not edit by hand. `python scripts/trace_results.py` checks this file (G11.1).
 
 How this file is made:
 
 - Every block below is one file of `docs/results/` copied byte for byte. No number was typed or recomputed. The first line of a block says which file, with its sha256.
 - The same line lists the run IDs that the numbers of the block depend on and the data files that they were computed from, with their sha256. A run ID is a folder `runs/<id>/` that has a metrics file in git. Three run IDs have a record file instead (see below).
-- `scripts/trace.py` reads the blocks again. It checks that each block equals its source, that each run ID has its metrics file, that each data file has its sha256, and that the numbers in the run tables of B1, E1, E2, P7 and PB0 equal the numbers in the metrics file of that run. The numbers of the other tables (PB1, ER1, AU1, G1, the HOLDOUT) are not recomputed by it. They are traced to the block, the run IDs and the data files that made them.
+- `scripts/trace_results.py` reads the blocks again. It checks that each block equals its source, that each run ID has its metrics file, that each data file has its sha256, and that the numbers in the run tables of B1, E1, E2, P7 and PB0 equal the numbers in the metrics file of that run. The numbers of the other tables (PB1, ER1, AU1, G1, the HOLDOUT) are not recomputed by it. They are traced to the block, the run IDs and the data files that made them.
 - Tables of data only (R1, R2, E3, PB checks) have no trained run. They list the data file.
 - Every block keeps its own notes. Read them with the numbers. The HOLDOUT block is one run on one seed with no spread.
 

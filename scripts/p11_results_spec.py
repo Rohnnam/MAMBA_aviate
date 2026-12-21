@@ -1,4 +1,4 @@
-"""P11.2 to P11.4 (DEC-89): what docs/results.md is made of, shared by make_results.py and trace.py. Standard library only (R10).
+"""P11.2 to P11.4 (DEC-89): what docs/results.md is made of, shared by make_results.py and trace_results.py. Standard library only (R10).
 
 A block of docs/results.md is one file docs/results/<id>.md, copied byte for byte. Its begin line names the source with its sha256, the run IDs that the numbers depend on, and the data files that they were computed from (each with its sha256).
 A run ID is a folder runs/<id>/ with a metrics file, or a record file from RECORD_FILES when the run has no such file in git. Nothing here chooses, tunes or recomputes a result.
@@ -14,7 +14,7 @@ from pathlib import Path
 RESULTS_DIR = "docs/results"
 RESULTS_MD = "docs/results.md"
 METRIC_FILES = ("metrics.json", "eval_metrics.json", "final.json", "attempt.json")
-# Written by trace.py and claims.py into docs/results/. They are left out of the appendix of results.md (they are made after it).
+# Written by trace_results.py and claims.py into docs/results/. They are left out of the appendix of results.md (they are made after it).
 APPENDIX_SKIP = ("P11_trace.json", "P11_claims.json")
 
 ORDER = ["R0.1", "R1", "R2", "B1", "P3_verify", "E1", "E2", "E3", "PB_checks", "PB0", "PB1", "PB2", "PB3", "PB4",

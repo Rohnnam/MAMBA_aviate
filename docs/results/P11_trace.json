@@ -133,10 +133,8 @@
  "n_fail": 0,
  "n_ok": 105,
  "n_unchecked": 0,
- "notes": [
-  "docs/results.md is not in git yet (it is made and committed together with this check)."
- ],
+ "notes": [],
  "pass": true,
- "results_md_sha256": "791cd0522add798ce930c0ffe81ee43ff80b5b832181ff45e9c39a24edcbb0eb",
+ "results_md_sha256": "19faba96d1f5af0fd2781961e9924e98cc133aa75e7060b27c375172abf86787",
  "schema": "p11_trace/1"
 }

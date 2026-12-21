@@ -8,7 +8,7 @@ Time box (days): 5    Days used: 0
 |---|---|---|---|
 | P11.1 | DONE | P11.A | CAUTION: do this task one time only. Evaluate the final F* and A0 on HOLDOUT: E1 metrics, conformal coverage and mean set size, status counts with the locked thresholds, attribution fractions. (AMD-3: one seed, no spread.) Tools installed (P11A, DEC-88); the HOLDOUT has not been opened. One run on the HOLDOUT (DEC-88); one seed, no spread. Numbers in docs/results/P11_holdout.json and P11_holdout.md. |
 | P11.2 | DONE | P11.B | docs/results.md with all tables; the run ID for each number. docs/results.md made by scripts/make_results.py from docs/results/*.md (DEC-89); every block has its run IDs and data files. |
-| P11.3 | DONE | P11.B | scripts/trace.py: each number in docs/results.md has a run ID with a metrics file. scripts/trace.py (G11.1 PASS); tests/test_p11b_trace.py (DEC-89). |
+| P11.3 | DONE | P11.B | scripts/trace.py: each number in docs/results.md has a run ID with a metrics file. scripts/trace_results.py (G11.1 PASS; renamed from scripts/trace.py in P11.E, DEC-92); tests/test_p11b_trace.py (DEC-89). |
 | P11.4 | DONE | P11.B | scripts/claims.py: each claim status from Table P11-A. scripts/claims.py; tests/test_p11b_claims.py. Statuses are in docs/results/P11_claims.json. G11.2 needs the README (P11.6). |
 | P11.5 | DONE | P11.C | One literature check, at most 1 day. README text only; no change to experiments. docs/lit_check_P11_5.md (DEC-90): no paper found that does Claim 1 or Claim 3; five references of CONTEXT 14 need a wording fix. |
 | P11.6 | DONE | P11.C | README.md: summary, cited and claimed work (CONTEXT 14), claim statuses, Rule C1 finding, results summary, run instructions. README.md and LICENSE (MIT); claims block checked by scripts/claims.py --check README.md; tests/test_p11c_readme.py (DEC-90). |
@@ -18,8 +18,8 @@ Time box (days): 5    Days used: 0
 ## Checks
 | Check | Type | Result (PASS / FAIL / value) | Fix attempts | Run IDs |
 |---|---|---|---|---|
-| G11.1 | GATE | PASS | 0 | docs/results/P11_trace.json (sha256 5fc78cf49ccc2b22); 21 blocks |
-| G11.2 | GATE | PASS | 0 | python scripts/claims.py --check README.md; README.md sha256 b6348bc09c63ad04 |
+| G11.1 | GATE | PASS | 0 | docs/results/P11_trace.json (sha256 57b74f0e0a7b7c83); 21 blocks |
+| G11.2 | GATE | PASS | 0 | python scripts/claims.py --check README.md; README.md sha256 e94219f3963fa86d |
 | R11.1 | RECORD | HOLDOUT, 2290 flights, one seed, no spread (fp32). F*: AUROC 0.8413, BA 0.7653, F1 0.7591, issue macro-F1 0.3602. A0: AUROC 0.8304, BA 0.7633, F1 0.7600, issue macro-F1 0.4155. Flag sets coverage 0.9314, mean size 1.460; issue sets coverage 0.9475, mean size 9.839 of 19. Binary-task class audit PASS; flight statuses VALIDATED/CONTEXT-DRIVEN/INCONCLUSIVE 2235/3/52 of 2290. | 0 | docs/results/P11_holdout.json (sha256 c5e7371e42ff67fc) |
 
 ## Fallbacks applied

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """P11.3 (DEC-89). G11.1: each number in docs/results.md has a run ID with a metrics file. Run in the repository root:
 
-    python scripts/trace.py [--root DIR] [--json PATH] [--no-git]
+    python scripts/trace_results.py [--root DIR] [--json PATH] [--no-git]
 
 It checks, for every block of docs/results.md:
   1. the block is the file docs/results/<id>.md byte for byte, and the sha256 in its begin line is the sha256 of that file;

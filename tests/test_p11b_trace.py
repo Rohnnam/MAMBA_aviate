@@ -1,4 +1,4 @@
-"""P11.2 and P11.3 (DEC-89): make_results.py and trace.py on made-up results and runs. No real result file is read."""
+"""P11.2 and P11.3 (DEC-89): make_results.py and trace_results.py on made-up results and runs. No real result file is read."""
 import json
 import shutil
 import subprocess
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import make_results as M  # noqa: E402
 import p11_results_spec as S  # noqa: E402
-import trace as T  # noqa: E402
+import trace_results as T  # noqa: E402
 
 B1_MD = """# B1 first baselines
 

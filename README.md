@@ -64,7 +64,7 @@ F\* is ahead by 0.0109 AUROC and behind by 0.0554 on issue macro-F1. With one se
 
 ## How the numbers are checked, and what that does not show
 
-`docs/results.md` is made by `scripts/make_results.py` from the 21 files in `docs/results/`, each copied unchanged with its checksum, run IDs and data files. `scripts/trace.py` (gate G11.1) checks that each block equals its source, that the files are in git, and that the run IDs have records. For five tables (B1, E1, E2, P7 runs, PB0) it also re-reads the run files and compares the numbers. The other tables (PB1, ER1, AU1, G1, R8.1, the HOLDOUT table and E3) are traced to their files but **not recomputed**. These checks show that the numbers are the numbers in the files. They do not show that a model is good or that an earlier phase had no bug.
+`docs/results.md` is made by `scripts/make_results.py` from the 21 files in `docs/results/`, each copied unchanged with its checksum, run IDs and data files. `scripts/trace_results.py` (gate G11.1) checks that each block equals its source, that the files are in git, and that the run IDs have records. For five tables (B1, E1, E2, P7 runs, PB0) it also re-reads the run files and compares the numbers. The other tables (PB1, ER1, AU1, G1, R8.1, the HOLDOUT table and E3) are traced to their files but **not recomputed**. These checks show that the numbers are the numbers in the files. They do not show that a model is good or that an earlier phase had no bug.
 
 The headline numbers in this README are tested against `docs/results/` by `tests/test_p11c_readme.py`.
 
@@ -118,7 +118,7 @@ To check the numbers without retraining:
 
 ```
 python scripts/make_results.py --check
-python scripts/trace.py
+python scripts/trace_results.py
 python scripts/claims.py --check README.md
 ```
 

@@ -13,7 +13,7 @@ from pathlib import Path
 
 NOTES = {
     "P11.2": "docs/results.md made by scripts/make_results.py from docs/results/*.md (DEC-89); every block has its run IDs and data files.",
-    "P11.3": "scripts/trace.py (G11.1 PASS); tests/test_p11b_trace.py (DEC-89).",
+    "P11.3": "scripts/trace_results.py (G11.1 PASS); tests/test_p11b_trace.py (DEC-89).",
     "P11.4": "scripts/claims.py; tests/test_p11b_claims.py. Statuses are in docs/results/P11_claims.json. G11.2 needs the README (P11.6).",
 }
 
