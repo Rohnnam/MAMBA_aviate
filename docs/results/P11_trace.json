@@ -1,0 +1,142 @@
+{
+ "blocks": [
+  {
+   "id": "R0.1",
+   "n_data": 0,
+   "n_runs": 2,
+   "source": "docs/results/R0.1.md"
+  },
+  {
+   "id": "R1",
+   "n_data": 1,
+   "n_runs": 0,
+   "source": "docs/results/R1.md"
+  },
+  {
+   "id": "R2",
+   "n_data": 1,
+   "n_runs": 0,
+   "source": "docs/results/R2.md"
+  },
+  {
+   "id": "B1",
+   "n_data": 0,
+   "n_runs": 16,
+   "source": "docs/results/B1.md"
+  },
+  {
+   "id": "P3_verify",
+   "n_data": 1,
+   "n_runs": 16,
+   "source": "docs/results/P3_verify.md"
+  },
+  {
+   "id": "E1",
+   "n_data": 1,
+   "n_runs": 14,
+   "source": "docs/results/E1.md"
+  },
+  {
+   "id": "E2",
+   "n_data": 1,
+   "n_runs": 6,
+   "source": "docs/results/E2.md"
+  },
+  {
+   "id": "E3",
+   "n_data": 1,
+   "n_runs": 0,
+   "source": "docs/results/E3.md"
+  },
+  {
+   "id": "PB_checks",
+   "n_data": 1,
+   "n_runs": 0,
+   "source": "docs/results/PB_checks.md"
+  },
+  {
+   "id": "PB0",
+   "n_data": 0,
+   "n_runs": 9,
+   "source": "docs/results/PB0.md"
+  },
+  {
+   "id": "PB1",
+   "n_data": 1,
+   "n_runs": 9,
+   "source": "docs/results/PB1.md"
+  },
+  {
+   "id": "PB2",
+   "n_data": 1,
+   "n_runs": 1,
+   "source": "docs/results/PB2.md"
+  },
+  {
+   "id": "PB3",
+   "n_data": 1,
+   "n_runs": 0,
+   "source": "docs/results/PB3.md"
+  },
+  {
+   "id": "PB4",
+   "n_data": 2,
+   "n_runs": 9,
+   "source": "docs/results/PB4.md"
+  },
+  {
+   "id": "P7_checks",
+   "n_data": 1,
+   "n_runs": 1,
+   "source": "docs/results/P7_checks.md"
+  },
+  {
+   "id": "P7_runs",
+   "n_data": 1,
+   "n_runs": 7,
+   "source": "docs/results/P7_runs.md"
+  },
+  {
+   "id": "ER1",
+   "n_data": 1,
+   "n_runs": 10,
+   "source": "docs/results/ER1.md"
+  },
+  {
+   "id": "R8_1",
+   "n_data": 1,
+   "n_runs": 7,
+   "source": "docs/results/R8_1.md"
+  },
+  {
+   "id": "AU1",
+   "n_data": 1,
+   "n_runs": 9,
+   "source": "docs/results/AU1.md"
+  },
+  {
+   "id": "G1",
+   "n_data": 3,
+   "n_runs": 7,
+   "source": "docs/results/G1.md"
+  },
+  {
+   "id": "P11_holdout",
+   "n_data": 3,
+   "n_runs": 3,
+   "source": "docs/results/P11_holdout.md"
+  }
+ ],
+ "decision": "DEC-89",
+ "fails": [],
+ "n_blocks": 21,
+ "n_fail": 0,
+ "n_ok": 105,
+ "n_unchecked": 0,
+ "notes": [
+  "docs/results.md is not in git yet (it is made and committed together with this check)."
+ ],
+ "pass": true,
+ "results_md_sha256": "791cd0522add798ce930c0ffe81ee43ff80b5b832181ff45e9c39a24edcbb0eb",
+ "schema": "p11_trace/1"
+}

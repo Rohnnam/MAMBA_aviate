@@ -1,0 +1,53 @@
+task: P10.1
+decision: DEC-74
+key: Fstar
+model: A1x_d64_m1
+kind: alldev
+fit_config:
+  lr: 0.001
+  batch_size: 16
+  seed: 0
+  weight_decay: 0.01
+  warmup_fraction: 0.05
+  grad_clip: 1.0
+  max_epochs: 22
+  patience: 5
+  precision: bf16
+  w_binary: 1.0
+  w_issue: 1.0
+  num_workers: 2
+  max_steps: null
+model_config:
+  model: A1x_d64_m1
+  group_sizes:
+    operational: 5
+    monitoring: 16
+    mixed: 2
+  d_model: 64
+  l_c: 2
+  l_h: 4
+  d_state: 16
+  d_conv: 4
+  expand: 2
+  n_issue: 19
+  backend: fused
+  context_raw_groups:
+  - operational
+  health_raw_groups:
+  - monitoring
+  - mixed
+  swa: false
+  swa_after: []
+  swa_window: 128
+  swa_heads: 4
+  phase_delta: false
+  n_phases: 0
+  ssm: mamba1
+  headdim: null
+n_train: 9156
+epochs: 22
+epochs_file: docs/results/P10_epochs.json
+stats_file: ngafid_alldev.json
+stats_sha256: 6989375817b5ed7e53d9c590c8b00bf167b1bbe72e32144e507fe6297a9e61ae
+smoke: false
+device: cuda

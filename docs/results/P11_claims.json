@@ -1,0 +1,42 @@
+{
+ "claims": [
+  {
+   "claim": 1,
+   "name": "Probe bench",
+   "reason": "G6.1 passed (S1 to S4 gave the expected results)",
+   "sources": [
+    "docs/results/PB_checks.json"
+   ],
+   "status": "SUPPORTED"
+  },
+  {
+   "claim": 2,
+   "name": "Collateral erasure",
+   "reason": "CR and CE are defined for 0 of 8 variants (Table P11-A as written; the added CR_null and CE_null columns are not used)",
+   "sources": [
+    "docs/results/ER1.json"
+   ],
+   "status": "NOT SUPPORTED"
+  },
+  {
+   "claim": 3,
+   "name": "Real-data audit",
+   "reason": "recall 0.5 on the shortcut instances (is below the minimum 0.75); false alarm 0 on the genuine instances (meets the maximum 0.25); 7 of 7 instances included, locked (widened) grids; limits from configs/plan_constants.yaml",
+   "sources": [
+    "docs/results/R8_1.json"
+   ],
+   "status": "PARTIAL"
+  },
+  {
+   "claim": 4,
+   "name": "Service",
+   "reason": "G10.4 passed: the end-to-end check, CPU variant, compose, fresh git clone, tracked files clean, 27 checks passed; a later run (docs/results/P10I_e2e_cpu.json, 31 checks) passed; G10.5 (GPU image) is not part of this and is recorded as skipped",
+   "sources": [
+    "docs/results/P10E_e2e_cpu.json"
+   ],
+   "status": "SUPPORTED"
+  }
+ ],
+ "decision": "DEC-89",
+ "schema": "p11_claims/1"
+}
