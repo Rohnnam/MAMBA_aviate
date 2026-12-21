@@ -12,7 +12,7 @@ Time box (days): 5    Days used: 0
 | P11.4 | DONE | P11.B | scripts/claims.py: each claim status from Table P11-A. scripts/claims.py; tests/test_p11b_claims.py. Statuses are in docs/results/P11_claims.json. G11.2 needs the README (P11.6). |
 | P11.5 | DONE | P11.C | One literature check, at most 1 day. README text only; no change to experiments. docs/lit_check_P11_5.md (DEC-90): no paper found that does Claim 1 or Claim 3; five references of CONTEXT 14 need a wording fix. |
 | P11.6 | DONE | P11.C | README.md: summary, cited and claimed work (CONTEXT 14), claim statuses, Rule C1 finding, results summary, run instructions. README.md and LICENSE (MIT); claims block checked by scripts/claims.py --check README.md; tests/test_p11c_readme.py (DEC-90). |
-| P11.7 | TODO | | Tag v1.0, push to GitHub, publish the images to GHCR. |
+| P11.7 | TODO |  | Tag v1.0, push to GitHub, publish the images to GHCR. CPU images ghcr.io/rohnnam/fleetstate-api:cpu and fleetstate-dashboard:cpu published and public (DEC-91); .gitignore lines added; tag, push and lock still TODO. |
 | P11.8 | TODO | | Give docs/BACKLOG.md to the user. A v2 is a new plan. |
 
 ## Checks

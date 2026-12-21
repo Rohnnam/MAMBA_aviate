@@ -13,3 +13,12 @@ data/cache/ncmapss
 # P2: caches live outside the repository (data/cache/* are symlinks). The manifests are tracked.
 data/cache/*
 !data/cache/*.manifest.json
+
+# P11.7 (DEC-91): untracked files that must not be added by mistake.
+runs/**/*.pt
+runs/**/*.npz
+data/raw/ntsb/
+.agents/
+.claude/
+_packages/
+skills-lock.json

@@ -100,6 +100,18 @@ docker compose -f docker/compose.yaml up --build
 
 The API is at `http://127.0.0.1:8000` (`GET /v1/health`, `GET /v1/fleet`, `GET /v1/aircraft/{id}/reports`, and uploads and a stream under `/v1/aircraft/{id}/`; see `serve/api.py`). The web UI is at `http://127.0.0.1:8502`. Ports are bound to 127.0.0.1; change them with `FLEETSTATE_API_PORT` and `FLEETSTATE_DASHBOARD_PORT`. The first build downloads packages and needs about 10 GB of free disk. The GPU variant (`docker/compose.gpu.yaml`) needs the NVIDIA container toolkit and was never run.
 
+Prebuilt CPU images are published: `ghcr.io/rohnnam/fleetstate-api:cpu` and `ghcr.io/rohnnam/fleetstate-dashboard:cpu`. They are the images of the end-to-end run (same Dockerfile and code as the compose build), built once on the author's machine and never run on a GPU. To use them instead of building, pull them, give them the local names, and start compose without `--build`:
+
+```
+docker pull ghcr.io/rohnnam/fleetstate-api:cpu
+docker pull ghcr.io/rohnnam/fleetstate-dashboard:cpu
+docker tag ghcr.io/rohnnam/fleetstate-api:cpu fleetstate-api:cpu
+docker tag ghcr.io/rohnnam/fleetstate-dashboard:cpu fleetstate-dashboard:cpu
+docker compose -f docker/compose.yaml up
+```
+
+The weights still come from the `weights/` folder of the clone. No GPU image is published.
+
 A clean clone holds no flights, so the UI starts empty. Flights go in through the API (CSV or parquet with the channel columns, 50,000 rows and 64 MiB at most). The NGAFID data must be downloaded separately (Zenodo DOI above). `scripts/e2e.py` runs the whole end-to-end check and needs `--cache-dir` with the local NGAFID cache.
 
 To check the numbers without retraining:
